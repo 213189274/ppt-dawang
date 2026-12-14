@@ -1,0 +1,2 @@
+# Runtime for Word OPC/XML preservation. PPT analysis uses the standard library.
+lxml>=4.9,<7

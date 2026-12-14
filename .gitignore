@@ -1,0 +1,8 @@
+/cases/
+/archives/
+/upstream-snapshots/
+/scripts/ocr/
+/scripts/html-assets/
+/scripts/local-review-sheets/
+__pycache__/
+*.pyc
