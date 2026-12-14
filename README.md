@@ -1,6 +1,29 @@
 # PPT大王 Skill
 
-**1.4.0 · 2026-12-14**
+## PPT大王 1.5.0 · 案例驱动的演示工作台
+
+[网页源码](docs/index.html) · [接入自己的文件与 SQLite](references/connect-sources.md) · [页面决策与返工检查](references/case-gate.md) · [按场景制作](references/case-practice.md)
+
+- **快速创作**。打开工作台的「这一次，讲什么？」。导入 DOCX、PPTX、PDF 或文字材料，比较三种五页方案，按原文展开，替换配图、改文字和导出。浏览器用规则给出初稿，背景与照片合成，正文为原生文本。
+- **Image 先行**。材料或旧稿出效果图，按反馈改图。确认指定稿后再分层重建文字、图形、图表和独立图片。
+- **专项精修**。核心技术与攻关历程、原稿续修、换模板、局部重设计、竞赛重排、素材拆件、逐页口述稿与手卡、图像检测压缩、配套文书。
+- **我的案例库**。无现成库也能使用。索引与原件保留在各自电脑。可按案例原图和逐页笔记建立本机检索权重与邻页关系，不在仓库中分发团队案例、个人路径或账号凭据。
+
+在项目根目录安装依赖并启动本机版。
+
+```shell
+python -m pip install -r requirements-library.txt
+python scripts/workbench.py
+```
+
+网页由 docs 目录独立提供。在线版可将任务包交给 ChatGPT、Claude、DeepSeek、Hermes Agent 或 WorkBuddy。本机版可选已登录的 Codex、Claude Code、Hermes Agent、CodeBuddy CLI，或使用 DeepSeek 文本接口、逐页 Image API。需要系统支持 Tk 确认窗口。提交后会请求确认，使用当前登录及可用工具处理选定的材料，可能计入账户用量。Image 可用性取决于实际客户端。未确认不会向模型提交任务。按 Ctrl+C 停止本机服务。
+
+[竹里有光 · 试挂餐灯](docs/weave3.jpg) 展示了如何用座位、桌面和墙上的投影解释试挂要看什么。三套展示案例采用 Image 整页效果图，下载时保留画面，另在演讲者备注写入对应文案。需要可编辑文件时先确认样稿，再选择分层还原。
+
+示例项目及插图用于演示，不代表真实成果。浏览器依赖 PptxGenJS、JSZip 和 PDF.js，许可证见 docs/vendor。
+
+
+**1.5.0 · 2026-12-14**
 
 按材料制作、改版和精修演示文稿。把赛道要求、真实图证、页面结构和配套文稿放在一起核对。安装后使用 `$ppt-dawang` 调用，也可直接描述任务。
 

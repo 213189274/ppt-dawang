@@ -2,6 +2,9 @@
 from pathlib import Path
 import argparse,csv,json,re,sys
 def search(root,query,limit=8,mode='reviewed',material='',scene=''):
+    if mode=='connected':
+        from connect_cases import HOME,lookup
+        return lookup(HOME,query,limit,material,scene)
     root=Path(root).resolve()
     local=root.parent/'local-material-library'
     indexes=[(root,'page-type-index.tsv'),(root,'同作者网站案例/page-index.tsv'),(local,'page-index.tsv')]
@@ -43,7 +46,7 @@ if __name__=='__main__':
     p.add_argument('--query',default='')
     p.add_argument('--material',default='')
     p.add_argument('--scene',default='')
-    p.add_argument('--mode',choices=['reviewed','articles','candidates'],default='reviewed')
+    p.add_argument('--mode',choices=['connected','reviewed','articles','candidates'],default='reviewed')
     p.add_argument('--limit',type=int,default=8)
     a=p.parse_args()
     if a.limit<1 or not (a.query.strip() or a.material or a.scene):p.error('请指定关键词、类型或场景，且条数应为正数')
