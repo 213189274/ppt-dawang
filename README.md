@@ -1,13 +1,58 @@
-# PPT大王 Skill
+# PPT大王
 
-## PPT大王 1.5.0 · 案例驱动的演示工作台
+[打开网站](https://213189274.github.io/ppt-dawang/) · [在线试用](https://213189274.github.io/ppt-dawang/#studio) · [下载完整 Skill](https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip) · [接入本地案例库](references/connect-sources.md)
 
-[网页源码](docs/index.html) · [接入自己的文件与 SQLite](references/connect-sources.md) · [页面决策与返工检查](references/case-gate.md) · [按场景制作](references/case-practice.md)
+有一份项目材料，先看它适合怎样讲。手上已经有 PPT，可以指定保留哪些页、哪些图，只改需要改的地方。
 
-- **快速创作**。打开工作台的「这一次，讲什么？」。导入 DOCX、PPTX、PDF 或文字材料，比较三种五页方案，按原文展开，替换配图、改文字和导出。浏览器用规则给出初稿，背景与照片合成，正文为原生文本。
-- **Image 先行**。材料或旧稿出效果图，按反馈改图。确认指定稿后再分层重建文字、图形、图表和独立图片。
-- **专项精修**。核心技术与攻关历程、原稿续修、换模板、局部重设计、竞赛重排、素材拆件、逐页口述稿与手卡、图像检测压缩、配套文书。
-- **我的案例库**。无现成库也能使用。索引与原件保留在各自电脑。可按案例原图和逐页笔记建立本机检索权重与邻页关系，不在仓库中分发团队案例、个人路径或账号凭据。
+[![PPT大王网站首页，第一套作品为竹里有光](examples/home.jpg)](https://213189274.github.io/ppt-dawang/)
+
+## 三套作品，从封面看到最后一页
+
+[在网站逐页看大图](https://213189274.github.io/ppt-dawang/#story)。每套五页，都是 Image 逐张设计的图片版 PPTX，正文另存于演讲者备注。人物、设备、项目记录和图表读数均为演示素材。需要改动文字、图表或实物图时，先选定效果稿，再分层重建。
+
+| 01 · 竹里有光 | 02 · 稻田巡诊 | 03 · 深蓝滑翔 |
+| --- | --- | --- |
+| [下载竹编灯具提案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/weave.pptx) | [下载田间服务方案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/field.pptx) | [下载观测方案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/ocean.pptx) |
+| ![竹里有光](docs/weave.jpg) | ![稻田巡诊](docs/field.jpg) | ![深蓝滑翔](docs/ocean.jpg) |
+| ![疏密与光线](docs/weave1.jpg) | ![从田块找到叶片与根系](docs/field1.jpg) | ![不同深度的水温](docs/ocean1.jpg) |
+| ![选篾定形收边](docs/weave2.jpg) | ![从航拍到填单](docs/field2.jpg) | ![滑翔原理](docs/ocean2.jpg) |
+| ![试挂餐灯](docs/weave3.jpg) | ![三份记录对照](docs/field3.jpg) | ![测温与水深](docs/ocean3.jpg) |
+| ![三种灯罩比较](docs/weave4.jpg) | ![回访检查](docs/field4.jpg) | ![海试复查](docs/ocean4.jpg) |
+
+**为什么这样画？** 餐灯挂多高，要坐到餐桌旁看视线。田块出了问题，要把航拍位置、近景和回访单对上。解释滑翔机为什么能前进，就沿航迹看浮力和机翼怎样起作用。[阅读三套案例的逐页设计说明](references/image-examples.md)。
+
+## 网站怎么用
+
+| 选一份材料 | 比较讲法 |
+| --- | --- |
+| [![选择作品与内页](examples/works.jpg)](https://213189274.github.io/ppt-dawang/#story) | [![识别工艺提案并试排](examples/studio.jpg)](https://213189274.github.io/ppt-dawang/#studio) |
+| 点「试用这份材料」，直接载入当前作品。也可以导入自己的文档或旧 PPT。 | 识别材料后可以改类型。点开不同方向，查看每页标题、正文和构图。案例试用会按三种顺序讲同一套图。 |
+
+**推荐用 Image 逐页设计。** 先校对本次材料，把能讲清楚的标题和正文写好，再逐页匹配参考、设计整页。确认效果后进入「认可稿分层还原」。有真实证据时使用原件。原图、示意图、计划和已实现的结果要分清。
+
+<details>
+<summary>查看工作台截图和 15 个入口</summary>
+
+![工作台截图](examples/tools.jpg)
+
+| 手上有什么 | 可以做什么 |
+| --- | --- |
+| 一份原始材料 | 这一次，讲什么？ · 按选定方向制作完整 PPT |
+| 需要先试效果 | 材料或旧稿出效果图 · 按反馈改效果图 · 认可稿分层还原 |
+| 一份已有 PPT | 原稿接续精修 · 整套换模板 · 局部重设计 |
+| 技术与竞赛素材 | 核心技术与攻关历程 · 竞赛叙事与赛道重排 · 独立素材与分层拆件 |
+| 准备提交和答辩 | 逐页讲稿与手卡 · 图片体检与压缩 · 配套材料制作 |
+| 一批参考文件 | 我的案例库 |
+
+</details>
+
+## 选哪种方式
+
+- **直接打开网页**，可以快速排版、预览和导出，或复制任务、下载任务包给模型。浏览器不会自动取得桌面应用的登录权限。
+- **启动本机工作台**，可接入自己的文件夹、PPT 和 SQLite，按材料、场景和页面用途检索。没有现成库也能使用。网页展示案例编号，出处留在本机资料中。
+- **选择本机模型**，可通过已安装并登录的 Codex、Claude Code、Hermes Agent 或 WorkBuddy 的 CodeBuddy CLI 处理任务。DeepSeek 文本接口可生成逐页稿，Image API 用于逐页出图。不同客户端的可用工具由实际环境决定。
+
+
 
 在项目根目录安装依赖并启动本机版。
 
@@ -16,24 +61,11 @@ python -m pip install -r requirements-library.txt
 python scripts/workbench.py
 ```
 
-网页由 docs 目录独立提供。在线版可将任务包交给 ChatGPT、Claude、DeepSeek、Hermes Agent 或 WorkBuddy。本机版可选已登录的 Codex、Claude Code、Hermes Agent、CodeBuddy CLI，或使用 DeepSeek 文本接口、逐页 Image API。需要系统支持 Tk 确认窗口。提交后会请求确认，使用当前登录及可用工具处理选定的材料，可能计入账户用量。Image 可用性取决于实际客户端。未确认不会向模型提交任务。按 Ctrl+C 停止本机服务。
+网页由 docs 目录独立提供。需要系统支持 Tk 确认窗口。提交后会请求确认，使用当前登录及可用工具处理选定的材料，可能计入账户用量。Image 可用性取决于实际客户端。未确认不会向模型提交任务。按 Ctrl+C 停止本机服务。
 
 [竹里有光 · 试挂餐灯](docs/weave3.jpg) 展示了如何用座位、桌面和墙上的投影解释试挂要看什么。三套展示案例采用 Image 整页效果图，下载时保留画面，另在演讲者备注写入对应文案。需要可编辑文件时先确认样稿，再选择分层还原。
 
 示例项目及插图用于演示，不代表真实成果。浏览器依赖 PptxGenJS、JSZip 和 PDF.js，许可证见 docs/vendor。
-
-
-**1.5.0 · 2026-12-14**
-
-按材料制作、改版和精修演示文稿。把赛道要求、真实图证、页面结构和配套文稿放在一起核对。安装后使用 `$ppt-dawang` 调用，也可直接描述任务。
-
-- [材料与场景制作手册](references/material-playbook.md) 涵盖商业计划、申报、调研、科研答辩、教学、职规赛、项目汇报、讲稿和证明材料。
-- [本地案例库](references/library.md) 支持导入 HTML 和本地配图、按材料与场景检索、记录内页用途和版式。公开包只含方法与工具，个人案例留在本地。
-- [讲稿同步](references/script-sync.md) 可对照新版 PPT 调整已有 Word 稿，附图片质量检查与分级压缩工具。
-
-### 示例
-
-> 按这份项目策划书做一套创业路演 PPT。先找同类项目的调研、产品和运营内页，按我提供的走访记录和试销台账重新构图。预测与已完成数据分开，同时给出逐页口述稿。
 
 ## 包内有什么
 

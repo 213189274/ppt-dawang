@@ -14,24 +14,12 @@ function photo(c,obj,x,y,w,h,fit=false){
  let k=fit?Math.min(w/W,h/H):Math.max(w/W,h/H);
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,sx,sy,W,H,x+(w-W*k)/2,y+(h-H*k)/2,k*W,k*H);c.restore()
 }
-function scrollStory(){
- let root=$('story'),r=root.getBoundingClientRect(),h=innerHeight;
- if(!motion)return;
- let clamp=x=>Math.min(1,Math.max(0,x)),t=clamp(-r.top/(r.height-h)),start=clamp(1-r.top/h);
- root.style.setProperty('--grow',.62+.16*start+.22*clamp(t*2.3));
- root.style.setProperty('--fade',clamp((t-.34)*3.5));root.style.setProperty('--reveal',clamp((t-.62)*4));
- root.style.setProperty('--meter',t);$('top').style.setProperty('--shift',Math.min(h,scrollY)+'px')
-}
-function initStory(){
- let samples=[{heading:rural.title,body:rural.subtitle},{heading:'无人机先找疑点，农技员再下田',body:rural.lines[1].split('：')[1]}];
- samples.forEach((p,i)=>render({...p,topic:rural.title,label:'田间服务方案',theme:themes[1],mode:0,n:i?2:0,photos:crops,form:'process',demo:true},$('story'+i)));
- scrollStory()
-}
-if(rice.complete)initStory();else rice.onload=initStory;
-let raf;function updateStory(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;scrollStory()})}
-addEventListener('scroll',updateStory,{passive:true});addEventListener('resize',updateStory);
-$('try').onclick=()=>{$('demo').click()};
 if(motion){
  const reveal=new IntersectionObserver(items=>items.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');reveal.unobserve(e.target)}}),{threshold:.08});
- document.querySelectorAll('.heading,.desk,details').forEach(n=>{n.classList.add('rise');reveal.observe(n)})
+ document.querySelectorAll('.heading,.desk,details,#trio button,#spread').forEach(n=>{n.classList.add('rise');reveal.observe(n)})
+}
+
+if(motion){
+ const animateStage=()=>{let t=Math.max(0,Math.min(1,scrollY/Math.max(innerHeight,1)));$('wall').style.transform='translateY('+Math.round(110*t)+'px)'};
+ addEventListener('scroll',animateStage,{passive:true});
 }

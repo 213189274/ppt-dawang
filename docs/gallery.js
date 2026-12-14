@@ -1,19 +1,6 @@
 'use strict';
 const exhibits=[
  [
-  "field",
-  "农业项目",
-  "稻田巡诊",
-  "从空中巡田到地面复核",
-  [
-   [
-    "field1",
-    "水稻叶色变浅，先查哪儿？",
-    "航拍看范围 · 找出颜色偏浅的田块\n下田看叶片 · 对比叶尖和叶脉的变化\n拔苗看根系 · 同时检查土壤水分\n仅凭叶色，还不能判断原因。"
-   ]
-  ]
- ],
- [
   "weave",
   "工艺设计",
   "竹里有光",
@@ -23,6 +10,11 @@ const exhibits=[
     "weave1",
     "竹篾编得疏密不同，光就不一样",
     "侧面编密些 · 坐下时不容易直视灯泡\n下沿编疏些 · 让光落到桌面上"
+   ],
+   [
+    "weave2",
+    "收口时，怎么让灯罩不变形？",
+    "选篾 · 按宽窄和韧性分组，剔除裂篾\n定形 · 沿胎具固定经篾，交错穿入纬篾\n收边 · 压住端头，脱模后检查轮廓和接缝"
    ],
    [
     "weave3",
@@ -37,26 +29,104 @@ const exhibits=[
   ]
  ],
  [
+  "field",
+  "农业项目",
+  "稻田巡诊",
+  "从空中巡田到地面复核",
+  [
+   [
+    "field1",
+    "水稻叶色变浅，先查哪儿？",
+    "航拍看范围 · 找出颜色偏浅的田块\n下田看叶片 · 对比叶尖和叶脉的变化\n拔苗看根系 · 同时检查土壤水分\n仅凭叶色，还不能判断原因。"
+   ],
+   [
+    "field2",
+    "无人机找位置，农技员查原因",
+    "航拍定位 · 拍下全景，标出疑点\n入田核查 · 对照叶片、根系和田间水分\n记录建议 · 按地块编号填写巡诊单"
+   ],
+   [
+    "field3",
+    "同一块田，三份记录怎么对得上？",
+    "定位图 · 标明地块边界和采集日期\n近景图 · 记下取样位置和叶片症状\n回访单 · 写明建议、复核人和复查时间\n三份记录都填同一个地块编号\n图中的姓名、日期、地块编号及处理建议为虚构例子，仅用于演示记录格式。"
+   ],
+   [
+    "field4",
+    "再去巡田，先看上次没解决的问题",
+    "回到原来的位置，按相同角度复拍\n长势恢复 · 记下日期，保存前后照片\n仍有异常 · 查施肥和灌水记录，重新取样"
+   ]
+  ]
+ ],
+ [
   "ocean",
   "工程技术",
   "深蓝滑翔",
   "水下滑翔机观测方案",
   [
    [
+    "ocean1",
+    "海面温度相近，水下也一样吗？",
+    "观测目标 · 比较不同深度的水温\n采样办法 · 沿同一断面往返观测\n位置校正 · 海流会改变航迹，要保留定位记录\n曲线与各深度的温度读数仅作演示，不是海试实测数据。"
+   ],
+   [
     "ocean2",
     "滑翔机怎样一边下潜，一边前进？",
-    "下潜 · 减小排水体积，浮力小于重力\n滑翔 · 调整俯仰角，机翼在水流中产生升力\n上浮 · 增大排水体积，浮力大于重力"
+    "下潜 · 减小排水体积，浮力小于重力\n滑翔 · 调整俯仰角，机翼在水流中产生升力\n上浮 · 增大排水体积，浮力大于重力\n内部构件和航迹为原理示意，未按实物比例绘制。"
+   ],
+   [
+    "ocean3",
+    "怎么把每次测温和水深对上？",
+    "统一时间 · 温度和压力记录使用同一时钟\n区分方向 · 根据压力变化分开上浮和下潜记录\n复查异常 · 对照往返数据，保留原始读数"
+   ],
+   [
+    "ocean4",
+    "海试结束，怎样复查这批数据？",
+    "布放前 · 校准时钟，保存仪器标定记录\n观测中 · 每次出水都核对位置和数据是否完整\n回收后 · 对照独立观测，注明偏差和适用范围"
    ]
   ]
  ]
 ];
 const getImg=key=>{let img=new Image();img.src=key+'.jpg';return img};
 const fronts=exhibits.map(v=>getImg(v[0]));
-let slideNo=0,play=motion,shown=null,chosenSlide=0;
-function poster(k){slideNo=k;let a=exhibits[k];$('cover').src=fronts[k].src;$('cover').alt=a[2];$('viewWork').textContent=a[4].length?'查看 '+(a[4].length+1)+' 页效果稿':'查看封面';$('project').textContent=a[2]+'  ·  '+a[3];$('scenery').style.backgroundImage='url('+a[0]+'.jpg)';[...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})}
+let slideNo=0,play=motion,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
+function poster(k){
+ slideNo=k;let a=exhibits[k];$('project').textContent=a[1]+'   /   '+a[2];
+ [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
+ [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
+}
 function setPlay(b){play=b;$('play').textContent=b?'Ⅱ':'▷';$('play').setAttribute('aria-label',b?'暂停播放':'继续播放')}
-exhibits.forEach((s,i)=>{let b=el('button',s[1]);b.onclick=()=>{poster(i);setPlay(false)};$('reel').append(b)});$('play').onclick=()=>setPlay(!play);setPlay(play);poster(0);
-setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight)poster((slideNo+1)%3)},9600);
+exhibits.forEach((s,i)=>{
+ let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i);setPlay(false)};$('reel').append(b);
+ let img=fronts[i];img.alt=s[2]+' · '+s[3];$('wall').append(img);
+ let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
+});
+$('play').onclick=()=>setPlay(!play);setPlay(play);poster(0);
+$('prevHero').onclick=()=>{setPlay(false);poster((slideNo+2)%3)};
+$('nextHero').onclick=()=>{setPlay(false);poster((slideNo+1)%3)};
+setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight*.45&&!$('showcase').open&&!$('job').open)poster((slideNo+1)%3)},8500);
+const storyTips=[
+ ['先交代农技员为什么要把航拍和入田检查放在一起。','叶色变浅只提示位置。放大看叶片和根系，才知道还要查什么。','跟着田埂上的路线，看无人机、农技员和巡诊单各自负责什么。','把三份记录摊开，对照地块编号，检查位置、症状和复查时间。','再去同一块田，长势恢复和仍有异常，要分别记下什么？'],
+ ['从一盏竹编餐灯出发，看材料怎样影响用餐时的光线。','一处编得紧，一处编得松。看光从哪里漏出来，就知道为什么。','从选篾到收边，顺着手上的动作看灯罩怎样定形。','坐在桌边试一试。看得清菜吗？看得见对面的人吗？墙上的光影晃不晃眼？','灯泡相同，高度不变。只换灯罩，比较三种编织密度下的光线。'],
+ ['先让人看清设备，再讲它在水下能测什么。','沿着海面往下看，水温随深度变化。右侧曲线只演示读图方式。','顺着航迹看浮力怎么变，再放大机翼解释前进的原因。','温度和压力用同一只时钟记录，才能把每次测温和水深对应起来。','把布放前、观测中和回收后要查的事排在同一条时间线上。']
+];
+function showStory(k,n){
+ let [key,scene,topic,label,rows]=exhibits[k],all=[[key,topic,label],...rows];
+ n=Math.min(n,all.length-1);storyCase=k;storyIndex=n;
+ let [id,title]=all[n];$('inside').src=id+'.jpg';$('inside').alt=title;
+ $('storyTitle').textContent=title;$('storyText').textContent=storyTips[[1,0,2][k]][n];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
+ [...$('trio').children].forEach((b,i)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)});
+ $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
+}
+showStory(0,3);
+$('try').onclick=()=>loadExample(storyCase);
+$('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
+$('showAll').onclick=()=>showDeck(storyCase,0);
+$('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
+async function showDeck(k,j){
+ setPlay(false);let token=++storyStamp;
+ try{let d=await exhibit(k);if(token!==storyStamp)return;shown=d}catch{$('viewWork').textContent='图片未载入，请重试';return}
+ $('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(j);$('showcase').showModal()
+}
+
 async function exhibit(k){
  const [key,scene,topic,label,rows]=exhibits[k];
  const pages=[[key,topic,label],...rows].map(([name,heading,body],n)=>({heading,body,topic,n,theme:themes[0],art:n?getImg(name):fronts[k]}));
@@ -64,7 +134,6 @@ async function exhibit(k){
  return {label:topic,pages}
 }
 function present(j){chosenSlide=j;render(shown.pages[j],$('board'));$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
-$('work').onclick=$('viewWork').onclick=async()=>{setPlay(false);try{shown=await exhibit(slideNo)}catch{$('viewWork').textContent='图片未载入，请点此重试';return}$('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(0);$('showcase').showModal()};
 $('showcase').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')present((chosenSlide+(e.key==='ArrowRight'?1:shown.pages.length-1))%shown.pages.length)};
 $('exitWork').onclick=()=>$('showcase').close();
 $('saveWork').onclick=async()=>{let d=shown;$('saveWork').disabled=true;try{save(await doc(d),d.label+'.pptx')}finally{$('saveWork').disabled=false}};

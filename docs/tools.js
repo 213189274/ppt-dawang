@@ -81,7 +81,7 @@ function pageRef(p,d){
  if(s>high){best=r;high=s}
  }return best||d.ref
 }
-function currentDeck(){return $('raw').value.trim()===stamp?decks[selected]:null}
+function currentDeck(){return $('raw').value.trim()===stamp&&$('topic').value.trim()===sourceTopic?decks[selected]:null}
 function pagePlan(){
  let d=currentDeck();if(!$('useText').checked||!d)return [];
  let n=$('pageRange').hidden?'all':$('range').value;
@@ -118,7 +118,7 @@ $('planfile').onchange=async e=>{
  let label='导入的逐页稿',topic=pages[0].title;
  let list=pages.map((p,n)=>({heading:p.title,body:p.body,design:String(p.design||'').slice(0,800),topic,n,label,theme:themes[0],mode:0,nav:[],photos:demoMode?[]:pics,section:patterns.findIndex(r=>r.test(p.title+p.body)),count:pages.length}));
  list.forEach(preview);
- if(demoMode){pics=[];$('photoState').textContent=''}demoMode=false;lastNames='';$('topic').value=topic;$('raw').value=stamp=pages.map(p=>p.title+'\n'+p.body).join('\n').trim();
+ if(demoMode){pics=[];$('photoState').textContent=''}demoMode=false;lastNames='';$('manualType').value='';$('useScene').textContent='';$('topic').value=sourceTopic=topic;$('raw').value=stamp=pages.map(p=>p.title+'\n'+p.body).join('\n').trim();
  decks=[{pages:list,label,ref:chosen,full:true}];selected=pos=0;$('results').hidden=false;$('kind').textContent='逐页稿';$('rank').textContent=topic;$('reason').textContent='按原稿顺序导入，可逐页修改和出图。';draw();$('notice').textContent='已导入 '+pages.length+' 页。'
  }catch{$('notice').textContent='请检查 JSON 中的 pages、title 和 body。最多 100 页，标题 56 字，封面副题 94 字，正文 180 字。长段落请拆页。'}finally{e.target.value=''}
 };
