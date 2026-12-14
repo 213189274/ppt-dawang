@@ -1,0 +1,6 @@
+interface:
+  display_name: "PPT大王"
+  short_description: "接续已有演示文稿，逐页精修内容和版式，核对素材并同步检查交付版本"
+  default_prompt: "使用 $ppt-dawang，根据我的原稿和最新批注逐页精修这份PPT。"
+policy:
+  allow_implicit_invocation: true
