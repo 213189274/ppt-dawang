@@ -16,8 +16,8 @@
  $('finish').textContent='制作完整 PPT';
  $('tools').querySelector('.hint').remove();$('photoBtn').hidden=true;$('readplan').hidden=true;
  const how=$('guide').querySelector('details');
- how.querySelector('summary').textContent='本机工作台如何使用 GPT？';
- how.querySelector('p').textContent='选一个功能，拖入文件，选择对话模型和思考程度。开始后可在工作台查看进度、下载结果。模型由本机 Codex 提供，与其他对话的设置互不影响。';
+ how.querySelector('summary').textContent='怎样选择客户端或 API？';
+ how.querySelector('p').textContent='在「模型设置」顶部选择「GPT 客户端」调整模型和思考程度，各功能沿用这套偏好。使用自己的密钥时，点「API 接入」添加模型，再到快速创作中写逐页稿或生成当前页。';
  mountBefore($('toolList'),'<div id="connection"><span id="gptAccount">正在核对登录状态</span><a id="localCount" href="#library">正在读取案例库</a></div>');
  $('globalDefaults').insertAdjacentHTML('beforeend','<div id="modelFields"><label>对话模型<select id="gptModel" aria-label="对话模型"><option value="">跟随本机设置</option></select></label><label>思考程度<select id="gptEffort" aria-label="思考程度"><option value="">跟随本机设置</option></select></label><label>响应速度<select id="gptSpeed" aria-label="响应速度"><option value="">跟随本机设置</option></select></label><p class="hint">速度档位按本机模型目录显示。快速模式可能增加额度消耗。</p></div>');
  const model=$('gptModel'),effort=$('gptEffort');
@@ -63,9 +63,37 @@
  $('run').parentElement.classList.add('runBar');
  mountBefore($('run'),'<span id="cost">本次任务使用 GPT 额度，参考原图仅在勾选后提供。</span>');
  $('jobstatus').after(el('div'));const downloads=$('jobstatus').nextElementSibling;downloads.id='jobDownloads';
+ // Feature examples are previews only. Only a deliberate selection or a material match enters the task.
+ const picksReady=fetch('/feature-local.txt').then(r=>r.ok?r.json():{}).catch(()=>({}));
+ const themes={
+  full:/背景需求|应用转化|成果转化/,image:/实物|主视觉|现场|人物/,iterate:/对比|对照|并排/,
+  rebuild:/流程|图表|箭头/,tech:/技术路线|机制|验证证据/,refine:/研究贡献|学术积累/,
+  restyle:/教学|研究贡献/,part:/局部|放大|标注/,contest:/竞赛|成果报奖/,
+  assets:/设备|实物|照片|人物/,script:/职业规划|过程|时间轴/,quality:/曲线|细节|指标|表格/,papers:/预算|进度|计划/
+ };
+ function examples(mode,config){
+  const shown=[],available=library.filter(r=>r.checked&&/^[a-f0-9]{24}$/.test(r.pic)&&!(/封面|目录|封底/.test(r.tag)));
+  for(const item of config[mode]||[]){
+   const r=available.find(x=>x.layout===item.layout&&x.search.includes(item.subject.toLowerCase()));
+   if(r&&!shown.some(s=>s.r===r))shown.push({r,label:item.label,caption:item.caption})
+  }
+  if(shown.length<3)for(const r of available){
+    if(shown.length===3)break;
+    if(/致谢/.test(r.tag)||!themes[mode]?.test(r.search)||shown.some(s=>s.r===r||s.r.layout===r.layout))continue;
+    shown.push({r,label:r.tag,caption:r.layout||r.tag})
+  }
+  if(!shown.length)return false;
+  const group=shown.map(x=>x.r);
+  for(const {r,label,caption} of shown){
+   const card=el('button'),img=el('img');card.type='button';card.dataset.task=mode;card.dataset.number=nameOf(r);
+   card.onclick=()=>inspect(r,group);card.title=caption;img.alt=label;img.onerror=()=>card.remove();
+   img.src='/photo/'+r.pic;card.append(img,el('b',caption),el('span',label));cards.append(card)
+  }
+  return true
+ }
  function queue(){if($('referenceConsent'))$('referenceConsent').checked=false;clearTimeout(timer);revision++;if(currentTask)timer=setTimeout(()=>match(revision),250)}
  async function match(token){
-   await libraryReady;if(token!==revision)return;
+   const [,config]=await Promise.all([libraryReady,picksReady]);if(token!==revision)return;
    cards.replaceChildren();matches=[];if($('shareRow'))$('shareRow').hidden=true;
    syncPick();
    if($('noCases').checked){$('caseUse').textContent='本次仅使用你的材料。';return}
@@ -78,8 +106,10 @@
      const t=await cache.get(f);if(token!==revision)return;
      if(t)indexed++;text+=' '+f.name.replace(/\.[^.]+$/,'')+' '+t;
    }
-   if(!text&&!chosen){$('caseUse').textContent='已连接本地案例库 · 添加材料后自动匹配内页';return}
-   if(chosen)matches=[chosen];else{
+   if(!chosen&&!files.length&&!($('useText').checked&&$('raw').value.trim())){
+     $('caseUse').textContent=examples(currentTask[3],config)?'功能示例 · 未参与本次匹配':'已连接本地案例库 · 添加材料后自动匹配内页';return
+   }
+   matches=chosen?[chosen]:(window.matchLocalPages?.(text,true,currentTask[3])||[]);if(!matches.length){
     const {v,hits}=detect(text),words=[...new Set((text.toLowerCase().match(/[\u4e00-\u9fff]{2,}|[a-z]{3,}/g)||[]).flatMap(word=>/^[a-z]/.test(word)?[word]:Array.from({length:word.length-1},(_,i)=>word.slice(i,i+2))))].filter(w=>!['我们','一个','可以','这个','需要','进行','材料','设计','制作','ppt'].includes(w)).slice(0,32);
     const aim={tech:'process',contest:'proof',quality:'proof',script:'time',papers:'matrix'}[currentTask[3]];
     const roles=caseFocus(text),weighted=words.map(w=>[w,Math.min(14,Math.max(1,Math.round(2.3*Math.log(2803/(2+(frequency.get(w)||0))))))]);let ranked=[];
@@ -99,11 +129,12 @@
     }
    }
    $('caseUse').textContent=(matches.length?(chosen?'手动参考':'自动匹配 '+matches.length+' 张内页')+' · 点击查看':'未匹配到相关内页，按本次材料设计')+(files.length>indexed?' · 部分文件按文件名匹配':'');
+   if(!matches.length&&examples(currentTask[3],config))$('caseUse').textContent='未找到相近材料 · 以下为本机精选，仅供浏览';
    if($('shareRow'))$('shareRow').hidden=!matches.some(r=>r.pic&&/^[a-f0-9]{24}$/.test(r.pic));
    for(let r of matches){
-    const card=el('button');card.type='button';card.onclick=()=>inspect(r,matches);
+    const card=el('button');card.type='button';card.dataset.task=currentTask[3];card.onclick=()=>inspect(r,matches);
     if(r.pic&&/^[a-f0-9]{24}$/.test(r.pic)){const img=el('img');img.src='/photo/'+r.pic;img.alt='';img.onerror=()=>img.remove();card.append(img)}
-    card.append(el('b',r.tag),el('span',nameOf(r)));cards.append(card)
+    card.append(el('b',r.purpose||r.tag),el('span',nameOf(r)));cards.append(card)
    }
  }
  $('notes').addEventListener('input',queue);
@@ -126,6 +157,7 @@
   for(let f of obj.files){const a=el('a','下载 '+f);a.href='/result/'+id+'/'+encodeURIComponent(f);a.download=f;downloads.append(a)}
  }
  window.workbenchUI={
+  localSetup:picksReady,async syncRefs(){clearTimeout(timer);const n=++revision;await match(n);if(n!==revision)throw Error('材料有变化，请重新发送。');return matches.slice()},gptReady:ready,modelOptions:()=>({...selected()}),
   get skip(){return $('noCases').checked},get locked(){return locked},unlock(){locked=false},progress,update,
   changed(list){files=[...list];queue()},
   track(id){runId=id},

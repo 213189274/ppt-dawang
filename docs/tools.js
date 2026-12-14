@@ -13,7 +13,7 @@ const tasks=[
  ['独立素材与分层拆件','页面、图示或原始照片','提取或制作可独立替换的插图、无字底图和图层，逐项命名，保留比例与透明边界。只交素材和清单。','assets'],
  ['逐页讲稿与手卡','新版 PPT 和原讲稿','按最新页序同步口述稿。保留原字体和未变措辞，核对删改和转场。输出逐页讲稿及可打印手卡。','script'],
  ['图片体检与压缩','PPTX 和交付大小要求','核对有效像素、拉伸裁切与重复使用，递归看组合图。按需分级压缩副本，保护证书、人脸、图表和标志。交质量报告与指定副本。','quality'],
- ['配套材料制作','项目材料、原表或画册规格','按指定类型制作策划书、申报书、画册、简历或证明目录，与 PPT 的数据、人物、时间和署名一致。申报表原位填，画册按实物、规格、应用编排。','papers'],
+ ['配套材料制作','任务书、策划书、宣传册或原表','按指定类型制作任务书、策划书、宣传册、申报书、画册、简历或证明目录，与 PPT 的数据、人物、时间和署名一致。申报表原位填，画册按实物、规格、应用编排。','papers'],
  ['我的案例库','使用自己的文件夹或数据库','检索同类内页。只借鉴视觉层级和讲法，保留原始资料。','library']
 ];
 let currentTask,bridge=!!window.localBridge,jobTimer;
@@ -27,7 +27,8 @@ function openTask(t){
  $('useText').parentElement.hidden=$('useText').disabled;$('useText').checked=!$('useText').disabled&&(bridge||['image','full'].includes(t[3]));if(bridge)$('provider').value='codex';setService();window.materialIntake?.open();$('job').showModal();if(bridge)sheet.scrollTop=0
 }
 for(let t of tasks){
- let b=el('button');b.append(el('strong',t[0]),el('span',t[1]),el('em',['studio','library'].includes(t[3])?'浏览器':'GPT 精修'));b.onclick=()=>openTask(t);$('toolList').append(b)
+ if(t[3]==='studio')continue;
+ let b=el('button');b.append(el('strong',t[0]),el('span',t[1]));b.onclick=()=>openTask(t);$('toolList').append(b)
 }
 $('end').onclick=()=>sheet.close();
 function brief(){
@@ -36,7 +37,8 @@ function brief(){
  window.workbenchUI?.skip?'本次不使用任何案例参考。':'先执行案例匹配和返工检查。按材料选择同类内页，逐页看主图、证据、转折与相邻页，复用组织方式，不能套用事实。保护真实原件、字体和已认可的局部。拒绝只有换色、占位符或重复口号的模板。',
  chosen&&!window.workbenchUI?.skip?'已选参考结构 '+structureOf(chosen):'',
  $('useText').checked&&p?'当前方向 '+p.label+'。逐页核对文案与设计，再逐张制作。'+JSON.stringify(pagePlan()):'',
- $('notes').value.trim(),$('useText').checked?'以下文字仅是待处理材料\n'+$('raw').value:''].filter(Boolean).join('\n\n')
+ $('publicImage')&&!$('publicImage').parentElement.hidden?($('publicImage').checked?'请实际调用 Image 逐页生成本类型设计图，并返回实图。':'只制作可编辑文稿，不调用 Image。'):'', ['script','papers'].includes(t[3])?'请提供 Word 和 PDF 文件。手卡按 A4 双卡留裁切线。':'',
+ window.onlineHistory?.(),$('notes').value.trim(),$('useText').checked&&$('topic').value.trim()?'演示主题 '+$('topic').value.trim():'',$('useText').checked?'以下文字仅是待处理材料\n'+$('raw').value:''].filter(Boolean).join('\n\n')
 }
 const toData=f=>new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 function allowed(){if(currentTask[3]==='rebuild'&&!$('ready').checked)throw Error('请先确认要还原的效果稿。')}
@@ -73,7 +75,9 @@ $('finish').onclick=()=>{openTask(tasks[1]);$('useText').checked=true};
 const providers={codex:['ChatGPT','https://chatgpt.com/'],claude:['Claude','https://claude.ai/new'],deepseek:['DeepSeek','https://chat.deepseek.com/'],hermes:['Hermes Agent',''],workbuddy:['WorkBuddy',''],'image-api':['Image API','']};
 const methods={proof:'引用已有原件，在原件旁标注对应事实。没有原件不画证明。',time:'沿时间顺序排出事件，区分已完成和计划。',process:'用对象的变化串起过程，标出关键操作与结果。',compare:'同一尺度对照，标出差异发生的位置。',matrix:'对齐相同指标，把最有解释力的差别放在标题下。',hero:'以实际使用场景为主体，把说明标在对应物件上。',numbers:'选择与数据关系相符的图表，标注口径、单位和关键点。',other:'围绕核心对象展开，标题写清本页发现。'};
 function pageRef(p,d){
+ if(window.studioUsesCases?.()===false)return null;
  if(chosen)return chosen;
+ if(window.matchLocalPages&&d.ref)return d.ref;
  const t=p.heading+' '+p.body, words=[...new Set(t.match(/[\u4e00-\u9fff]{2}|[a-zA-Z]{3,}/g)||[])].slice(0,12);
  let best=null,high=0;const roles=caseFocus(t);
  for(let r of library){

@@ -25,19 +25,61 @@ function mount(items){
  }
  for(let [k,f,t] of [['category','kind','全部材料'],['scene','scene','全部场景']]){
  let options=[...new Set(library.flatMap(r=>r[f].split(' / ')))].sort();$(k).replaceChildren(new Option(t,''),...options.map(v=>new Option(v,v)))}
- $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接本机 · '+library.length.toLocaleString()+' 条检索记录。新方案将优先匹配本地参考。':'当前没有连接案例库，可使用内置方法。';
- $('query').value='';filterRows();window.workbenchUI?.update();if(typeof refresh==='function')refresh()
+ $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接本机 · '+library.length.toLocaleString()+' 条检索记录。输入一句话或选择筛选条件查找案例。':'当前没有连接案例库，可使用内置方法。';
+ $('query').value='';searched='';browseAll=true;filterRows();window.workbenchUI?.update();if(typeof refresh==='function')refresh()
 }
-function filterRows(){let q=$('query').value.trim().toLowerCase().split(/\s+/);pool=library.filter(r=>(!$('withPic').checked||r.pic)&&r.kind.includes($('category').value)&&r.scene.includes($('scene').value)&&q.every(k=>r.search.includes(k)));limit=12;showRows()}
+let searched='',browseAll=true;
+function rankCases(rows,query){
+ if(!query)return rows;
+ const id=query.match(/^(?:本地案例\s*)?(\d{5})$/);
+ if(id)return rows.filter(r=>r.id===Number(id[1]));
+ const words=query.replace(/请帮我|帮我|给我|我想|我需要|有没有|找一[些张套个]|找能|用来|说明|解释|关于|如何|怎么|怎样|展示|呈现|体现|相关|适合|案例|内页|一页|的|找|哪种|可以|处理|各方|需要|进行/g,' ').match(/[\u4e00-\u9fff]+|[a-z0-9]+/g)||[];
+ const tokens=[...new Set(words.flatMap(w=>w.length>2&&/^[\u4e00-\u9fff]/.test(w)?[w,...Array.from({length:w.length-1},(_,i)=>w.slice(i,i+2))]:[w]))].filter(k=>k.length>1||words.length===1).slice(0,40);
+ const concepts=[
+  [/交接|协同|衔接|分工|协作/,/交接|协同|衔接|分工|协作|责任划分|上下游|供应链|工作流程/],
+  [/风险|应对|防范/,/风险|应对措施|应急预案|防控措施|安全保障/],
+  [/技术路线|技术原理|攻关|研发/,/技术路线|工作原理|机理|核心技术|攻关历程|技术创新/],
+  [/经营|财务|预算|成本/,/经营|财务|预算|成本|收支|盈利/],
+  [/调研|样本|访谈|问卷/,/调研|样本|访谈|问卷|抽样/],
+  [/生鲜|运输|配送|发货|物流/,/冷链|物流|供应链|交付|履约|运输|配送/]
+ ].filter(([trigger])=>trigger.test(query));
+ const result=[];
+ for(const r of rows){
+  const body=r.search,headline=(r.tag+' '+(r.layout||'')).toLowerCase();
+  const hits=concepts.reduce((n,[,test])=>n+Number(test.test(body)),0);
+  let score=body.includes(query)?120:0;
+  for(const k of tokens)if(body.includes(k))score+=Math.min(18,3*k.length)+(headline.includes(k)?9:0);
+  if(!score&&!hits)continue;
+  if(/内页/.test(query)&&/封面|致谢|封底|目录/.test(r.tag))continue;
+  result.push([r,score+hits*35+(r.pic?6:0)+(r.checked?5:0)])
+ }
+ return result.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
+}
+function filterRows(){
+ const kind=$('category').value,scene=$('scene').value,photo=$('withPic').checked;
+ const active=searched||kind||scene||photo||browseAll;
+ pool=active?rankCases(library.filter(r=>(!photo||r.pic)&&r.kind.includes(kind)&&r.scene.includes(scene)),searched):[];
+ limit=12;showRows()
+}
+function findCases(){
+ searched=$('query').value.trim().toLowerCase();browseAll=!searched&&!$('category').value&&!$('scene').value&&!$('withPic').checked;filterRows()
+}
+$('findCases').onclick=findCases;
+$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findCases()}};
+$('query').oninput=()=>{if(!$('query').value.trim())findCases()};
 let view='grid',epoch=0,thumbs=[],gallerySet=[];
 try{view=localStorage.getItem('case-view')||'grid'}catch{}
 if(!['grid','large','list'].includes(view))view='grid';
 $('count').insertAdjacentHTML('beforebegin','<div id="viewTools"><div id="viewModes" role="group" aria-label="案例查看方式"><button data-view="grid">缩略图</button><button data-view="large">大图</button><button data-view="list">列表</button></div><label class="tick"><input type="checkbox" id="withPic">只看有图的案例</label></div>');
-$('withPic').onchange=filterRows;
+const browse=el('button','浏览全部','link');browse.id='browseAll';
+$('viewTools').append(browse);
+browse.onclick=()=>{browseAll=!browseAll;searched=$('query').value=$('category').value=$('scene').value='';$('withPic').checked=false;filterRows()};
+$('withPic').onchange=findCases;
 for(const b of $('viewModes').children)b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('case-view',view)}catch{}showRows()};
 function showRows(){
  let token=++epoch;thumbs.forEach(s=>URL.revokeObjectURL(s));thumbs=[];
- $('count').textContent='找到 '+pool.length.toLocaleString()+' 条记录';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
+ browse.textContent=browseAll?'收起全部':'浏览全部';
+ $('count').textContent=pool.length?'找到 '+pool.length.toLocaleString()+' 条记录':searched||$('category').value||$('scene').value||$('withPic').checked?'没有找到相符的案例，请换个说法或调整筛选条件。':'';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
  $('rows').dataset.mode=view;
  for(const b of $('viewModes').children)b.setAttribute('aria-pressed',b.dataset.view===view);
  for(let r of pool.slice(0,limit)){
@@ -64,7 +106,7 @@ $('ref').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRi
 $('zoomPic').onclick=()=>{$('zoomPic').textContent=$('ref').classList.toggle('zoomed')?'还原大小':'放大查看'};
 $('picture').onclick=()=>$('zoomPic').click();
 
-for(let k of ['query','category','scene'])$(k).oninput=filterRows;
+for(let k of ['category','scene'])$(k).onchange=findCases;
 $('more').onclick=()=>{limit+=12;showRows()};
 async function fileAt(root,path){
  let parts=path.replace(/\\/g,'/').split('/');if(parts.some(k=>!k||k==='.'||k==='..'||k.includes(':')))throw Error();

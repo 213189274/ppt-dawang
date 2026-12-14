@@ -248,8 +248,25 @@ body[data-page] header .enter{border-color:#ffffff66}
 @media(min-width:960px){header .bar .quickTools{display:none}}
 @media(max-width:370px){header .bar .quickTools,header .bar .settingsLink{font-size:13px;margin-left:6px}header .logo{font-size:19px}header .bar .quickTools{margin-left:auto}#job #run{padding:11px 12px}}
 
-#apiSettings{border-top:1px solid #dce4f3;margin-top:22px;padding:16px 0 0}
-#apiSettings summary{font-size:16px;color:#154cc7;cursor:pointer}
+#connectMode{grid-column:1/-1;justify-self:start;display:grid;grid-template-columns:1fr 1fr;gap:5px;width:min(100%,396px);padding:5px;border:1px solid #d5e1f1;border-radius:12px;background:#e6eef9}
+#connectMode button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:8px;font-size:16px;font-weight:600;color:#385174}
+#connectMode button:before{content:"";width:17px;height:12px;border:1.8px solid;border-radius:3px;box-shadow:0 5px 0 -4px currentColor}
+#connectMode #apiMode:before{content:"</>";font:700 15px monospace;border:none;box-shadow:none;width:auto;height:auto}
+#connectMode button:hover{background:#f6faff;color:#164ab8}
+#connectMode button[aria-pressed=true]{color:white;background:#174fe2;box-shadow:0 2px 5px #123c9b25}
+#apiSettings,#apiHelp{background:white;border-radius:14px;padding:clamp(20px,2.2vw,36px);border:1px solid #dde5f0;box-shadow:0 6px 25px #20366508;min-width:0}
+#apiHelp{background:linear-gradient(145deg,#0b2046,#153d84);color:white;border:none}
+#apiHelp small{color:#7feded;font-size:14px}
+#apiHelp h3,#apiSettings h3{margin:12px 0;font-size:clamp(21px,2vw,30px);line-height:1.4}
+#apiHelp p{color:#d0def4;font-size:15px;line-height:1.8;margin:0}
+#settings #apiSettings label{display:block;margin:5px 0 10px;font-size:17px;font-weight:600}
+#settings #apiSettings input,#settings #apiSettings select{width:100%;min-width:0}
+#settings #apiSettings #apiType{margin-bottom:0}
+#settings #apiSettings>p:first-child{margin:0 0 18px}
+#apiSettings .link{display:inline-block;margin:12px 18px}
+#apiSettings .cta:last-child{margin-top:16px}
+#settings #prefBody [hidden]{display:none!important}
+@media(max-width:540px){#connectMode{justify-self:stretch;width:100%}#connectMode button{font-size:14px;gap:6px}#apiSettings,#apiHelp{padding:17px}#apiHelp h3{margin:4px 0}#apiHelp p{font-size:14px}}
 #apiSettings p,#apiReport,#apiDrawing{overflow-wrap:anywhere;font-size:14px;line-height:1.7;color:#365071}
 #apiSettings p:not(:empty),#apiReport:not(:empty),#apiDrawing:not(:empty){margin:13px 0}
 .apiRow{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 0;overflow-wrap:anywhere}
@@ -258,3 +275,220 @@ body[data-page] header .enter{border-color:#ffffff66}
 #apiReport .link,#apiDrawing .link{display:inline-block;margin:7px 10px}
 
 .gateText,#job p.gateText{font-size:14px;font-weight:600;color:#1654aa;border-left:3px solid #2465dc;padding:9px 13px;background:#edf5ff;line-height:1.6;margin:19px 0}#job #shareRow{font-size:13px}
+
+#studio .advice:empty,.photoGrid:empty{display:none}
+#studio .advice{display:flex;gap:7px;flex-wrap:wrap;margin:-6px 0 18px;min-width:0}
+#studio .advice small,#talk small,#bulkAdvice small{display:block;flex-basis:100%;font:14px/1.6 inherit;letter-spacing:0;font-size:13px;font-weight:400;line-height:1.6;color:#526783}
+#studio .advice button,#talk button:not(.cta),#talk .talkActions button{font-size:14px;background:#eff5ff;color:#1248bc;border:1px solid #dbe8ff;border-radius:8px;padding:7px 12px;line-height:1.55;text-align:left;overflow-wrap:anywhere;white-space:pre-line}
+#studio .advice button:hover,#studio .advice button[aria-pressed=true],#talk button:not(.cta):hover{background:#dfebff;border-color:#2660e9}
+#studio #bodyAdvice button strong{display:block;font-size:12px;color:#536887}
+#studio .advice a,#talk a{color:#1552c9;text-decoration:underline;overflow-wrap:anywhere}
+#bulkAdvice{border:1px solid #d4e3f9;background:#f6faff;padding:15px 19px;margin-bottom:20px;border-radius:12px}
+#bulkAdvice>div,#talkOptions,#composerActions,.talkHeader,.talkActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#bulkAdvice .cta,#talk .cta{font-size:15px;padding:11px 18px}
+#bulkAdvice small{margin-top:7px}#bulkAdvice span{font-size:14px;color:#154cb4}
+#studio .advice input{margin:0}
+#talk input,#studio #bulkAdvice input{width:16px;height:16px;vertical-align:middle;margin:0 6px 0 0;min-height:0}
+#studio #talk label,#studio #bulkAdvice label{display:inline-flex;align-items:center;font-size:14px;margin:0;font-weight:500}
+#studio .miniRefs,.photoGrid,.webResults,.designOutputs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#studio .miniRefs button,#studio .advice .photoGrid button,#studio .webResults button{min-width:0;padding:3px;background:#fff;border-radius:7px;font-size:12px}
+#studio .miniRefs img,.photoGrid img,.webResults img,.designOutputs img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;border-radius:5px;background:#edf2fc;cursor:zoom-in}
+#studio .miniRefs span{overflow:hidden;text-overflow:ellipsis;display:block;white-space:nowrap;padding:4px 4px 0}
+#studio .expanded{grid-column:1/-1}
+#studio .webResults,#studio .photoGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+#studio .imageSearch{width:100%}.imageSearch>div:first-child{display:flex;gap:8px}.imageSearch input{min-width:0;flex:1}
+#studio .webResults a{display:block;font-size:12px}
+#talk{scroll-margin-top:95px;margin:0 0 26px;padding:clamp(16px,2.5vw,30px);border-radius:18px;background:linear-gradient(130deg,#f7faff,#eaf2ff);border:1px solid #dae5f7}
+.talkHeader{justify-content:space-between}.talkHeader strong{font-size:22px}
+#talkLog{overflow:auto;max-height:58vh;scrollbar-width:thin;overscroll-behavior:contain;line-height:1.65;font-size:16px;padding-right:4px}
+#talkLog>div{width:fit-content;max-width:100%;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#talkLog .myTurn{background:#1848b8;color:#fff;margin-left:auto;padding:11px 18px;border-radius:14px 14px 2px 14px;max-width:85%}
+#talkLog .reply:has(.miniRefs),#talkLog .reply:has(.designOutputs){width:100%;background:white;border-radius:12px;padding:15px}
+#talkLog .reply p{font-size:15px;margin:8px 0}
+#talk .miniRefs{max-width:620px;margin:9px 0}
+#talk .miniRefs:has(.expanded){max-width:none}
+#talk .designOutputs{margin:10px 0;font-size:13px}
+#talk .designOutputs:empty{display:none}
+#talk .designOutputs img{margin-bottom:6px}
+#talk .designOutputs label{margin-right:12px}
+#talk .talkActions button:last-child{background:#114de2;color:white}
+#talk #composer{border:1px solid #c1d3f3;background:white;border-radius:14px;padding:14px}
+#talk #composer:focus-within{border-color:#3568eb;box-shadow:0 0 0 3px #336aff11}
+#talk #ask{resize:vertical;border:0;outline:0;box-shadow:none;margin:0;padding:4px;font-size:16px;line-height:1.65;min-height:80px;height:84px;width:100%}
+#talkSend,#talkModel{margin-left:auto}
+#talkOptions{margin:14px 0 5px}#talkModel{font-size:13px;color:#385889}
+#mentionMenu{display:flex;flex-wrap:wrap;gap:6px;max-height:175px;overflow:auto;padding-bottom:10px}
+#studio .inspector,#studio .viewer>div,#studio .input{min-width:0}
+@media(max-width:650px){#talk{padding:12px}#talk #composer{padding:9px}#composerActions{gap:5px}#talk #composerActions button{font-size:13px;padding:8px}#talk .designOutputs{grid-template-columns:1fr}#talk #talkModel{margin-left:0}#studio .miniRefs{gap:4px}#studio .miniRefs button{font-size:11px}#talkLog{font-size:14px}}
+
+#routeBar,#talkFiles{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 6px}
+#talkFiles:empty{display:none}
+#talk #routeBar button{background:white;color:#203d65;border-color:#c8d8f2}
+#talk #routeBar button[aria-pressed=true]{background:#154fe0;border-color:#154fe0;color:white}
+#talk.dragging #composer{border:2px dashed #1355e1;background:#eafaff}
+#talk.dragging #composer:before{content:"松开以添加材料";color:#1049cf;font-weight:bold}
+#talk .reply small{margin:0 0 8px}
+#talkFiles button{max-width:100%}
+#studio #talk .miniRefs{max-width:760px}
+#studio #talk .miniRefs:has(.expanded){max-width:none}
+#talk .miniRefs span{font-size:12px}
+@media(max-width:640px){#talk #routeBar button{flex:1 1 42%;font-size:12px;padding:8px 6px;text-align:center}#talk #routeBar button:first-child{flex-basis:100%}}
+
+#studioSamples:not(:empty),#librarySamples:not(:empty){margin:18px 0 24px}
+#studioSamples>small,#librarySamples>small{letter-spacing:0;font-size:13px;margin-left:12px;color:#476381;font-weight:400}
+#studioSamples .miniRefs,#librarySamples .miniRefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:12px}
+#studioSamples .miniRefs button,#librarySamples .miniRefs button{background:white;color:#173763;border:1px solid #dce6f3;border-radius:10px;padding:6px;text-align:left;min-width:0}
+#studioSamples .miniRefs img,#librarySamples .miniRefs img{width:100%;aspect-ratio:16/9;object-fit:contain;display:block;border-radius:6px}
+#studioSamples .miniRefs span,#librarySamples .miniRefs span{font-size:14px;display:block;padding:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studioSamples .miniRefs button:hover,#librarySamples .miniRefs button:hover{border-color:#2162e6}
+@media(max-width:640px){#studioSamples .miniRefs,#librarySamples .miniRefs{gap:6px}#studioSamples .miniRefs span,#librarySamples .miniRefs span{font-size:11px;padding:3px}}
+
+#talk #casePicker{margin:14px 0;border:1px solid #d6e3f6;background:white;border-radius:12px;padding:12px}
+#casePicker .pickBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#casePicker .pickBar strong{margin-right:auto;font-size:14px}
+#talk #casePicker .pickBar button{font-size:13px;padding:4px 8px}
+#casePicker .miniRefs>div{position:relative;min-width:0}
+#casePicker .miniRefs>div>button:first-child{width:100%}
+#talk #casePicker .caseRemove{position:absolute;right:6px;top:6px;border:1px solid #ffffff50;background:#061936df;color:white;font-size:12px;border-radius:5px;padding:3px 8px}
+#casePicker .caseRemove:hover{background:#b12833}
+#talk #casePicker .miniRefs{margin:10px 0;width:min(660px,100%)}#talk #casePicker .miniRefs:has(.expanded){width:100%}
+#talk .designOutputs img{cursor:zoom-in}#talk .reply>details{font-size:14px;color:#435d83;margin-top:9px}#talk summary{cursor:pointer}#talk .readWarning{font-size:13px;color:#9d5114}
+#designViewer{width:min(96vw,1550px);max-height:96dvh;background:#071327;color:white;border:0;border-radius:16px;padding:16px 22px}
+#designViewer::backdrop{background:#061226cf}
+#designViewer img{width:100%;height:min(74dvh,54vw);object-fit:contain}
+#designViewer>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:15px}
+#designViewer button,#designViewer a{color:white;padding:9px 14px;background:#273b5d;border-radius:7px}
+#designViewer label{color:white;display:inline-flex;align-items:center;gap:7px;margin:0}#designViewer input{width:16px;height:16px;margin:0}
+#designViewer a{background:#1759f0}
+@media(max-width:610px){#designViewer{padding:10px}#designViewer>div{font-size:13px;gap:6px}#designViewer button,#designViewer a{padding:7px}#talk #casePicker{padding:8px}#talk #casePicker .caseRemove{font-size:11px;top:2px;right:2px;padding:1px 3px}#talk #casePicker .miniRefs{gap:4px}}
+
+#job.inChat #taskBody>#notes,#job.inChat #quickNotes,#job.inChat #taskBody>label[for=notes],#job.inChat .craftActions,#job.inChat #jobstatus,#job.inChat #jobDownloads{display:none!important}
+#job.inChat #taskBody{padding:20px}
+#job.inChat #talk{margin:14px 0 0;padding:15px}
+#job.inChat #jobDrop{padding:14px 10px;margin:8px 0}
+#job.inChat .uploadGlyph{display:none}
+#job.inChat #talkLog{max-height:44vh}
+#job.inChat #routeBar button{font-size:13px;padding:6px 8px}
+#job.inChat #talk #talkOptions[hidden],#talkFiles[hidden]{display:none!important}
+#job.inChat #talkLog p{white-space:pre-wrap}
+#job.inChat #talk textarea{min-height:95px}
+#job.inChat #talk .designOutputs{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+#job #jobDrop[hidden],#job #taskBody>label[hidden],#job.webChat #quickNotes,#job.webChat label[for=notes]{display:none!important}
+#job.inChat #taskBody,#job.webChat #taskBody{padding:0;background:transparent;box-shadow:none;border:0}
+#job #taskBody>#talk{margin:0;padding:clamp(14px,2vw,24px);background:linear-gradient(145deg,#fff 20%,#f0f6ff);border:1px solid #dce6f7;box-shadow:0 10px 35px #19336708}
+#job #taskBody>#talk #composer{margin-top:14px;overflow:hidden}
+#job #talk #jobList:not(:empty){margin:0 0 10px;max-height:142px;overflow-y:auto}
+#talk #jobList li{background:#eff5ff;gap:9px;padding:6px 10px;border-radius:8px;border:0;margin:0 0 5px}
+#talk #jobList span{min-width:0;overflow-wrap:anywhere}
+#talk #jobList li button{padding:3px 6px;flex:none}
+#talk #fileWarn:empty{display:none}
+#job #talk #notes,#job #talk #ask{padding:4px;border:0;outline:none;resize:vertical;min-height:94px;box-shadow:none}
+#job #talk #composerActions{margin-top:9px}
+#job #talk small{display:block;line-height:1.6;margin-top:10px;color:#536886}
+#job #talk #composerActions button:last-child{margin-left:auto}
+#job.inChat .workGrid{padding-bottom:36px}
+@media(max-width:540px){#job #talk #composerActions button{font-size:13px;padding:7px 8px}#job #talk #composerActions{gap:4px}}
+#promptIdea:empty,#talk #notice:empty,#talk #notice[hidden]{display:none!important}
+#promptIdea{background:#fff;border:1px solid #d2dff3;border-radius:14px;padding:16px 18px;margin:10px 0 14px;overflow-wrap:anywhere}
+#promptIdea strong{color:#152f57;font-size:15px}
+#talk #promptIdea p{margin:7px 0 13px;color:#2b405d;font-size:15px;line-height:1.75}
+#promptIdea>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#talk #promptIdea button:first-child{color:white;background:#1953db;border:1px solid #1953db}
+#talk #promptIdea button:last-child{background:none;color:#526688;border-color:transparent}
+#talk #talkSend:disabled{opacity:.55;cursor:default}
+#talk #notice{font-size:13px;color:#435d81;margin:0}
+#talk #talkLog:empty{display:none}
+#talk #composer textarea{font-family:inherit}
+#library .search{grid-template-columns:minmax(0,2.45fr) minmax(0,1fr) minmax(0,1fr);align-items:end;gap:14px}
+#library .caseQuery{min-width:0;display:grid;gap:8px}
+#library .caseQuery label{margin:0;font-weight:700;color:#101d38}
+#library .caseQuery>div{display:flex;align-items:stretch;gap:10px}
+#library .search input,#library .search select{min-width:0;margin:0;height:52px;min-height:0}
+#library .caseQuery .cta{flex:none;padding:0 22px;height:52px}
+#library #viewTools{flex-wrap:wrap}
+#library #browseAll{margin-left:auto;white-space:nowrap}
+#library #rows:empty,#library #count:empty{display:none}
+#studio,#talk{overflow-anchor:none}
+#studio .heading{margin-bottom:24px}
+#studio:has(#talk){padding-block:50px}
+#talk #casePicker:not([hidden]){margin:15px 0}
+@media(max-width:870px){#library .search{grid-template-columns:1fr 1fr;gap:10px}#library .caseQuery{grid-column:1/-1}#library #browseAll{margin:0}#library .caseQuery .cta{padding:0 15px}}
+
+#talk #talkLog{position:relative}
+#talk #talkLog .reply:has(.designOutputs:not(:empty)){padding:12px}
+#talk .reply .designOutputs:has(>div:only-child){grid-template-columns:1fr}
+#talk .designOutputs img{height:auto}
+#talk .talkActions{gap:10px;margin:12px 0}
+#talk .talkActions button{font-size:14px;white-space:normal}
+#talk .reply small{font-size:14px;line-height:1.6;letter-spacing:normal;color:#526681}
+#talk #talkLog .reply:has(.designOutputs:not(:empty))>strong{display:block;margin-bottom:8px}
+#job.inChat .workGrid,#job.webChat .workGrid{align-items:stretch}
+#job.inChat #taskBody,#job.webChat #taskBody{display:flex;flex-direction:column;min-width:0}
+#job #taskBody>#talk{flex:1;display:flex;flex-direction:column}
+#job #talk #composer{margin-top:auto}
+#job .workGrid>aside{align-self:stretch}
+#job .workGrid .lookHead,#job .workGrid .talkHeader{min-height:42px}
+#job .workGrid .talkHeader strong,#job .workGrid .lookHead strong{font-size:21px}
+#job #talk #talkLog{padding-bottom:12px}
+
+#job.pageView.inChat .workGrid,#job.pageView.webChat .workGrid{display:block;width:min(1040px,var(--frame));margin-inline:auto}
+#job.pageView.inChat #taskBody,#job.pageView.webChat #taskBody{width:100%;grid-column:auto}
+#job #taskBody #talk{padding:clamp(14px,2.4vw,30px)}
+#job #taskExamples{margin-top:16px}
+#job #taskExamples summary{cursor:pointer;font-size:15px;color:#174dcc;padding:12px 0}
+#job #taskExamples aside{background:#fff;padding:20px;border-radius:16px;max-width:800px;margin:auto}
+#job #taskExamples #referenceMode,#job #taskExamples #shareRow{display:none!important}
+#job #casePicker .miniRefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#job #casePicker img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+#job #casePicker .expanded{grid-column:1/-1}
+#job #casePicker .expanded img{aspect-ratio:auto}
+#threadTabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+#talk #threadTabs button{padding:4px 10px;font-size:14px;color:#47638e;background:transparent;border:0;border-radius:0;border-bottom:2px solid transparent}
+#talk #threadTabs button[aria-pressed=true]{color:#194cc8;border-color:#194cc8;font-weight:700}
+#talk a.exportFinal{display:inline-flex;color:#fff;margin:12px 0;padding:10px 18px}
+#talk #talkLog .reply .readWarning{color:#993c19;background:#fff6eb;padding:12px}
+@media(max-width:600px){#job #casePicker .miniRefs{grid-template-columns:1fr 1fr}}
+
+/* attachment line */
+#job #talk #composer #jobList li{display:flex;flex-flow:row nowrap;align-items:center;gap:10px}
+#job #talk #jobList li small{flex:0 0 auto;margin:0}
+#job #talk #jobList li span{flex:1;min-width:0}
+#job #talk #jobList button{flex:none}
+#job.webChat .workGrid>aside{display:none}
+#job.webChat .workGrid #taskBody{padding:0}
+#job.webChat .workGrid #taskBody #talk{margin-bottom:10px}
+#job.webChat .workGrid #taskBody .tick{margin-top:10px}
+#job #talk .talkActions button{width:auto}
+#talk #threadTabs button{white-space:nowrap}
+
+
+#threadTabs>span{display:inline-flex;align-items:center;border-radius:10px;background:#f2f6fe}
+#talk #threadTabs .removeTalk{padding:0;width:34px;height:36px;font-size:21px;color:#506b95;border-radius:8px}
+#talk #threadTabs .removeTalk:hover{background:#ffeaea;color:#ae2424}
+#talk #threadTabs .removeTalk:disabled{opacity:.35}
+#taskDock{position:fixed;z-index:90;right:16px;top:calc(85px + env(safe-area-inset-top));width:min(360px,calc(100vw - 32px));pointer-events:none;text-align:right}
+#taskDock>*{pointer-events:auto;border-radius:15px;box-shadow:0 6px 25px #132d5626}
+header .bar #myJobs{white-space:nowrap;color:#fff;background:#234e96;border:1px solid #ffffff55;padding:7px 10px;border-radius:8px;font-size:14px}
+header .bar #myJobs.processing:before{content:"";display:inline-block;width:7px;height:7px;background:#86fae5;border-radius:50%;margin-right:5px}
+header .bar:has(#myJobs:not([hidden])) .enter{display:none}
+@media(max-width:470px){header .bar:has(#myJobs:not([hidden])){gap:6px}header .bar:has(#myJobs:not([hidden])) .settingsLink{margin:0}header .bar #myJobs{padding:6px;font-size:13px}}
+@media(max-width:350px){header .bar:has(#myJobs:not([hidden])) .logo img{display:none}}
+#taskDock div{margin-bottom:10px;background:white;border:1px solid #d2e2fc;padding:12px;max-height:46dvh;overflow:auto;text-align:left}
+#taskDock div button{display:block;text-align:left;width:100%;padding:10px;border:0;background:white;border-radius:9px;color:#144bbc;line-height:1.45}
+#taskDock div button:hover{background:#eef5ff}
+#taskDock small{display:block;color:#445b78;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#taskDock div:first-child button:last-child{width:auto;margin-left:auto;padding:3px 10px}
+
+#talk .paperPreview{white-space:pre-wrap;line-height:1.7}
+#talk .paperPreview article{padding:16px 0;border-bottom:1px solid #d6e5fd}
+#talk .paperPreview strong{color:#0d4974}
+#talk .paperPreview small{display:block;border-left:3px solid #1d5eea;padding:7px 10px;background:#ecf4ff}
+#talk .paperPreview p{margin:10px 0}
+@media(max-width:600px){#taskDock{right:10px;top:calc(72px + env(safe-area-inset-top))}#talk #threadTabs .removeTalk{width:40px;height:40px}}
+
+
+#job #legacyUploadLabel,#publicImage:disabled,#talk label[hidden],#talk #routeBar[hidden],#myJobs[hidden],#taskDock[hidden],#taskDock>div[hidden]{display:none!important}
+#talk .designOutputs:has(>img:only-child){grid-template-columns:1fr}
+#taskDock>div{max-height:38dvh}
+#talkLog .reply .talkActions{margin-top:10px}
+#taskDock div:first-child>button:first-child{font-weight:bold}

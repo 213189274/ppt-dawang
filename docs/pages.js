@@ -27,6 +27,7 @@
  function goHome(){
   while(stack.length)pop()
  }
+ window.returnToStudio=goHome;
  for(let id of sections){
   let n=$(id);n.open=false;
   n.showModal=()=>{
@@ -96,6 +97,11 @@
   tip.open=false;learn.textContent=method;sample.src=img+'.jpg';sample.alt='示例内页';check.textContent=verify
  }
  sheet.showModal=()=>{example();summary();show()};
+ addEventListener('hashchange',()=>{
+  if(location.hash==='#settings'&&!getPage())document.getElementById('settings').showModal();
+  if(!location.hash.startsWith('#task-')||getPage())return;
+  const task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#tools');openTask(task)}
+ });
  if(location.hash==='#settings'){history.replaceState(null,'','#top');addEventListener('DOMContentLoaded',()=>$('settings').showModal())}
  else if(location.hash.startsWith('#task-')){let task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#tools');addEventListener('DOMContentLoaded',()=>setTimeout(()=>openTask(task),0))}}
  else if(['#showcase','#ref'].includes(location.hash))location.hash='story';

@@ -1,5 +1,6 @@
 'use strict';
 const categories=[
+ ['管理学案例分析','管理学 跨组织协同 产地直发 案例分析 风险管理 责任边界 交接记录',['案例分析','管理决策','课堂讨论'],'案例背景|协作过程|风险与证据|应对方案'],
  ['宣传画册','画册 品牌手册 宣传册 产品手册 形象册 品牌形象 产品目录 包装',['品牌推介','产品发布','招商展示'],'品牌定位|系列亮点|使用场景|合作方式'],
  ['活动策划书','活动策划 策划书 活动流程 活动主题 执行方案 物料 应急预案',['活动提案','执行汇报','资源协调'],'目标人群|活动设计|执行安排|预算与保障'],
  ['商业计划书','创业 计划书 路演 融资 商业模式 市场规模 商业计划 营收 挑战杯 竞品 客户 产品 订单',['创业路演','产品推介','投资沟通'],'需求与痛点|产品方案|市场验证|商业模式'],
@@ -38,13 +39,16 @@ function sections(t,topic){
 function generate(next=false){
  let src=$('raw').value.trim(),topic=$('topic').value.trim()||shortText(src.split(/[\n。！？]/)[0].replace(/^#+\s*/,''),32);
  if(!src||!topic){$('notice').textContent='请先导入材料或粘贴正文。';$('raw').focus();return}
- sourceTopic=$('topic').value.trim();let pieces=demoMode?example.pages.slice(1).map(p=>p.heading.replace(/[？。]$/,'')+'：'+p.body):sections(src,topic);if(!pieces.length)pieces=[src];
+ sourceTopic=$('topic').value.trim();let pieces=demoMode?example.pages.slice(1).map(p=>p.heading.replace(/[？。]$/,'')+'：'+p.body):sections(src,topic);if(!demoMode){
+   pieces=pieces.filter(t=>!/^(?:关键词|关键字|keywords?|作者|单位|目录|参考文献|基金项目)\s*[:：]/i.test(t.trim()));
+   pieces=pieces.map(t=>t.replace(/^摘\s*要\s*[:：]\s*/,'')); 
+ }if(!pieces.length)pieces=[src];
  batch=next?batch+1:0;selected=0;pos=0;stamp=src;
- let {v,hits}=detect(topic+'\n'+lastNames+'\n'+src),refs=pickCases(v,hits,topic),names=v[3].split('|');
+ let {v,hits}=detect(topic+'\n'+lastNames+'\n'+src),refs=window.matchLocalPages?window.matchLocalPages(topic+' '+src.slice(0,2000)):pickCases(v,hits,topic),names=v[3].split('|');
  let orders=[[0,1,2,3],[2,0,1,3],[1,2,3,0],[3,0,1,2],[0,2,3,1],[2,1,0,3]];
  let applied=new Set();
  decks=v[2].map((label,i)=>{
- let ref=i===0&&chosen?chosen:refs.slice(batch*3).find(x=>!applied.has(x))||refs[i%refs.length];if(ref)applied.add(ref);
+ let ref=window.studioUsesCases?.()===false?null:i===0&&chosen?chosen:refs.slice(batch*3).find(x=>!applied.has(x))||refs[i%refs.length];if(ref)applied.add(ref);
  let mode=(i+batch+(ref?.mode||0))%3,ti=(categories.findIndex(c=>c===v)+i+batch*3)%themes.length,T=themes[ti].slice();
  if(ref?.hue){let rgb=ref.hue.slice(1).match(/../g).map(s=>parseInt(s,16));if(Math.max(...rgb)-Math.min(...rgb)>35){T[2]=rgb.map(v=>Math.round(v*.64).toString(16).padStart(2,'0')).join('');T[1]=rgb.map(v=>Math.round(v*.22).toString(16).padStart(2,'0')).join('')}}
  if(demoMode){mode=(i+batch)%3;T=themes[[1,5,0][example.id]].slice()}
@@ -67,7 +71,7 @@ function generate(next=false){
  $('useScene').textContent='推荐用途  '+v[2].join('  ·  ');
  $('reason').textContent=($('manualType').value?'按你选择的类型整理。':hits.length?'材料提到了'+hits.slice(0,4).join('、')+'。':'还看不出明确用途，可手动选类型。')+
  (demoMode?['先把疑点落到田块上，再说明谁去检查、怎样回访。','先让人看清编织细节，再用餐桌上的光线检验设计。','先提出观测问题，再解释设备怎样工作、数据如何核对。'][example.id]+'下面三种讲法共用这套 Image 图，按讲述顺序排列。':(pieces.length<4?'原文较少，已标出需要补充的页面。':'按原文重点比较三种讲法。')+'快速排版只作初稿，确认文案后可用 Image 逐页设计。');
- $('notice').textContent=demoMode?'已载入完整案例。点击下方任一方向查看内页。':'请核对摘录，长材料可按原文展开。';pos=demoMode?1:0;draw();$('results').scrollIntoView()
+ $('notice').textContent=demoMode?'已载入完整案例。点击下方任一方向查看内页。':'请核对摘录，长材料可按原文展开。';pos=demoMode?1:0;draw();if(!window.readingForImage)$('results').scrollIntoView()
 }
 function refresh(){if(decks.length&&$('raw').value.trim()===stamp)draw()}
 function preview(p){let c=el('canvas');c.width=1600;c.height=900;render(p,c);let thumb=el('canvas');thumb.width=480;thumb.height=270;thumb.getContext('2d').drawImage(c,0,0,480,270);return thumb}
@@ -80,7 +84,7 @@ function draw(){
  $('layoutMode').hidden=!p.art;for(let id of ['title','body','pickPhoto'])$(id).disabled=!!p.art;
  if(p.art)$('match').textContent='Image 整页效果 · 可下载图片版，修改需切换排版稿或重新出图。';
  $('download').textContent=d.pages.some(x=>x.art)?'下载图片版 PPTX':'下载试排稿 PPTX';
- $('title').value=p.heading;$('body').value=p.body;$('body').maxLength=pos?180:94;$('saveMsg').textContent=''
+ $('title').value=p.heading;$('body').value=p.body;$('body').maxLength=pos?180:94;$('saveMsg').textContent='';window.refreshAdvice?.(p,d)
 }
 function edit(){let d=decks[selected],p=d.pages[pos],clone={...p,heading:$('title').value,body:$('body').value};try{render(clone,$('large'));Object.assign(p,clone);$('strip').children[pos].firstChild.replaceWith(preview(p));if(pos===1||d.pages.length===1){let b=$('choices').children[selected];b.firstChild.replaceWith(preview(p));b.lastChild.textContent=shortText(p.heading,23)}$('saveMsg').textContent=''}catch{render(p,$('large'));$('saveMsg').textContent='当前文字放不下，尚未应用。请删减或减少换行。'}}
 $('title').oninput=$('body').oninput=edit;
@@ -89,7 +93,7 @@ $('clear').onclick=()=>{decks=[];$('manualType').value='';demoMode=false;pics=[]
 async function loadExample(k){
  let d=await exhibit(k);if(d.pages.length!==5)return;
  window.materialIntake?.reset();example={...d,id:[1,0,2][k]};demoMode=true;pics=[];lastNames='';chosen=null;
- $('manualType').value='';$('topic').value=d.label;$('raw').value=d.pages.slice(1).map(p=>p.heading.replace(/[？。]$/,'')+'：'+p.body).join('\n');$('photoState').textContent='Image 示例 · '+d.label+' · 5 页';generate()
+ $('manualType').value='';$('topic').value=d.label;$('raw').value=d.pages.slice(1).map(p=>p.heading.replace(/[？。]$/,'')+'：'+p.body).join('\n');$('photoState').textContent='Image 示例 · '+d.label+' · 5 页';generate();window.refreshTopics?.()
 }
 $('demo').onclick=()=>loadExample(0);
 $('layoutMode').onclick=()=>{for(let p of decks[selected].pages){p.art=null;p.demo=false;p.nav=[]}draw();$('saveMsg').textContent='已切换为文字排版稿，原效果图保留在案例展示中。'};
@@ -100,7 +104,7 @@ async function doc(d){
  let ppt=new PptxGenJS();ppt.layout='LAYOUT_WIDE';ppt.title=d.pages[0].heading;ppt.author='PPT大王';
  for(let p of d.pages){
  let s=ppt.addSlide();if(p.art){s.addImage({data:"data:image/jpeg;base64,"+await toData(await(await fetch(p.art.src)).blob()),x:0,y:0,w:13.333333,h:7.5});s.addNotes([p.heading+'\n'+p.body]);continue}let c=el('canvas');c.width=1600;c.height=900;let lines=render(p,c,true);
- s.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:13.333333,h:7.5});
+ if(p.customPhoto?.credit)s.addNotes([p.customPhoto.credit]);s.addImage({data:c.toDataURL('image/png'),x:0,y:0,w:13.333333,h:7.5});
  for(let t of lines)s.addText(t.text,{x:t.x/120,y:t.y/120,w:(t.w+22)/120,h:t.size*1.28/120,margin:0,fontFace:'Microsoft YaHei',fontSize:t.size*.59,bold:t.bold,color:t.color,align:'left',valign:'top',wrap:false,paraSpaceAfter:0,paraSpaceBefore:0,objectName:t.text.slice(0,24)})
  }return ppt.write({outputType:'blob'})
 }
@@ -138,7 +142,7 @@ async function extract(f){
 $('upload').onclick=()=>$('files').click();
 $('pickPhoto').onchange=()=>{decks[selected].pages[pos].photo=$('pickPhoto').value;draw()};
 $('photoBtn').onclick=()=>$('photos').click();
-$('photos').onchange=async e=>{let arr=[];try{for(let f of e.target.files){let img=new Image();img.src=URL.createObjectURL(f);await img.decode();arr.push({img})}
+$('photos').onchange=async e=>{let arr=[];try{for(let f of e.target.files){let img=new Image();img.src=URL.createObjectURL(f);await img.decode();arr.push({img,name:f.name,file:f})}
 pics=arr;demoMode=false;$('photoState').textContent=arr.length+' 张本机配图。请逐页核对用途。';for(let d of decks)for(let p of d.pages){p.photos=pics;p.demo=false;p.art=null;delete p.photo}if(decks.length)draw()
 }catch{$('photoState').textContent='图片无法读取，请改用 PNG 或 JPG。'}e.target.value=''};
 $('raw').addEventListener('input',()=>{$('results').hidden=true;if(demoMode){demoMode=false;pics=[];$('photoState').textContent=''}lastNames=''});
@@ -148,7 +152,7 @@ $('expand').onclick=()=>{
  for(let t of parts){while(t.length>122){let k=Math.max(...['。','；','！','？','，',' '].map(v=>t.lastIndexOf(v,120)));if(k<40)k=109;all.push(t.slice(0,k+1));t=t.slice(k+1)}if(t)all.push(t)}
  if(!all.length){$('total').textContent='请提供正文段落。';return}
  let group=all.map((text,k)=>{let match=text.match(/^([^：:]{2,26})[：:](.+)$/),sec=patterns.findIndex(r=>r.test(text));if(sec<0)sec=Math.min(3,Math.floor(k*4/all.length));
- return {...first,body:match?match[2]:text,heading:match?match[1]:shortText(text.split(/[，。？！]/)[0],24),section:sec,photo:'',nav:[],n:k+1,count:all.length+1}});
+ return {...first,body:match?match[2]:text,heading:match?match[1]:shortText(text.split(/[，。？！]/)[0],24),section:sec,photo:'',nav:[],customPhoto:null,manual:{},n:k+1,count:all.length+1}});
  if(selected===1)group.sort((a,b)=>[2,0,1,3].indexOf(a.section)-[2,0,1,3].indexOf(b.section));
  if(selected===2)group.sort((a,b)=>[1,2,3,0].indexOf(a.section)-[1,2,3,0].indexOf(b.section));
  group.forEach((p,j)=>p.n=j+1);d.pages=[{...first,count:group.length+1},...group];d.full=true;pos=0;draw();$('total').textContent='已按原文重新排入 '+group.length+' 段，含封面共 '+d.pages.length+' 页。'

@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const curve='<svg class="threads" viewBox="0 0 700 210" preserveAspectRatio="none" aria-hidden="true">'+Array.from({length:37},(_,i)=>'<path fill="none" stroke="currentColor" stroke-width=".75" d="M-5 '+(192+i*2.7)+' C240 '+(192-i*5)+',290 '+(10+i*6)+',470 '+(54+i*3.8)+' S645 '+(40-i*5)+',790 '+(50+i*1.9)+'"/>').join('')+'</svg>';
  const names={full:'制作完整 PPT',image:'设计整页效果图',iterate:'修改效果图',rebuild:'还原可编辑 PPT',tech:'核心技术与攻关历程',refine:'原稿接续精修',restyle:'整套换模板',part:'局部重设计',contest:'竞赛叙事与赛道重排',assets:'独立素材与分层拆件',script:'逐页讲稿与手卡',quality:'图片体检与压缩',papers:'配套材料制作'};
  const shortcuts={full:['答辩 5 分钟','突出技术创新','保留原始图证'],image:['先做 3 页','16:9 宽屏','保留原图'],iterate:['只改标注处','保持构图','交付前后对照'],rebuild:['文字可编辑','拆分素材','保留原比例'],tech:['画清技术原理','标明验证条件','区分实测和推算'],refine:['保留母版','保留字体','只改批注处'],restyle:['沿用样稿配色','先试 3 页','保持原文'],part:['保留页序','仅修改指定页','附前后对照'],contest:['按评分项重排','突出落地证据','保留原始数据'],assets:['透明背景','分层导出','附组合预览'],script:['5 分钟讲稿','按页标时','制作手卡'],quality:['仅检查','压缩副本','保护图表细字'],papers:['撰写策划书','按原表申报','制作产品画册']};
- const labels={full:'从材料中找出主线，按听众关心的问题安排每一页。',image:'先看完整画面，选定方向后再继续制作。',iterate:'圈定要改的地方，保留上一版已确认的细节。',rebuild:'把文字、图形和图片拆开，让每一层都能单独调整。',tech:'用一幅图讲清工作原理，再用一组证据说明效果。',refine:'保留原稿的风格和页序，沿着批注逐处打磨。',restyle:'按参考稿重新设计，用不同类型的内页验证新风格。',part:'选定页码和区域，只改这次指定的地方。',contest:'对照评分要求，把评委最关心的证据放到前面。',assets:'从版面中取出独立图片、图标和标注。',script:'跟着最终页序写讲稿，让翻页和讲述对得上。',quality:'找出影响清晰度的图片，按交付要求控制大小。',papers:'让策划书、申报表和画册与项目材料保持一致。'};
+ const labels={full:'从材料中找出主线，按听众关心的问题安排每一页。',image:'先看完整画面，选定方向后再继续制作。',iterate:'圈定要改的地方，保留上一版已确认的细节。',rebuild:'把文字、图形和图片拆开，让每一层都能单独调整。',tech:'用一幅图讲清工作原理，再用一组证据说明效果。',refine:'保留原稿的风格和页序，沿着批注逐处打磨。',restyle:'按参考稿重新设计，用不同类型的内页验证新风格。',part:'选定页码和区域，只改这次指定的地方。',contest:'对照评分要求，把评委最关心的证据放到前面。',assets:'从版面中取出独立图片、图标和标注。',script:'跟着最终页序写讲稿，让翻页和讲述对得上。',quality:'找出影响清晰度的图片，按交付要求控制大小。',papers:'按任务书、策划书、宣传册或申报表的用途组织材料。'};
  const aside=sheet.querySelector('aside'),body=$('taskBody'),modelLine=sheet.querySelector('.engineStatus');
  before(sheet.querySelector('.workGrid'),'<div id="taskBand" class="pageBand">'+curve+'<div class="breadcrumbs"></div><div class="bandLine"><h1></h1><button id="jumpModel">'+gear+'<span></span> ›</button></div><p></p></div>');
  const band=$('taskBand');
@@ -50,15 +50,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('lookNum').textContent=item[2]+'   /   '+pad(page+1);
   $('lookCaption').textContent=page?item[4][page-1][1]:item[3];
   big.onclick=()=>showDeck(group,page);
-  let btns=[...($('jobRefs')?.children||[])];
+  let btns=[...($('jobRefs')?.children||[])].filter(b=>b.dataset.task===mode);
   const preview=(b,i)=>{
    const image=b.querySelector('img');if(!image)return;
-   photo.src=image.src;$('lookNum').textContent=b.querySelector('span').textContent;
+   photo.src=image.src;$('lookNum').textContent=b.dataset.number||b.querySelector('span').textContent;
    $('lookCaption').textContent=b.querySelector('b').textContent;
    big.onclick=()=>b.click();btns.forEach(x=>x.classList.toggle('currentRef',x===b));
   };
   btns.forEach((b,i)=>{b.onmouseenter=b.onfocus=()=>preview(b,i)});
-  if(btns.length)preview(btns[0],0);
+  const initial=btns.find(b=>b.querySelector('img'));if(initial)preview(initial);
   $('lookCaption').hidden=big.hidden;$('lookNum').hidden=big.hidden;
  }
  if(bridge){

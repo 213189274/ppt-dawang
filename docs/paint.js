@@ -38,7 +38,7 @@ function render(page,canvas,bgOnly=false){
  c.fillStyle='#'+color;lines.forEach((text,j)=>{let top=y+j*size*1.37;if(!bgOnly)c.fillText(text,x,top);runs.push({text,x,y:top,w,size,color,bold})})}
 
  const {photos=[],count=5,section,form,demo}=page;
- let use=page.photo==='-1'?[]:photos,custom=Number(page.photo),pic=index=>use[(page.photo!==''&&page.photo!=null&&custom>=0?custom:index)%use.length];
+ let use=page.customPhoto?[page.customPhoto]:page.photo==='-1'?[]:photos,custom=Number(page.photo),pic=index=>use[(page.photo!==''&&page.photo!=null&&custom>=0?custom:index)%use.length];
  let role=section??(n-1)%4,variant=(n+mode)%3;
  let band=mode===1,nav=page.nav||[],white='FFFFFF',fg=dark,muted=ink,warm=mode===2;
  if(page.art){c.drawImage(page.art,0,0,1600,900);return runs}
@@ -63,7 +63,7 @@ function render(page,canvas,bgOnly=false){
   let primary=demo?[1,3,0,2][role]||0:Math.max(0,n-1);
   let flow=bits.length>=2&&(form==='process'||role===1||/步骤|路径|流程|技术|工序|路线|阶段/.test(heading));
   let cards=bits.length>=2&&(form==='matrix'||form==='proof'||role===2||/记录|对比|验证|成果/.test(heading));
-  if((flow||cards)&&bits.every(t=>t.length<62)){
+  if(!page.customPhoto&&(page.photo==null||page.photo==="")&&(flow||cards)&&bits.every(t=>t.length<62)){
    let step=1470/bits.length;
    bits.forEach((txt,i)=>{
     let x=66+i*step,w=step-24;box(x,298,w,468,white);
