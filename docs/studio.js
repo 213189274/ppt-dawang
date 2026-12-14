@@ -79,7 +79,7 @@ function draw(){
  $('match').replaceChildren();let matchRef=pageRef(p,d);if(matchRef){let b=el('button',nameOf(matchRef)+' · '+matchRef.tag);b.onclick=()=>inspect(matchRef);$('match').append(b)}else $('match').textContent='内置结构 · '+(!pos?'封面与开场':p.section===1?'技术及执行流程':p.section===2?'成果与记录':'场景与判断');
  $('layoutMode').hidden=!p.art;for(let id of ['title','body','pickPhoto'])$(id).disabled=!!p.art;
  if(p.art)$('match').textContent='Image 整页效果 · 可下载图片版，修改需切换排版稿或重新出图。';
- $('download').textContent=d.pages.some(x=>x.art)?'下载图片版 PPTX':'下载本套 PPTX';
+ $('download').textContent=d.pages.some(x=>x.art)?'下载图片版 PPTX':'下载试排稿 PPTX';
  $('title').value=p.heading;$('body').value=p.body;$('body').maxLength=pos?180:94;$('saveMsg').textContent=''
 }
 function edit(){let d=decks[selected],p=d.pages[pos],clone={...p,heading:$('title').value,body:$('body').value};try{render(clone,$('large'));Object.assign(p,clone);$('strip').children[pos].firstChild.replaceWith(preview(p));if(pos===1||d.pages.length===1){let b=$('choices').children[selected];b.firstChild.replaceWith(preview(p));b.lastChild.textContent=shortText(p.heading,23)}$('saveMsg').textContent=''}catch{render(p,$('large'));$('saveMsg').textContent='当前文字放不下，尚未应用。请删减或减少换行。'}}
@@ -88,7 +88,7 @@ $('make').onclick=()=>generate();$('again').onclick=()=>generate(true);
 $('clear').onclick=()=>{decks=[];$('manualType').value='';demoMode=false;pics=[];$('photoState').textContent='';chosen=null;lastNames='';$('raw').value=$('topic').value='';$('results').hidden=true;$('choices').replaceChildren();$('strip').replaceChildren();$('notice').textContent='材料已清空。'};
 async function loadExample(k){
  let d=await exhibit(k);if(d.pages.length!==5)return;
- example={...d,id:[1,0,2][k]};demoMode=true;pics=[];lastNames='';chosen=null;
+ window.materialIntake?.reset();example={...d,id:[1,0,2][k]};demoMode=true;pics=[];lastNames='';chosen=null;
  $('manualType').value='';$('topic').value=d.label;$('raw').value=d.pages.slice(1).map(p=>p.heading.replace(/[？。]$/,'')+'：'+p.body).join('\n');$('photoState').textContent='Image 示例 · '+d.label+' · 5 页';generate()
 }
 $('demo').onclick=()=>loadExample(0);
@@ -106,8 +106,8 @@ async function doc(d){
 }
 async function download(all){
  if(busy)return;busy=true;let data=decks;$('saveMsg').textContent='正在制作…';
- try{if(all){let zip=new JSZip();for(let d of data)zip.file(d.label+'.pptx',await doc(d));save(await zip.generateAsync({type:'blob'}),'三套演示方案.zip')}
- else{let d=data[selected];save(await doc(d),d.label+'.pptx')}$('saveMsg').textContent='已生成，请查看浏览器下载。'}catch(e){$('saveMsg').textContent='未能导出，请检查文字长度或使用桌面浏览器。';console.error(e.name)}finally{busy=false}
+ try{if(all){let zip=new JSZip();for(let d of data)zip.file(d.label+'-试排稿.pptx',await doc(d));save(await zip.generateAsync({type:'blob'}),'三套演示方案.zip')}
+ else{let d=data[selected];save(await doc(d),d.label+'-试排稿.pptx')}$('saveMsg').textContent='已导出试排稿。正式交付前需逐页对照案例。'}catch(e){$('saveMsg').textContent='未能导出，请检查文字长度或使用桌面浏览器。';console.error(e.name)}finally{busy=false}
 }
 $('download').onclick=()=>download(false);$('all').onclick=()=>download(true);$('png').onclick=()=>$('large').toBlob(b=>save(b,'演示页'+pad(pos+1)+'.png'));
 
@@ -135,19 +135,7 @@ async function extract(f){
  }else throw Error();
  return lines.join('\n').replace(/[\u0000-\u0008\u000b-\u001f\u00a0\u3000]/g,' ').replace(/\n\s*\n/g,'\n').trim()
 }
-async function take(files){
- let texts=[],names=[],failed=0;if(!files.length)return;
- $('upload').disabled=true;$('make').disabled=true;
- for(let f of files){$('notice').textContent='正在本机读取第 '+(texts.length+failed+1)+' 份材料…';try{let t=await extract(f);if(!t)throw Error();texts.push(t);names.push(f.name)}catch{failed++}}
- $('upload').disabled=$('make').disabled=false;$('files').value='';
- if(texts.length){$('manualType').value='';if(demoMode){pics=[];$('photoState').textContent=''}demoMode=false;lastNames=names.join(' ');$('topic').value='';$('raw').value=texts.join('\n');generate()}
- if(failed)$('notice').textContent=failed+' 份文件未提取到正文。请使用有文字层的文件，或粘贴正文。'+(texts.length?'其余材料已生成。':'')
-}
-$('upload').onclick=()=>$('files').click();$('files').onchange=e=>take([...e.target.files]);
-$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('hover')};$('drop').ondragleave=()=>$('drop').classList.remove('hover');
-$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hover');take([...e.dataTransfer.files])};
-
-
+$('upload').onclick=()=>$('files').click();
 $('pickPhoto').onchange=()=>{decks[selected].pages[pos].photo=$('pickPhoto').value;draw()};
 $('photoBtn').onclick=()=>$('photos').click();
 $('photos').onchange=async e=>{let arr=[];try{for(let f of e.target.files){let img=new Image();img.src=URL.createObjectURL(f);await img.decode();arr.push({img})}

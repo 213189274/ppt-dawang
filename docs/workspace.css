@@ -1,0 +1,21 @@
+#connection,.runBar,#jobList li,#referenceMode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#connection{background:#f1f6ff;padding:14px 20px;margin:22px 0;color:#174091;font-size:15px}
+#connection span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:10px}
+#modelFields{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin:16px 0 4px}
+#modelFields label{margin:0}#modelFields select{margin-top:6px;padding-top:10px;padding-bottom:10px;font-weight:500}
+#jobList span{flex:1;overflow-wrap:anywhere}#jobList button,#jobDownloads a,#releasePick,#clearReference{color:#174ddd;font-size:14px;font-weight:600}
+#job #notes{min-height:76px;height:76px;margin-bottom:12px}#job .runBar{position:sticky;bottom:0;background:#fff;z-index:1;padding:14px 0;border-top:1px solid #dae4ef}
+#job .runBar span{flex:1;line-height:1.5}#job #jobstatus:empty{display:none}#job #jobstatus{font-size:14px}
+#jobRefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+#jobRefs button{min-width:0;text-align:left}#jobRefs b,#jobRefs span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#jobRefs img{display:block;width:100%;height:86px;object-fit:contain;background:#eef3f9;margin-bottom:6px}
+#jobDownloads{display:flex;flex-wrap:wrap;gap:12px;overflow-wrap:anywhere}
+#referenceMode label{font-size:14px;font-weight:500;margin:4px 0}#referenceMode input{width:16px;margin:0}
+#clearReference{margin:8px 0 12px}#job #caseUse{margin:5px 0 10px}
+
+#modelFields{grid-template-columns:1fr;gap:0;margin-top:22px}
+#modelFields label{display:block;font-weight:600;font-size:15px}
+#job #notes{height:120px}
+#jobRefs img{height:auto;aspect-ratio:16/9}
+@media(max-width:850px){#modelFields{grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:590px){#modelFields{grid-template-columns:1fr}#job .runBar span{flex-basis:100%}#run{width:100%}}

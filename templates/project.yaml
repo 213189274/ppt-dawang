@@ -2,7 +2,7 @@
 schema_version: 1
 project_name: ""
 revision_name: ""
-task_mode: edit_deck  # edit_deck / workflow_only / review_only
+task_mode: edit_deck  # new_deck / edit_deck / workflow_only / review_only
 base:
   source_ref: ""
   source_version: ""
@@ -26,9 +26,9 @@ identity:
   industry_or_application: ""
   project_adapter: generic  # generic / career / food_innovation
 visual_contract:
-  title_font: Microsoft YaHei
-  title_font_alias: 微软雅黑
-  title_bold: true
+  title_font: preserve_confirmed
+  title_font_alias: ""
+  title_bold: null
   body_font: preserve_confirmed
   actual_font_available: not_checked
   preserve_approved_art_lettering: true
@@ -57,11 +57,11 @@ orchestration:
     - 视觉编辑
 outputs:
   editable_pptx: true
-  image_pptx: true
+  image_pptx: false
   preview_pages: []
   image_width_px: 3840
   image_height_px: derive_from_aspect_ratio
-  image_deck_max_bytes: 50000000
+  image_deck_max_bytes: null
   include_source_archive: as_requested
   include_font_files: false
 quality:

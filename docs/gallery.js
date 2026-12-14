@@ -93,16 +93,16 @@ function poster(k){
  [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
  [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
 }
-function setPlay(b){play=b;$('play').textContent=b?'Ⅱ':'▷';$('play').setAttribute('aria-label',b?'暂停播放':'继续播放')}
+function setPlay(b){play=b&&motion}
 exhibits.forEach((s,i)=>{
- let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i);setPlay(false)};$('reel').append(b);
+ let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i)};$('reel').append(b);
  let img=fronts[i];img.alt=s[2]+' · '+s[3];$('wall').append(img);
  let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
 });
-$('play').onclick=()=>setPlay(!play);setPlay(play);poster(0);
-$('prevHero').onclick=()=>{setPlay(false);poster((slideNo+2)%3)};
-$('nextHero').onclick=()=>{setPlay(false);poster((slideNo+1)%3)};
-setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight*.45&&!$('showcase').open&&!$('job').open)poster((slideNo+1)%3)},8500);
+poster(0);
+$('prevHero').onclick=()=>{poster((slideNo+2)%3)};
+$('nextHero').onclick=()=>{poster((slideNo+1)%3)};
+setInterval(()=>{if(play&&!document.body.dataset.page&&!document.hidden&&scrollY<innerHeight*.45&&!$('showcase').open&&!$('job').open)poster((slideNo+1)%3)},8500);
 const storyTips=[
  ['先交代农技员为什么要把航拍和入田检查放在一起。','叶色变浅只提示位置。放大看叶片和根系，才知道还要查什么。','跟着田埂上的路线，看无人机、农技员和巡诊单各自负责什么。','把三份记录摊开，对照地块编号，检查位置、症状和复查时间。','再去同一块田，长势恢复和仍有异常，要分别记下什么？'],
  ['从一盏竹编餐灯出发，看材料怎样影响用餐时的光线。','一处编得紧，一处编得松。看光从哪里漏出来，就知道为什么。','从选篾到收边，顺着手上的动作看灯罩怎样定形。','坐在桌边试一试。看得清菜吗？看得见对面的人吗？墙上的光影晃不晃眼？','灯泡相同，高度不变。只换灯罩，比较三种编织密度下的光线。'],
@@ -122,7 +122,7 @@ $('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
 $('showAll').onclick=()=>showDeck(storyCase,0);
 $('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
 async function showDeck(k,j){
- setPlay(false);let token=++storyStamp;
+ let token=++storyStamp;
  try{let d=await exhibit(k);if(token!==storyStamp)return;shown=d}catch{$('viewWork').textContent='图片未载入，请重试';return}
  $('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(j);$('showcase').showModal()
 }

@@ -6,14 +6,14 @@
 </head><body>
 <header><div class="wrap bar"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a>
 <nav><a href="#story">案例展示</a><a href="#tools">全部功能</a><a href="#studio">快速创作</a><a href="#library">我的案例库</a><a href="#guide">接入指南</a></nav>
-<a class="git" href="https://github.com/213189274/ppt-dawang" target="_blank" rel="noopener">GitHub</a>
+<a class="quickTools" href="#tools">全部功能</a><a class="git" href="https://github.com/213189274/ppt-dawang" target="_blank" rel="noopener">GitHub</a>
 <a class="enter" href="#studio">开始创作 ↗</a></div></header>
 <main>
 <section id="top">
 <h1 class="sr">PPT大王 · 从材料到整套演示</h1>
 <button id="work" aria-label="打开当前案例，逐页查看"><span id="wall"></span></button>
 <div class="wrap cinema"><div class="featureTitle"><span id="project"></span><button id="viewWork">查看完整作品 <b>↗</b></button></div>
-<div class="filmNav"><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div><button id="play" aria-label="暂停播放">Ⅱ</button></div></div>
+<div class="filmNav"><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div></div></div>
 </section>
 <section id="story"><div class="showroom wrap">
 <div class="showhead"><div><small>SELECTED WORKS</small><h2>从封面看到最后一页</h2></div><p>三套作品，每套五页。<br>选一套，看看每一页怎么讲。</p></div>
@@ -24,7 +24,7 @@
 <p class="captionLine">Image 逐页设计 · 人物、编号与数据均为示例</p>
 </div></section>
 <section class="wrap block" id="tools"><div class="heading"><div><small>WORKBENCH</small><h2>从哪一步开始？</h2></div><p>先找合适的案例，再决定如何制作。<br>选择任务，查看需要的材料和交付内容。</p></div>
-<div id="toolList"></div><p id="tracking" role="status" hidden></p>
+<p class="gateText">成品逐页与同类案例对照，未达标先返工，未通过不交付。</p><div id="toolList"></div><p id="tracking" role="status" hidden></p>
 <p class="hint">推荐用 GPT Image 逐页设计。在线版可导出任务包。本机版支持已登录的客户端，或通过独立密钥接口生成整页图。按接入指南启动后使用。</p></section>
 <section class="wrap block" id="studio"><div class="heading"><div><small>STUDIO</small><h2>这一次，讲什么？</h2></div><p>上传材料，比较三个汇报方向。<br>先看五页，再选一套展开全文。</p></div>
 <div class="desk">
@@ -37,13 +37,13 @@
 <textarea id="raw" placeholder="在此粘贴项目简介、研究结果或汇报稿。每段写一个要点，方便分配到不同页面。"></textarea>
 <div class="actions"><button class="cta" id="best">GPT Image 逐页设计 · 推荐</button><button class="link" id="make">快速预览</button><button id="clear" class="muted">清空材料</button></div></div>
 </div>
-<p id="notice" class="hint" role="status">文件在浏览器内解析，不上传服务器。建议使用有文字层的文件，扫描件请先识别文字。</p>
+<p id="notice" class="hint" role="status"></p>
 <div class="actions"><button class="link" id="photoBtn">加入自己的配图</button><input id="photos" type="file" multiple hidden accept="image/jpeg,image/webp,image/png"><span id="photoState"></span></div>
 <button class="link" id="readplan">导入其他模型的逐页稿</button><input type="file" id="planfile" accept=".json" hidden><div id="results" hidden><div class="heading"><div><small id="kind"></small><h3 id="rank"></h3></div><button class="cta" id="again">换一批方案</button></div>
 <div class="chooseType"><label for="manualType">材料类型</label><select id="manualType"></select><span id="useScene"></span></div><p id="reason"></p><div id="choices"></div>
 <div class="actions nextstep"><button class="cta" id="expand">按原文展开整套</button><button class="link" id="finish">制作完整精修稿</button><button class="link" id="continue">继续用 Image 精修</button><span id="total"></span></div><div class="viewer"><div><canvas id="large" width="1600" height="900" aria-label="当前演示页"></canvas><div id="strip"></div></div>
 <div class="inspector"><button class="link" id="layoutMode" hidden>切换至文字排版稿</button><small id="current"></small><h3 id="plan"></h3><p id="match"></p><label for="pickPhoto">本页配图</label><select id="pickPhoto"></select><label for="title">本页标题</label><input id="title" maxlength="56"><label for="body">本页文字</label><textarea id="body"></textarea><div class="actions"><button class="cta" id="download">下载本套 PPTX</button><button class="link" id="png">单页图片</button></div>
-<button class="link" id="all">打包下载三套</button><p id="saveMsg" role="status"></p></div></div>
+<button class="link" id="all">下载三套试排稿</button><p id="saveMsg" role="status"></p></div></div>
 <p class="hint">点选缩略图可逐页修改。换一批会重新编排，保留原始材料。请核对自动摘录与断句，已有修改请先下载。</p>
 </div></section>
 <section id="library"><div class="wrap block">
@@ -62,10 +62,10 @@ python scripts/connect_cases.py export "团队案例.json"</pre></details>
 <a class="cta" href="https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip">下载开源 Skill</a>
 </section></main>
 <footer><div class="bar wrap"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a><a href="https://github.com/213189274/ppt-dawang">GitHub</a><a href="#studio">开始创作</a></div></footer>
-<dialog id="ref"><button id="close" aria-label="关闭">×</button><h3 id="refname"></h3><div id="picture"></div><p id="detail"></p><button class="cta" id="apply">以此页为参考</button></dialog>
-<dialog id="showcase"><div class="artnote"><strong id="showName"></strong><button id="exitWork" aria-label="关闭案例">×</button></div>
-<canvas width="1600" height="900" id="board"></canvas><div id="slides"></div><div class="artnote"><span>Image 效果稿 · 人物和数据均为示例 · 文案见备注</span><button id="saveWork" class="link">下载这套 PPTX</button></div></dialog>
-<dialog id="job"><button id="end" aria-label="关闭任务">×</button><small>GPT WORKFLOW</small><h3 id="jobname"></h3><strong id="requirements"></strong><p id="resultType"></p><p id="caseUse"></p><label for="provider">选择处理方式</label><select id="provider"><option value="codex">ChatGPT / Codex</option><option value="image-api">Image API · 使用自己的密钥</option><option value="claude">Claude / Claude Code</option><option value="deepseek">DeepSeek</option><option value="hermes">Hermes Agent</option><option value="workbuddy">腾讯 WorkBuddy / CodeBuddy CLI</option></select><p id="service"></p><label id="pageRange" hidden>选择设计范围<select id="range"></select></label><label for="attachments">任务原件和参考图</label><input type="file" multiple id="attachments" accept=".docx,.pptx,.pdf,.xlsx,.md,.txt,.csv,.jpg,.png,.webp,.jpeg"><label for="notes">具体要求</label><textarea id="notes" placeholder="页码、听众、时长、锁定区域、需改动的地方…"></textarea>
+<section hidden class="pageView" tabindex="-1" id="ref"><button id="close" aria-label="返回上一页">← 返回</button><h3 id="refname"></h3><div id="picture"></div><p id="detail"></p><button class="cta" id="apply">以此页为参考</button></section>
+<section hidden class="pageView" tabindex="-1" id="showcase"><div class="artnote"><strong id="showName"></strong><button id="exitWork" aria-label="返回上一页">← 返回</button></div>
+<canvas width="1600" height="900" id="board"></canvas><div id="slides"></div><div class="artnote"><span>Image 效果稿 · 人物和数据均为示例 · 文案见备注</span><button id="saveWork" class="link">下载这套 PPTX</button></div></section>
+<section hidden class="pageView" tabindex="-1" id="job"><button id="end" aria-label="返回上一页">← 返回</button><div class="workGrid"><aside><small id="flowBrand">PPT 工作台</small><h3 id="jobname"></h3><strong id="requirements"></strong><p id="resultType"></p><label for="provider">选择处理方式</label><select id="provider"><option value="codex">ChatGPT / Codex</option><option value="image-api">Image API · 使用自己的密钥</option><option value="claude">Claude / Claude Code</option><option value="deepseek">DeepSeek</option><option value="hermes">Hermes Agent</option><option value="workbuddy">腾讯 WorkBuddy / CodeBuddy CLI</option></select><p id="service"></p><label id="pageRange" hidden>选择设计范围<select id="range"></select></label></aside><div id="taskBody"><label for="attachments">任务原件和参考图</label><input type="file" multiple id="attachments" accept=".docx,.pptx,.pdf,.xlsx,.md,.txt,.csv,.jpg,.png,.webp,.jpeg"><label for="notes">具体要求</label><textarea id="notes" placeholder="页码、听众、时长、锁定区域、需改动的地方…"></textarea>
 <label class="tick"><input type="checkbox" id="useText">使用「这一次，讲什么？」的正文及当前方向</label><label id="confirm" class="tick"><input type="checkbox" id="ready">我已确认所附效果稿，按此版本还原</label>
-<p id="jobstatus" role="status"></p><textarea id="promptText" aria-label="任务说明" readonly hidden></textarea><div class="actions"><button id="run" class="cta"></button><button id="pack" class="link">下载任务包</button></div></dialog>
-<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js"></script><script src="library.js"></script><script src="studio.js"></script><script src="story.js"></script><script src="gallery.js"></script><script src="tools.js"></script></body></html>
+<p id="caseUse"></p><p id="jobstatus" role="status"></p><textarea id="promptText" aria-label="任务说明" readonly hidden></textarea><div class="actions"><button id="run" class="cta"></button><button id="pack" class="link">下载任务包</button></div></div></div></section>
+<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js"></script><script src="flows.js"></script><script src="library.js"></script><script src="studio.js"></script><script src="story.js"></script><script src="gallery.js"></script><script src="tools.js"></script><script src="intake.js"></script><script src="pages.js"></script><script src="editor.js"></script><script src="api-ui.js"></script></body></html>

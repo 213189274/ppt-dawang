@@ -1,4 +1,5 @@
 'use strict';
+const frequency=new Map();
 let library=[],chosen=null,folder=null,viewURL='',pool=[],limit=12,active=null;
 const clean=x=>String(x||'').replace(/https?:\S+|公众号|微信|网站|原帖|网页|[a-z0-9._-]+\.(com|cn|net|org)\b/gi,'').slice(0,56);
 function table(txt){
@@ -14,23 +15,55 @@ function styleFor(s){
 }
 function nameOf(r){return '本地案例 '+String(r.id).padStart(5,'0')}
 function mount(items){
- let seen=new Set();library=[];chosen=null;
+ let seen=new Set();frequency.clear();library=[];chosen=null;
  for(let x of items){if(!x||typeof x!=='object')continue;
  let {kind,scene,tag,layout,search,pic,checked}=x;let form=x.form||(/流程|工序|链条|路径/.test(layout)?'process':/对照|并列|三栏|证书/.test(layout)?'matrix':'hero');kind=clean(kind)||'综合';scene=clean(scene)||'通用';tag=clean(tag)||'内容页';
  if(pic&&seen.has(pic)&&!checked)continue;if(pic)seen.add(pic);
  if(/广告|引流|装饰|图标|二维码|页眉|头像/.test(tag))continue;
- library.push({id:library.length+1,kind,scene,tag,form,mode:styleFor(layout),hue:String(layout||'').match(/#[0-9a-f]{6}/i)?.[0],checked,pic,search:[kind,scene,tag,search,layout].join(' ').toLowerCase()})
+ if(checked)for(const k of new Set((String(search||'').toLowerCase().match(/[\u4e00-\u9fff]{2,}|[a-z]{3,}/g)||[]).flatMap(s=>/^[a-z]/.test(s)?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)))))frequency.set(k,1+(frequency.get(k)||0));
+ library.push({layout,follow:referenceStep(x.nextTask||''),id:library.length+1,kind,scene,tag,form,mode:styleFor(layout),hue:String(layout||'').match(/#[0-9a-f]{6}/i)?.[0],checked,pic,search:[kind,scene,tag,search,layout].join(' ').toLowerCase()})
  }
  for(let [k,f,t] of [['category','kind','全部材料'],['scene','scene','全部场景']]){
  let options=[...new Set(library.flatMap(r=>r[f].split(' / ')))].sort();$(k).replaceChildren(new Option(t,''),...options.map(v=>new Option(v,v)))}
  $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接本机 · '+library.length.toLocaleString()+' 条检索记录。新方案将优先匹配本地参考。':'当前没有连接案例库，可使用内置方法。';
- $('query').value='';filterRows();if(typeof refresh==='function')refresh()
+ $('query').value='';filterRows();window.workbenchUI?.update();if(typeof refresh==='function')refresh()
 }
-function filterRows(){let q=$('query').value.trim().toLowerCase().split(/\s+/);pool=library.filter(r=>r.kind.includes($('category').value)&&r.scene.includes($('scene').value)&&q.every(k=>r.search.includes(k)));limit=12;showRows()}
+function filterRows(){let q=$('query').value.trim().toLowerCase().split(/\s+/);pool=library.filter(r=>(!$('withPic').checked||r.pic)&&r.kind.includes($('category').value)&&r.scene.includes($('scene').value)&&q.every(k=>r.search.includes(k)));limit=12;showRows()}
+let view='grid',epoch=0,thumbs=[],gallerySet=[];
+try{view=localStorage.getItem('case-view')||'grid'}catch{}
+if(!['grid','large','list'].includes(view))view='grid';
+$('count').insertAdjacentHTML('beforebegin','<div id="viewTools"><div id="viewModes" role="group" aria-label="案例查看方式"><button data-view="grid">缩略图</button><button data-view="large">大图</button><button data-view="list">列表</button></div><label class="tick"><input type="checkbox" id="withPic">只看有图的案例</label></div>');
+$('withPic').onchange=filterRows;
+for(const b of $('viewModes').children)b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('case-view',view)}catch{}showRows()};
 function showRows(){
- $('count').textContent='找到 '+pool.length+' 条记录';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
- for(let r of pool.slice(0,limit)){let b=el('button');b.append(el('strong',nameOf(r)+' · '+r.tag),el('span',r.scene+' · '+(r.checked?'已审阅':'索引参考')));b.onclick=()=>inspect(r);$('rows').append(b)}
+ let token=++epoch;thumbs.forEach(s=>URL.revokeObjectURL(s));thumbs=[];
+ $('count').textContent='找到 '+pool.length.toLocaleString()+' 条记录';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
+ $('rows').dataset.mode=view;
+ for(const b of $('viewModes').children)b.setAttribute('aria-pressed',b.dataset.view===view);
+ for(let r of pool.slice(0,limit)){
+ const b=el('button'),box=el('div',null,'casePhoto'),info=el('div',null,'caseInfo');
+ info.append(el('strong',nameOf(r)+' · '+r.tag),el('span',r.scene+' · '+(r.checked?'已审阅':'索引参考')));
+ b.append(box,info);b.onclick=()=>inspect(r);$('rows').append(b);
+ if(!r.pic){box.textContent=r.kind+' · 文字';continue}
+ const img=el('img');img.alt=nameOf(r);img.loading='lazy';img.decoding='async';
+ const missing=()=>{box.textContent='结构参考'};
+ img.onerror=missing;box.append(img);
+ if(window.localBridge&&/^[a-f0-9]{24}$/.test(r.pic))img.src='/photo/'+r.pic;
+ else if(folder)fileAt(folder,r.pic).then(f=>{if(epoch!==token)return;let u=URL.createObjectURL(f);thumbs.push(u);img.src=u}).catch(missing);
+ else if(location.protocol==='file:'&&window.ownLibrary&&/^(local-material-library|2026-12-13-wechat-ppt)\//.test(r.pic)&&!r.pic.includes('..'))img.src='../'+r.pic.split('/').map(encodeURIComponent).join('/');
+ else missing()
+ }
 }
+$('picture').insertAdjacentHTML('afterend','<div id="browseNav"><button id="backPic">← 上一张</button><button id="zoomPic">放大查看</button><button id="nextPic">下一张 →</button></div>');
+function movePic(delta){
+ let n=gallerySet.indexOf(active);if(n<0||gallerySet.length<2)return;
+ inspect(gallerySet[(n+delta+gallerySet.length)%gallerySet.length],gallerySet)
+}
+$('backPic').onclick=()=>movePic(-1);$('nextPic').onclick=()=>movePic(1);
+$('ref').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();movePic(e.key==='ArrowLeft'?-1:1)}});
+$('zoomPic').onclick=()=>{$('zoomPic').textContent=$('ref').classList.toggle('zoomed')?'还原大小':'放大查看'};
+$('picture').onclick=()=>$('zoomPic').click();
+
 for(let k of ['query','category','scene'])$(k).oninput=filterRows;
 $('more').onclick=()=>{limit+=12;showRows()};
 async function fileAt(root,path){
@@ -38,8 +71,10 @@ async function fileAt(root,path){
  let tail=parts.pop();for(let k of parts)root=await root.getDirectoryHandle(k);return (await root.getFileHandle(tail)).getFile()
 }
 const forms=['先看现场，再解释细节','左右对照，标题与论据分区','上方标题，下方展开证据'];
-async function inspect(r){
- if(!r)return;active=r;$('refname').textContent=nameOf(r)+' · '+r.tag;$('detail').textContent=r.kind+' · '+r.scene+' · '+forms[r.mode];$('picture').replaceChildren();$('ref').showModal();
+async function inspect(r,group=pool){
+ gallerySet=group;$('browseNav').hidden=group.length<2&&!r.pic;$('zoomPic').hidden=!r.pic;
+ if(viewURL){URL.revokeObjectURL(viewURL);viewURL=''}
+ if(!r)return;active=r;$('refname').textContent=nameOf(r)+' · '+r.tag;$('detail').textContent=r.kind+' · '+r.scene+' · '+structureOf(r);$('picture').replaceChildren();if(!$('ref').open)$('ref').showModal();
  try{
  if(!r.pic||(!window.localBridge&&!/\.(png|webp|jpe?g|gif)$/i.test(r.pic)))throw Error();
  let img=el('img');img.alt='本地参考页';
@@ -49,8 +84,8 @@ async function inspect(r){
  img.onerror=()=>{$('picture').textContent='本页只显示结构参考。'};$('picture').append(img)
  }catch{$('picture').textContent='已读取结构索引。连接含图片的文件夹可查看对应原图。'}
 }
-$('close').onclick=()=>$('ref').close();$('ref').onclose=()=>{active=null;if(viewURL)URL.revokeObjectURL(viewURL);viewURL='';$('picture').replaceChildren()};
-$('apply').onclick=()=>{chosen=active;$('ref').close();$('state').textContent='已选 '+nameOf(chosen)+' · '+forms[chosen.mode];if($('raw').value.trim())generate();else location.hash='studio'};
+$('close').onclick=()=>$('ref').close();$('ref').addEventListener('close',()=>{$('ref').classList.remove('zoomed');$('zoomPic').textContent='放大查看';active=null;if(viewURL)URL.revokeObjectURL(viewURL);viewURL='';$('picture').replaceChildren()});
+$('apply').onclick=()=>{chosen=active;$('ref').close();$('state').textContent='已选 '+nameOf(chosen)+' · '+forms[chosen.mode];if($('raw').value.trim())generate()};
 async function remember(v){
  let req=indexedDB.open('ppt-dawang-handles',1);req.onupgradeneeded=()=>req.result.createObjectStore('local');
  return new Promise((resolve,reject)=>{req.onerror=reject;req.onsuccess=()=>{let d=req.result,t=d.transaction('local','readwrite'),s=t.objectStore('local'),q=v===undefined?s.get('folder'):v?s.put(v,'folder'):s.delete('folder');t.oncomplete=()=>{resolve(q.result);d.close()};t.onabort=reject}})
@@ -69,5 +104,6 @@ $('link').onclick=async()=>{if(window.localBridge&&!library.length){mount(await(
 $('import').onclick=()=>$('index').click();
 $('index').onchange=async e=>{try{let a=[];for(let f of e.target.files)a.push(...parseIndex(await f.text()));folder=null;await remember(null).catch(()=>{});mount(a)}catch(e){report(e)}e.target.value=''};
 $('forget').onclick=async()=>{folder=null;mount([]);$('resume').hidden=true;await remember(null).catch(()=>{})};
-if(window.localBridge){$('state').textContent='正在接入本机案例库…';fetch('/index.json').then(r=>r.json()).then(a=>mount(a)).catch(report)}else if(location.protocol==='file:'&&window.ownLibrary)mount(window.ownLibrary);
+let libraryReady=Promise.resolve();
+if(window.localBridge){$('state').textContent='正在接入本机案例库…';libraryReady=fetch('/index.json').then(r=>r.json()).then(a=>mount(a)).catch(report)}else if(location.protocol==='file:'&&window.ownLibrary)mount(window.ownLibrary);
 else remember().then(async h=>{if(!h)return;if(await h.queryPermission({mode:'read'})==='granted')return connect(h);$('resume').hidden=false;$('resume').onclick=async()=>{try{if(await h.requestPermission({mode:'read'})==='granted')await connect(h)}catch(e){report(e)}}}).catch(()=>{});
