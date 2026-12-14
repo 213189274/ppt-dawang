@@ -4,36 +4,115 @@
 
 有一份项目材料，先看它适合怎样讲。手上已经有 PPT，可以指定保留哪些页、哪些图，只改需要改的地方。
 
-[![PPT大王网站首页，第一套作品为竹里有光](examples/home.jpg)](https://213189274.github.io/ppt-dawang/)
+[![PPT大王首页 · 竹里有光](examples/home.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/home.jpg)
 
 ## 三套作品，从封面看到最后一页
 
-[在网站逐页看大图](https://213189274.github.io/ppt-dawang/#story)。每套五页，都是 Image 逐张设计的图片版 PPTX，正文另存于演讲者备注。人物、设备、项目记录和图表读数均为演示素材。需要改动文字、图表或实物图时，先选定效果稿，再分层重建。
+[在线翻页](https://213189274.github.io/ppt-dawang/#story) · [逐页设计说明](references/image-examples.md) · 点击图片查看原图。每套五页，打开封面下方的「查看四张内页」即可逐张阅读。
 
-| 01 · 竹里有光 | 02 · 稻田巡诊 | 03 · 深蓝滑翔 |
-| --- | --- | --- |
-| [下载竹编灯具提案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/weave.pptx) | [下载田间服务方案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/field.pptx) | [下载观测方案](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/ocean.pptx) |
-| ![竹里有光](docs/weave.jpg) | ![稻田巡诊](docs/field.jpg) | ![深蓝滑翔](docs/ocean.jpg) |
-| ![疏密与光线](docs/weave1.jpg) | ![从田块找到叶片与根系](docs/field1.jpg) | ![不同深度的水温](docs/ocean1.jpg) |
-| ![选篾定形收边](docs/weave2.jpg) | ![从航拍到填单](docs/field2.jpg) | ![滑翔原理](docs/ocean2.jpg) |
-| ![试挂餐灯](docs/weave3.jpg) | ![三份记录对照](docs/field3.jpg) | ![测温与水深](docs/ocean3.jpg) |
-| ![三种灯罩比较](docs/weave4.jpg) | ![回访检查](docs/field4.jpg) | ![海试复查](docs/ocean4.jpg) |
+### 01 竹里有光 · 工艺设计
 
-**为什么这样画？** 餐灯挂多高，要坐到餐桌旁看视线。田块出了问题，要把航拍位置、近景和回访单对上。解释滑翔机为什么能前进，就沿航迹看浮力和机翼怎样起作用。[阅读三套案例的逐页设计说明](references/image-examples.md)。
+[竹编灯具设计提案 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/weave.pptx)
+
+[![竹里有光](docs/weave.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/weave.jpg)
+
+<details>
+<summary>查看四张内页 · 竹里有光</summary>
+
+**02 · 竹篾编得疏密不同，光就不一样**
+
+[![竹篾编得疏密不同，光就不一样](docs/weave1.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/weave1.jpg)
+
+**03 · 收口时，怎么让灯罩不变形？**
+
+[![收口时，怎么让灯罩不变形？](docs/weave2.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/weave2.jpg)
+
+**04 · 试挂餐灯时，坐下看看会不会挡住对面的人**
+
+[![试挂餐灯时，坐下看看会不会挡住对面的人](docs/weave3.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/weave3.jpg)
+
+**05 · 同样的灯泡，换三种灯罩试试**
+
+[![同样的灯泡，换三种灯罩试试](docs/weave4.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/weave4.jpg)
+
+</details>
+
+### 02 稻田巡诊 · 农业项目
+
+[从空中巡田到地面复核 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/field.pptx)
+
+[![稻田巡诊](docs/field.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/field.jpg)
+
+<details>
+<summary>查看四张内页 · 稻田巡诊</summary>
+
+**02 · 水稻叶色变浅，先查哪儿？**
+
+[![水稻叶色变浅，先查哪儿？](docs/field1.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/field1.jpg)
+
+**03 · 无人机找位置，农技员查原因**
+
+[![无人机找位置，农技员查原因](docs/field2.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/field2.jpg)
+
+**04 · 同一块田，三份记录怎么对得上？**
+
+[![同一块田，三份记录怎么对得上？](docs/field3.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/field3.jpg)
+
+**05 · 再去巡田，先看上次没解决的问题**
+
+[![再去巡田，先看上次没解决的问题](docs/field4.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/field4.jpg)
+
+</details>
+
+### 03 深蓝滑翔 · 工程技术
+
+[水下滑翔机观测方案 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/ocean.pptx)
+
+[![深蓝滑翔](docs/ocean.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/ocean.jpg)
+
+<details>
+<summary>查看四张内页 · 深蓝滑翔</summary>
+
+**02 · 海面温度相近，水下也一样吗？**
+
+[![海面温度相近，水下也一样吗？](docs/ocean1.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/ocean1.jpg)
+
+**03 · 滑翔机怎样一边下潜，一边前进？**
+
+[![滑翔机怎样一边下潜，一边前进？](docs/ocean2.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/ocean2.jpg)
+
+**04 · 怎么把每次测温和水深对上？**
+
+[![怎么把每次测温和水深对上？](docs/ocean3.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/ocean3.jpg)
+
+**05 · 海试结束，怎样复查这批数据？**
+
+[![海试结束，怎样复查这批数据？](docs/ocean4.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/docs/ocean4.jpg)
+
+</details>
+
+以上均为 Image 逐页设计的图片版 PPTX，正文保存在演讲者备注中。人物、设备、记录和读数均为演示素材。文字或图表需要单独编辑时，可按认可的效果稿分层重建。
 
 ## 网站怎么用
 
-| 选一份材料 | 比较讲法 |
-| --- | --- |
-| [![选择作品与内页](examples/works.jpg)](https://213189274.github.io/ppt-dawang/#story) | [![识别工艺提案并试排](examples/studio.jpg)](https://213189274.github.io/ppt-dawang/#studio) |
-| 点「试用这份材料」，直接载入当前作品。也可以导入自己的文档或旧 PPT。 | 识别材料后可以改类型。点开不同方向，查看每页标题、正文和构图。案例试用会按三种顺序讲同一套图。 |
+### 选一份材料
+
+[打开案例展示](https://213189274.github.io/ppt-dawang/#story)，点「试用这份材料」，或导入自己的文档和旧 PPT。
+
+[![从封面到试挂内页](examples/works.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/works.jpg)
+
+### 比较三种讲法
+
+[进入快速创作](https://213189274.github.io/ppt-dawang/#studio)，核对材料类型，选择汇报方向，逐页查看标题、正文和构图。
+
+[![工艺设计提案识别与页面编辑](examples/studio.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/studio.jpg)
 
 **推荐用 Image 逐页设计。** 先校对本次材料，把能讲清楚的标题和正文写好，再逐页匹配参考、设计整页。确认效果后进入「认可稿分层还原」。有真实证据时使用原件。原图、示意图、计划和已实现的结果要分清。
 
 <details>
 <summary>查看工作台截图和 15 个入口</summary>
 
-![工作台截图](examples/tools.jpg)
+[![工作台 15 个入口](examples/tools.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/tools.jpg)
 
 | 手上有什么 | 可以做什么 |
 | --- | --- |
