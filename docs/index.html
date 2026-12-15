@@ -38,8 +38,10 @@
 <div id="browser" hidden><div class="search"><div class="caseQuery"><label for="query">用一句话找案例</label><div><input type="search" id="query" maxlength="240" placeholder="比如，找能说明各方怎么交接、怎么处理风险的内页"><button type="button" class="cta" id="findCases">查找</button></div></div><select id="category" aria-label="材料类型"></select><select id="scene" aria-label="使用场景"></select></div><p id="count" role="status"></p><div id="rows"></div><button id="more" class="link">显示更多</button></div>
 </div></section>
 <section id="guide" class="wrap block"><small>GET STARTED</small><h2>从你的资料开始</h2>
-<details open><summary>从一份材料开始</summary><p>把文件拖进创作对话。先看推荐提示词和参考页，可改写、移除或换一批。点「确认制作」才提交。输入 @ 可在同一对话切换功能。</p></details>
-<details><summary>模型和费用</summary><p>在线服务接通后，在模型设置登录并配置自己的 API。模型费用由对应服务商收取。也可以下载本机版，使用已登录的 Codex 或自己的 API。</p></details>
+<details><summary>手上只有一份材料</summary><p>把文件拖进创作对话。先看推荐提示词和参考页，可改写、移除或换一批。点「确认制作」才提交。输入 @ 可在同一对话切换功能。</p></details>
+<details><summary>已经有一个 PPT 文件夹</summary><p>在本机安装 PPT 大王后，进入安装目录，把下面的示例路径换成自己的文件夹。建立索引后重启本机工作台，在「我的案例库」中浏览或查找。原件保留在原位置。</p><pre>python scripts/connect_cases.py add 我的素材 "D:/我的演示"
+python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中读取索引，先执行下面的命令，再在「我的案例库」点击「选择索引文件」。</p><pre>python scripts/connect_cases.py export "我的案例库.json"</pre></details>
+<details id="modelGuide"><summary>模型和费用</summary><p>在线服务接通后，在模型设置登录并配置自己的 API。模型费用由对应服务商收取。也可以下载本机版，使用已登录的 Codex 或自己的 API。</p></details>
 <details><summary>怎样改稿和导出？</summary><p>点图放大，继续在对话里说修改要求。勾选页面后可导出图片版 PPTX 和 PDF，确认后再制作可编辑版。讲稿、手卡和配套文稿可导出 Word 和 PDF。</p></details>
 <details><summary>使用自己的案例库</summary><p>连接本地索引或登录后添加个人案例。只会按你的选择向模型提供参考图。成品逐页对照案例，未达标先返工，未通过不交付。</p></details>
 </section></main>

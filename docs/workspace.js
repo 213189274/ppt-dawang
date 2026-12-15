@@ -12,9 +12,9 @@
  $('service').hidden=true;$('pack').hidden=true;
  $('flowBrand').textContent='本机工作台';
  $('tools').querySelector('.hint').remove();
- const how=$('guide').querySelector('details');
+ const how=$('modelGuide');
  how.querySelector('summary').textContent='怎样选择客户端或 API？';
- how.querySelector('p').textContent='在「模型设置」顶部选择「GPT 客户端」调整模型和思考程度，各功能沿用这套偏好。使用自己的密钥时，点「API 接入」添加模型，再到对话里提交要求。';
+ how.querySelector('p').textContent='在「模型设置」中选择客户端。已检测到的命令行工具可在本机执行，其他入口可复制任务后打开对应网站。使用自己的密钥时，点「API 接入」添加配置，在对话中选择本轮使用的模型。';
  mountBefore($('toolList'),'<div id="connection"><span id="gptAccount">正在核对登录状态</span><a id="localCount" href="#library">正在读取案例库</a></div>');
  $('globalDefaults').insertAdjacentHTML('beforeend','<div id="modelFields"><label>对话模型<select id="gptModel" aria-label="对话模型"><option value="">跟随本机设置</option></select></label><label>思考程度<select id="gptEffort" aria-label="思考程度"><option value="">跟随本机设置</option></select></label><label>响应速度<select id="gptSpeed" aria-label="响应速度"><option value="">跟随本机设置</option></select></label><p class="hint">速度档位按本机模型目录显示。快速模式可能增加额度消耗。</p></div>');
  const model=$('gptModel'),effort=$('gptEffort');
