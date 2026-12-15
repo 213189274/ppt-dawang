@@ -59,34 +59,10 @@
  if(bridge){
   $('prefHelp').textContent='以下设置用于这台电脑的所有 GPT 制作任务。更改后自动保存，不影响其他对话。';
  }else{
-  global.append(sheet.querySelector('label[for=provider]'),select);
-  $('prefHelp').textContent='每个软件分别记住模型、思考程度和速度偏好。设置写入任务说明，实际模型和速度请在对应客户端选择。';
-  global.insertAdjacentHTML('beforeend','<label for="desiredModel">对话模型</label><input list="modelIdeas" id="desiredModel" maxlength="80" placeholder="可从列表选择，也可以直接填写"><datalist id="modelIdeas"></datalist><label for="desiredEffort">思考程度</label><select id="desiredEffort"></select><label for="desiredSpeed">速度偏好</label><select id="desiredSpeed"></select><p class="hint" id="prefTip"></p>');
-  const key='ppt-dawang.online.v2',names={codex:['GPT-6.3 Astra','GPT-6.2 Sol','GPT-6.2 Astra','GPT-6.1 Terra','GPT-6.1 Sol','GPT-6 Astra','GPT-6 Sol','GPT-6 Luna','GPT-5.6 Luna'],claude:['Opus','Sonnet','Haiku'],deepseek:['DeepSeek','DeepSeek Reasoner'],hermes:[],workbuddy:[]};
-  select.querySelector('[value="image-api"]').hidden=true;
-  let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
-  if(Object.hasOwn(names,saved.current))select.value=saved.current;
-  function loadPref(){
-   let id=select.value,s=saved[id]||{},gpt=id==='codex';
-   $('modelIdeas').replaceChildren(...(names[id]||[]).map(n=>new Option(n,n)));$('desiredModel').value=s.model||'';
-   const fill=(k,options,d)=>{$(k).replaceChildren(new Option('跟随客户端',''),...options.map(v=>new Option(v,v)));if(options.includes(d))$(k).value=d};
-   fill('desiredEffort',gpt?['低','中','高','很高','最高','超高','持续思考']:['关闭','低','中','高','很高','最高'],s.effort);
-   fill('desiredSpeed',gpt?['标准','快速 1.5×','快速 2×']:['标准','快速'],s.speed);
-   $('prefTip').textContent=gpt?'持续思考和快速模式依模型、账号而定，开启快速模式可能增加用量。':'仅记录偏好，客户端不支持的设置不会生效。'
-  }
-  function savePrefs(){
-   saved.current=select.value;saved[select.value]={model:$('desiredModel').value,effort:$('desiredEffort').value,speed:$('desiredSpeed').value};
-   try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
-   if(currentTask&&sheet.open)setService();summary()
-  }
-  select.onchange=()=>{loadPref();savePrefs()};$('desiredModel').oninput=savePrefs;$('desiredEffort').onchange=$('desiredSpeed').onchange=savePrefs;
-  window.preferenceText=()=>[$('desiredModel').value.trim(),$('desiredEffort').value?'思考程度 '+$('desiredEffort').value:'',$('desiredSpeed').value].filter(Boolean).join(' · ');
-  loadPref()
-
-
+  $('prefHelp').textContent='登录后管理个人密钥、对话和文件。';
  }
  function summary(){
-  status.textContent=bridge?[$('gptModel')?.selectedOptions[0]?.textContent,$('gptEffort')?.selectedOptions[0]?.textContent,$('gptSpeed')?.selectedOptions[0]?.textContent].filter(Boolean).join(' · '):[providers[select.value][0],window.preferenceText()].filter(Boolean).join(' · ');
+  status.textContent=window.apiChoice?.selection().writer?window.apiChoice.label():window.clientChoice&&(!bridge||window.clientChoice.id()!=='codex')?clients[window.clientChoice.id()][0]:bridge?[$('gptModel')?.selectedOptions[0]?.textContent,$('gptEffort')?.selectedOptions[0]?.textContent,$('gptSpeed')?.selectedOptions[0]?.textContent].filter(Boolean).join(' · '):window.apiChoice?.label()||'在线模型设置';
  }
  window.modelSummary=summary;
  const show=sheet.showModal;

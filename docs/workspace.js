@@ -11,13 +11,10 @@
  $('provider').hidden=true;sheet.querySelector('label[for=provider]').hidden=true;
  $('service').hidden=true;$('pack').hidden=true;
  $('flowBrand').textContent='本机工作台';
- $('best').textContent='制作 PPT';$('best').onclick=()=>openTask(tasks[1]);
- $('continue').textContent='设计效果图';
- $('finish').textContent='制作完整 PPT';
- $('tools').querySelector('.hint').remove();$('photoBtn').hidden=true;$('readplan').hidden=true;
+ $('tools').querySelector('.hint').remove();
  const how=$('guide').querySelector('details');
  how.querySelector('summary').textContent='怎样选择客户端或 API？';
- how.querySelector('p').textContent='在「模型设置」顶部选择「GPT 客户端」调整模型和思考程度，各功能沿用这套偏好。使用自己的密钥时，点「API 接入」添加模型，再到快速创作中写逐页稿或生成当前页。';
+ how.querySelector('p').textContent='在「模型设置」顶部选择「GPT 客户端」调整模型和思考程度，各功能沿用这套偏好。使用自己的密钥时，点「API 接入」添加模型，再到对话里提交要求。';
  mountBefore($('toolList'),'<div id="connection"><span id="gptAccount">正在核对登录状态</span><a id="localCount" href="#library">正在读取案例库</a></div>');
  $('globalDefaults').insertAdjacentHTML('beforeend','<div id="modelFields"><label>对话模型<select id="gptModel" aria-label="对话模型"><option value="">跟随本机设置</option></select></label><label>思考程度<select id="gptEffort" aria-label="思考程度"><option value="">跟随本机设置</option></select></label><label>响应速度<select id="gptSpeed" aria-label="响应速度"><option value="">跟随本机设置</option></select></label><p class="hint">速度档位按本机模型目录显示。快速模式可能增加额度消耗。</p></div>');
  const model=$('gptModel'),effort=$('gptEffort');
@@ -53,9 +50,9 @@
  }
  function release(){
    const old=chosen;chosen=null;
-   for(const deck of decks)if(deck.ref===old)deck.ref=null;
+
    $('state').textContent=library.length?'已连接本机 · '+library.length.toLocaleString()+' 条检索记录，已恢复自动匹配。':'未连接案例库';
-   syncPick();if(!sheet.open)refresh();queue()
+   syncPick();queue()
  }
  $('clearReference').onclick=$('releasePick').onclick=release;
  $('noCases').onchange=()=>{$('caseTip').hidden=$('noCases').checked;queue()};
@@ -172,7 +169,7 @@
    return {direct:true,settings:{...selected(),skipReference:$('noCases').checked,shareReference:!!$('referenceConsent')?.checked,caseIds:matches.map(r=>r.pic).filter(p=>p&&/^[a-f0-9]{24}$/.test(p)),direct:true,consent:'run-selected-material'},guide}
   }
  };
- $('clear').addEventListener('click',()=>{syncPick()});
+
 
 
  libraryReady.then(update)

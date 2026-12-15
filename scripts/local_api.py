@@ -7,6 +7,18 @@ LOCK=threading.Lock()
 DEFAULTS={
  'OpenAI · Responses':('responses','https://api.openai.com/v1/responses'),
  'OpenAI · Chat Completions':('chat','https://api.openai.com/v1/chat/completions'),
+ 'Kimi · 月之暗面':('chat','https://api.moonshot.cn/v1/chat/completions'),
+ '小米 MiMo':('chat','https://api.xiaomimimo.com/v1/chat/completions'),
+ '中国电信 · 星辰 TeleChat3-438B-A24B':('chat','https://openapi.teleagi.cn/aipaas/algo/v1/telechat3-438b-a24b/v1/chat/completions'),
+ '中国电信 · 星辰 TokenHub':('chat','https://ai.ctaigw.cn/v1/chat/completions'),
+ '阿里云百炼 · 通义千问':('chat','https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'),
+ '火山方舟 · 豆包':('chat','https://ark.cn-beijing.volces.com/api/v3/chat/completions'),
+ '腾讯混元':('chat','https://api.hunyuan.cloud.tencent.com/v1/chat/completions'),
+ '百度智能云 · 千帆':('chat','https://qianfan.baidubce.com/v2/chat/completions'),
+ '智谱 GLM':('chat','https://open.bigmodel.cn/api/paas/v4/chat/completions'),
+ '科大讯飞 · 星火':('chat','https://spark-api-open.xf-yun.com/v1/chat/completions'),
+ '硅基流动':('chat','https://api.siliconflow.cn/v1/chat/completions'),
+ 'Google Gemini':('chat','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'),
  'DeepSeek':('chat','https://api.deepseek.com/chat/completions'),
  'Claude · Messages':('messages','https://api.anthropic.com/v1/messages'),
  'OpenAI · Image':('image','https://api.openai.com/v1/images/generations')
@@ -24,7 +36,7 @@ def endpoints():
 
 def public():
     with LOCK:
-        return {'endpoints':endpoints(),'profiles':[dict(id=i,name=v['name'],model=v['model'],kind=v['kind']) for i,v in PROFILES.items()]}
+        return {'endpoints':endpoints(),'profiles':[dict(id=i,alias=v.get('alias',''),name=v['name'],model=v['model'],kind=v['kind']) for i,v in PROFILES.items()]}
 
 def change(obj):
     with LOCK:
@@ -35,10 +47,10 @@ def change(obj):
             kind,url=endpoints()[name]
             if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}',model):raise ValueError('model')
             if not re.fullmatch(r'[\x21-\x7e]{1,4096}',key):raise ValueError('key')
-            for i,o in list(PROFILES.items()):
-                if (o['name'],o['model'])==(name,model):PROFILES.pop(i)
+            alias=str(obj.get('alias','')).strip()[:36]
+            if key in alias or key in model:raise ValueError('secret in label')
             new_id=secrets.token_hex(16)
-            PROFILES[new_id]=dict(name=name,model=model,key=key,kind=kind,url=url)
+            PROFILES[new_id]=dict(name=name,alias=alias or '密钥 '+new_id[:5],model=model,key=key,kind=kind,url=url)
     return public()
 def get(ident):
     with LOCK:return PROFILES.get(ident)

@@ -1,0 +1,12 @@
+**
+!cloud
+!cloud/app.py
+!cloud/requirements.txt
+!cloud/Dockerfile
+!requirements-library.txt
+!scripts
+!scripts/*.py
+!references
+!references/*.md
+cloud/.env
+**/__pycache__

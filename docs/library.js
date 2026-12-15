@@ -13,7 +13,7 @@ function parseIndex(text,path=''){
 function styleFor(s){
  return /左|两侧|并排|双栏|对照/.test(s)?1:/下方|上下|通栏|横向|上半/.test(s)?2:0
 }
-function nameOf(r){return '本地案例 '+String(r.id).padStart(5,'0')}
+function nameOf(r){return r.pic?.startsWith('sample/')?'公开案例 '+r.scene:r.pic?.startsWith('own/')?'个人案例 '+r.tag:'本地案例 '+String(r.id).padStart(5,'0')}
 function mount(items){
  let seen=new Set();frequency.clear();library=[];chosen=null;
  for(let x of items){if(!x||typeof x!=='object')continue;
@@ -25,7 +25,7 @@ function mount(items){
  }
  for(let [k,f,t] of [['category','kind','全部材料'],['scene','scene','全部场景']]){
  let options=[...new Set(library.flatMap(r=>r[f].split(' / ')))].sort();$(k).replaceChildren(new Option(t,''),...options.map(v=>new Option(v,v)))}
- $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接本机 · '+library.length.toLocaleString()+' 条检索记录。输入一句话或选择筛选条件查找案例。':'当前没有连接案例库，可使用内置方法。';
+ $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接案例库 · '+library.length.toLocaleString()+' 条检索记录。输入一句话或选择筛选条件查找案例。':'当前没有连接案例库，可使用内置方法。';
  $('query').value='';searched='';browseAll=true;filterRows();window.workbenchUI?.update();if(typeof refresh==='function')refresh()
 }
 let searched='',browseAll=true;
@@ -90,7 +90,7 @@ function showRows(){
  const img=el('img');img.alt=nameOf(r);img.loading='lazy';img.decoding='async';
  const missing=()=>{box.textContent='结构参考'};
  img.onerror=missing;box.append(img);
- if(window.localBridge&&/^[a-f0-9]{24}$/.test(r.pic))img.src='/photo/'+r.pic;
+ if(isHosted(r))img.src=caseURL(r);else if(window.localBridge&&/^[a-f0-9]{24}$/.test(r.pic))img.src='/photo/'+r.pic;
  else if(folder)fileAt(folder,r.pic).then(f=>{if(epoch!==token)return;let u=URL.createObjectURL(f);thumbs.push(u);img.src=u}).catch(missing);
  else if(location.protocol==='file:'&&window.ownLibrary&&/^(local-material-library|2026-12-13-wechat-ppt)\//.test(r.pic)&&!r.pic.includes('..'))img.src='../'+r.pic.split('/').map(encodeURIComponent).join('/');
  else missing()
@@ -118,16 +118,16 @@ async function inspect(r,group=pool){
  if(viewURL){URL.revokeObjectURL(viewURL);viewURL=''}
  if(!r)return;active=r;$('refname').textContent=nameOf(r)+' · '+r.tag;$('detail').textContent=r.kind+' · '+r.scene+' · '+structureOf(r);$('picture').replaceChildren();if(!$('ref').open)$('ref').showModal();
  try{
- if(!r.pic||(!window.localBridge&&!/\.(png|webp|jpe?g|gif)$/i.test(r.pic)))throw Error();
+ if(!r.pic||(!isHosted(r)&&!window.localBridge&&!/\.(png|webp|jpe?g|gif)$/i.test(r.pic)))throw Error();
  let img=el('img');img.alt='本地参考页';
- if(window.localBridge&&/^[a-f0-9]{24}$/.test(r.pic))img.src='/photo/'+r.pic;else if(folder){let f=await fileAt(folder,r.pic);if(active!==r)return;img.src=viewURL=URL.createObjectURL(f)}
+ if(isHosted(r))img.src=caseURL(r);else if(window.localBridge&&/^[a-f0-9]{24}$/.test(r.pic))img.src='/photo/'+r.pic;else if(folder){let f=await fileAt(folder,r.pic);if(active!==r)return;img.src=viewURL=URL.createObjectURL(f)}
  else if(location.protocol==='file:'&&window.ownLibrary&&/^(local-material-library|2026-12-13-wechat-ppt)\//.test(r.pic)&&!r.pic.includes('..'))img.src='../'+r.pic.split('/').map(encodeURIComponent).join('/');
  else throw Error();
  img.onerror=()=>{$('picture').textContent='本页只显示结构参考。'};$('picture').append(img)
  }catch{$('picture').textContent='已读取结构索引。连接含图片的文件夹可查看对应原图。'}
 }
 $('close').onclick=()=>$('ref').close();$('ref').addEventListener('close',()=>{$('ref').classList.remove('zoomed');$('zoomPic').textContent='放大查看';active=null;if(viewURL)URL.revokeObjectURL(viewURL);viewURL='';$('picture').replaceChildren()});
-$('apply').onclick=()=>{chosen=active;$('ref').close();$('state').textContent='已选 '+nameOf(chosen)+' · '+forms[chosen.mode];if($('raw').value.trim())generate()};
+$('apply').onclick=()=>{chosen=active;$('ref').close();$('state').textContent='已选 '+nameOf(chosen)+' · '+forms[chosen.mode];window.workbenchUI?.update()};
 async function remember(v){
  let req=indexedDB.open('ppt-dawang-handles',1);req.onupgradeneeded=()=>req.result.createObjectStore('local');
  return new Promise((resolve,reject)=>{req.onerror=reject;req.onsuccess=()=>{let d=req.result,t=d.transaction('local','readwrite'),s=t.objectStore('local'),q=v===undefined?s.get('folder'):v?s.put(v,'folder'):s.delete('folder');t.oncomplete=()=>{resolve(q.result);d.close()};t.onabort=reject}})
@@ -149,3 +149,19 @@ $('forget').onclick=async()=>{folder=null;mount([]);$('resume').hidden=true;awai
 let libraryReady=Promise.resolve();
 if(window.localBridge){$('state').textContent='正在接入本机案例库…';libraryReady=fetch('/index.json').then(r=>r.json()).then(a=>mount(a)).catch(report)}else if(location.protocol==='file:'&&window.ownLibrary)mount(window.ownLibrary);
 else remember().then(async h=>{if(!h)return;if(await h.queryPermission({mode:'read'})==='granted')return connect(h);$('resume').hidden=false;$('resume').onclick=async()=>{try{if(await h.requestPermission({mode:'read'})==='granted')await connect(h)}catch(e){report(e)}}}).catch(()=>{});
+
+function isHosted(r){return /^(sample|own)\//.test(r.pic)}
+function caseURL(r){
+ if(/^sample\/(weave|field|ocean)[1-4]\.jpg$/.test(r.pic))return r.pic.slice(7);
+ if(/^own\//.test(r.pic))return window.cloud?.pics.get(r.pic)||'';
+ return '/photo/'+r.pic
+}
+async function caseFile(r){
+ if(folder&&!isHosted(r))return fileAt(folder,r.pic);
+ const res=await fetch(caseURL(r));if(!res.ok)throw Error('未能读取参考图，请重新选择。');return res.blob()
+}
+async function showReference(img,r){
+ if(!r.pic)return;
+ if(isHosted(r)||!folder){img.src=caseURL(r);return}
+ try{let url=URL.createObjectURL(await caseFile(r));img.onload=img.onerror=()=>URL.revokeObjectURL(url);img.src=url}catch{img.alt='请重新连接文件夹'}
+}

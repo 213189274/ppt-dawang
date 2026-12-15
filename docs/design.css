@@ -492,3 +492,29 @@ header .bar:has(#myJobs:not([hidden])) .enter{display:none}
 #taskDock>div{max-height:38dvh}
 #talkLog .reply .talkActions{margin-top:10px}
 #taskDock div:first-child>button:first-child{font-weight:bold}
+
+#intakeState[hidden],#modelFields[hidden],#roundKeys [hidden],#apiSettings[hidden],#apiHelp[hidden],#globalDefaults[hidden],#nowModel[hidden]{display:none!important}
+.clientList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0 20px}
+.clientList button,#roundKeys select,#apiSettings select,#apiSettings input,#loginCard input{border:1px solid #d6e2f4;background:#f5f8fe;color:#163461;border-radius:9px;font:inherit;padding:10px;width:100%;min-width:0;overflow-wrap:anywhere}
+.clientList button[aria-pressed=true],.clientList button:hover{background:#154cde;color:white;border-color:#154cde}
+#exampleTarget{padding:24px;background:#122848;color:#fff;margin-top:18px;border-radius:15px}
+#exampleTarget .link{color:#9aedff}
+#exampleTarget .clientList{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+#exampleTarget .clientList button{text-align:left;padding:14px;font-weight:600}
+#exampleTarget .clientList button:first-child{background:#1e57e1;color:white}
+#exampleTarget .clientList button:after{content:'↗';float:right}
+#exampleTarget strong{font-size:22px}
+#settings #modelFields[hidden],#roundKeys label[hidden]{display:none!important}
+#roundKeys #modelLink{font-size:14px;padding:7px 12px}
+#settings #globalDefaults,#settings #apiSettings{min-width:0}
+#roundKeys,.choices{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:14px}
+#roundKeys label,.choices label{flex:1 1 195px;min-width:0}
+#roundKeys select{background:white;display:block;padding:7px;margin-top:3px}
+#cloudAccount,#apiSettings{min-width:0;overflow-wrap:anywhere}
+#cloudAccount .link,#apiList button{padding:6px 9px;margin:3px;border-radius:6px;background:#eef4ff;color:#1645bc}
+#apiList .apiRow,#archiveList .apiRow{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+#loginCard,#archiveList{border-top:1px solid #dbe4f3;margin-top:15px;padding-top:14px}
+#apiSettings label,#loginCard label{display:block;font-weight:600;margin:10px 0}
+#apiSettings label>*{font-weight:400}
+#modelLink{margin-left:auto}
+@media(max-width:560px){.clientList{grid-template-columns:repeat(2,minmax(0,1fr))}.clientList button{font-size:13px}#roundKeys label{flex:1 1 125px}}

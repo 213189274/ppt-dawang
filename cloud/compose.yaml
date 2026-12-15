@@ -1,0 +1,46 @@
+x-service: &service
+  build:
+    context: ..
+    dockerfile: cloud/Dockerfile
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://ppt:${DB_PASSWORD:?set DB_PASSWORD}@db/ppt
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_DIR: /files
+  volumes: [files:/files]
+  restart: unless-stopped
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_started}
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ppt
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ppt
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U ppt"]
+      interval: 5s
+      retries: 15
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  api:
+    <<: *service
+    ports: ["127.0.0.1:8080:8080"]
+    command: ["sh","-c","python cloud/app.py && exec python -m uvicorn cloud.app:app --host 0.0.0.0 --port 8080 --no-access-log"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 10s
+      retries: 12
+  worker:
+    <<: *service
+    command: ["python","cloud/app.py","worker"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata: {}
+  files: {}

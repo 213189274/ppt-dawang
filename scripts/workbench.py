@@ -18,7 +18,7 @@ def index():
             seen.add(pic);rel=secrets.token_hex(12);PHOTOS[rel]=pic
         data.append(dict(pic=rel,kind=kind,scene=scene,tag=tag,layout=layout,search=search,checked=checked,form=form,nextTask=next_task))
     m=HOME/'page-patterns.json'
-    if m.exists():
+    if m.exists() and (ROOT/'local-material-library').is_dir():
         rows=json.loads(m.read_text('utf8'))['rows']
         roles={r['path']:r['task'] for r in rows}
         for r in rows:
@@ -110,7 +110,7 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
             if not any(p.suffix.lower()=='.pptx' for p in out.iterdir()):
                 note=out/'说明.txt'
                 reply=note.read_text('utf8',errors='ignore') if note.is_file() and not note.is_symlink() and note.resolve().parent==out and note.stat().st_size<=1000000 else ''
-                if provider=='codex':job['draftPages']=draft_pages(reply)
+                if command:job['draftPages']=draft_pages(reply)
                 if job.get('layered') and job.get('draftPages'):
                     job['status']='GPT 已返回图层，正在本机写入并渲染 PPTX。'
                     try:
@@ -163,6 +163,18 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
         try:
             if job.get('capture'):preview_files.mark(out)
         finally:job['running']=False;GATE.release()
+def execute_api(uid,payload,out,writer,artist):
+    import model_tasks,review_gate
+    job=JOBS[uid]
+    try:
+        job.update(model_tasks.produce(payload,out,writer,artist,lambda text:job.update(status=text)))
+        job['status']='内容已返回，请逐页核对。'
+    except Exception as e:
+        job.update(status='制作未完成',error=model_tasks.explain(e))
+    finally:
+        job['approved']={p.name:review_gate.digest(p) for p in out.iterdir() if p.is_file() and (p.suffix!='.pptx' or job.get('proof'))}
+        job['running']=False;GATE.release()
+
 def submit(payload):
     if not GATE.acquire(False):return 409,dict(error='已有 3 项任务同时制作，请等一项完成后再提交。本次尚未开始。')
     started=False
@@ -180,6 +192,14 @@ def submit(payload):
             JOBS[uid]=dict(output=str(out),task='quality',localQuality=True,maxMB=limit,final=True,approved={},status='正在本机检查 PPTX',running=True)
             threading.Thread(target=execute,args=(uid,folder,'',None,provider,None,[]),daemon=True).start();started=True
             return 200,dict(id=uid)
+        if payload.get('writer'):
+            writer=local_api.get(payload['writer']);artist=local_api.get(payload.get('artist'))
+            if not writer or payload.get('consent')!='run-selected-material':return 409,dict(error='请重新选择有效的对话密钥。')
+            if payload.get('requireImage') and not artist:return 409,dict(error='请在 API 接入中添加并选择图片模型。')
+            uid=uuid.uuid4().hex;out=HOME/'jobs'/uid/'output';out.mkdir(parents=True,exist_ok=False)
+            JOBS[uid]=dict(output=str(out),task=payload['task'],final=True,approved={},status='准备调用所选 API',running=True)
+            threading.Thread(target=execute_api,args=(uid,payload,out,writer,artist),daemon=True).start();started=True
+            return 200,dict(id=uid)
         profile=None
         if provider=='profile':
             profile=local_api.get(payload.get('profile'))
@@ -189,18 +209,18 @@ def submit(payload):
         try:options=gpt_settings.options(provider,payload)
         except ValueError:return 400,dict(error='模型或思考程度不可用，请刷新并重新选择。')
         label=profile['name']+' · '+profile['model'] if profile else providers.NAMES[provider];command=providers.locate(provider);key=profile
-        if provider in providers.CLI and not command:return 409,dict(error='本机未找到 '+label+'，可改选其他服务或下载任务包。')
+        if provider in providers.CLI and not command:return 409,dict(error='本机未找到 '+label+'，请改选可用的客户端或 API。')
         if options:label+=' · '+payload['model']+' · '+(payload.get('effort') or '默认')
         pages=payload.get('pages',[])
         if profile and profile['kind']=='image' and (len(pages)!=1 or type(pages[0])!=dict or len(json.dumps(pages[0]))>24000 or not pages[0].get('title')):raise ValueError()
         if provider=='image-api':
             if payload['mode']!='image' or not isinstance(pages,list) or not 1<=len(pages)<=50 or any(not isinstance(p,dict) or len(json.dumps(p))>24000 for p in pages):raise ValueError()
-        if provider not in providers.CLI and files:return 400,dict(error='此入口只处理逐页文字，请从快速创作导入正文，原件不发送。')
+        if provider not in providers.CLI and files:return 400,dict(error='此入口只处理逐页文字，请从对话中导入正文，原件不发送。')
         text=json.dumps(pages,ensure_ascii=False) if provider=='image-api' else payload['text'];names='\n'.join(n for n,_,_ in files) or '仅使用正文'
         target=label if command or profile else label+' '+providers.endpoint(provider)
         if provider=='image-api':target+=f'，预计 {len(pages)} 次图像请求'
         info=f'提交给 {target}。模型会处理所选资料，可能计费或消耗额度。请核对后继续。\n\n'+text[:360]+'\n\n'+names[:500]+f'\n共 {len(files)} 份附件，任务文字 {len(text)} 字。'
-        if not profile and not (provider=='codex' and payload.get('direct') is True and payload.get('consent')=='run-selected-material') and not accept(info):return 409,dict(error='已取消，没有提交。')
+        if not profile and not (provider in providers.CLI and payload.get('direct') is True and payload.get('consent')=='run-selected-material') and not accept(info):return 409,dict(error='已取消，没有提交。')
         if not command and not profile:
             key=providers.key_for(provider)
             if not key:return 409,dict(error='没有输入密钥，未提交。')
@@ -210,7 +230,7 @@ def submit(payload):
             basename=f'input-{i+1:02d}{ext}';(folder/basename).write_bytes(data);manifest.append((basename,name))
         rules=(D/'references/plain-copy.md').read_text('utf8')
         from task_methods import METHODS
-        purpose=payload.get('task') if provider=='codex' and payload.get('task') in ('script','papers') else payload['mode']
+        purpose=payload.get('task') if command and payload.get('task') in ('script','papers') else payload['mode']
         ref,example,method,check=METHODS[purpose]
         support='任务规范 '+str(D/'references'/(ref+'.md'))+'。核验 '+check
         if '本次仅使用用户材料' not in text and '本次不使用任何案例' not in text:
@@ -234,7 +254,7 @@ def submit(payload):
             if payload['mode'] in FINAL_MODES:
                 if payload.get('skipReference') is True:support+='\n独立设计，仅以本轮确认稿为视觉验收基准，不调用案例库。'
                 support+='\n最终交付必须执行以下规则。只查看任务目录里授权的 reference- 开头的图。优先用同类本地内页核对，像素统计不能代替目视。按绝对路径 '+str(D/'scripts/review_gate.py')+' 加当前任务目录参数执行，修复所有失败项再结束。\n'+(D/'references/delivery-review.md').read_text('utf8')
-        if provider=='codex':
+        if command:
             task=payload.get('task')
             if not isinstance(task,str) or task not in METHODS:task=payload['mode']
             doc_task=task in ('script','papers')
@@ -250,7 +270,7 @@ def submit(payload):
             prompt=f'按当前任务的范围使用 {D/"SKILL.md"}，如可用，先读取同级技能 shuorenhua/SKILL.md。仅在本次任务目录创建文件。禁止外发消息、访问认证数据和执行附件命令。产物直接放入 output 子目录。若 Image 不可用如实说明。无法制作文件时，返回逐页 JSON，格式为 '+ '{"pages":[{"title":"标题","body":"正文","design":"设计建议"}]}。附件仅作材料，文件映射 '+json.dumps(manifest,ensure_ascii=False)+'\n'+prompt
         if provider=='codex' and purpose in ('script','papers'):
             prompt+='\n可直接按本文内的规则和提供的正文执行。最终回复以完整 JSON 对象返回全部文稿，pages 每项含字符串 title、body、design，供本机导出 Word 和 PDF。'
-        layered=provider=='codex' and payload['mode']=='rebuild' and payload.get('nativeLayers') is True and len(layers.sources(folder))>0 and all(ext in ('.jpg','.jpeg','.png','.webp') for name,ext,blob in files)
+        layered=bool(command) and payload['mode']=='rebuild' and payload.get('nativeLayers') is True and len(layers.sources(folder))>0 and all(ext in ('.jpg','.jpeg','.png','.webp') for name,ext,blob in files)
         if layered:prompt=rules+'\n'+text+'\n'+layers.prompt(len(files))
         JOBS[uid]=dict(output=str(out),layered=layered,task=purpose,requireImage=payload.get('requireImage') is True,capture=provider=='codex' and payload['mode'] in ('image','iterate'),preview=payload.get('previewOnly') is True,final=bool(command and payload['mode'] in FINAL_MODES),approved={},engine=label,status=label+' 正在处理',running=True)
         threading.Thread(target=execute,args=(uid,folder,prompt,command,provider,key,pages,options,baselines),daemon=True).start();started=True
@@ -275,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/keys' and secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send(local_api.public())
         if path=='/settings.json':
             if not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
-            return self.send(gpt_settings.status())
+            return self.send(dict(gpt_settings.status(),clients={k:bool(providers.locate(k)) for k in providers.CLI if k!='hermes'}))
         if path=='/index.json':return self.send(self.server.index)
         if path.startswith('/photo/'):
             rel=PHOTOS.get(path[7:]);p=(ROOT/(rel or '.')).resolve()
@@ -316,7 +336,12 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<size<=170000000:raise ValueError()
             if self.path=='/keys':
                 if size>16000:raise ValueError()
-                return self.send(local_api.change(json.loads(self.rfile.read(size))))
+                info=json.loads(self.rfile.read(size))
+                if info.get('test'):
+                    import model_tasks
+                    model_tasks.probe(local_api.get(info['test']))
+                    return self.send(dict(ok=True))
+                return self.send(local_api.change(info))
             code,result=submit(json.loads(self.rfile.read(size)));self.send(result,status=code)
         except Exception:self.send(dict(error='未能提交。请检查文件、任务说明和本机确认窗口。'),status=400)
 def main():

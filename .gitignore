@@ -6,3 +6,7 @@
 /scripts/local-review-sheets/
 __pycache__/
 *.pyc
+
+.env
+cloud/.env
+*.sqlite3

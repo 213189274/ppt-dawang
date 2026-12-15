@@ -108,7 +108,7 @@ const storyTips=[
  ['从一盏竹编餐灯出发，看材料怎样影响用餐时的光线。','一处编得紧，一处编得松。看光从哪里漏出来，就知道为什么。','从选篾到收边，顺着手上的动作看灯罩怎样定形。','坐在桌边试一试。看得清菜吗？看得见对面的人吗？墙上的光影晃不晃眼？','灯泡相同，高度不变。只换灯罩，比较三种编织密度下的光线。'],
  ['先让人看清设备，再讲它在水下能测什么。','沿着海面往下看，水温随深度变化。右侧曲线只演示读图方式。','顺着航迹看浮力怎么变，再放大机翼解释前进的原因。','温度和压力用同一只时钟记录，才能把每次测温和水深对应起来。','把布放前、观测中和回收后要查的事排在同一条时间线上。']
 ];
-function showStory(k,n){
+function showStory(k,n){$('exampleTarget')?.remove();
  let [key,scene,topic,label,rows]=exhibits[k],all=[[key,topic,label],...rows];
  n=Math.min(n,all.length-1);storyCase=k;storyIndex=n;
  let [id,title]=all[n];$('inside').src=id+'.jpg';$('inside').alt=title;
@@ -117,7 +117,6 @@ function showStory(k,n){
  $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
 }
 showStory(0,3);
-$('try').onclick=()=>loadExample(storyCase);
 $('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
 $('showAll').onclick=()=>showDeck(storyCase,0);
 $('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
@@ -129,7 +128,7 @@ async function showDeck(k,j){
 
 async function exhibit(k){
  const [key,scene,topic,label,rows]=exhibits[k];
- const pages=[[key,topic,label],...rows].map(([name,heading,body],n)=>({heading,body,topic,n,theme:themes[0],art:n?getImg(name):fronts[k]}));
+ const pages=[[key,topic,label],...rows].map(([name,heading,body],n)=>({heading,body,topic,n,art:n?getImg(name):fronts[k]}));
  await Promise.all(pages.map(p=>p.art.decode()));
  return {label:topic,pages}
 }

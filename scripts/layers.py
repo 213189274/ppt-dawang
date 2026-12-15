@@ -82,7 +82,7 @@ def render(file):
     program=shutil.which('soffice') or r'C:\Program Files\LibreOffice\program\soffice.com'
     if not Path(program).is_file():raise RuntimeError('LibreOffice')
     names=[]
-    with tempfile.TemporaryDirectory() as td:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
         base=Path(td)
         subprocess.run([program,'-env:UserInstallation='+(base/'profile').as_uri(),'--headless','--convert-to','pdf','--outdir',td,str(file.resolve())],check=True,timeout=120,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         doc=pdf.PdfDocument(base/(file.stem+'.pdf'))

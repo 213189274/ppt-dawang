@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  $('requirements').hidden=true;
  $('service').hidden=true;
  const actions=body.querySelector('.actions');actions.classList.add('craftActions');
- if(!bridge)actions.prepend(el('span','将任务带到所选软件后，请另附原件。','publicHint'));
+ 
  sheet.append(actions);
  function feature(){
   const mode=currentTask[3],key=flowMap[mode][1];
@@ -107,10 +107,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  const display=k=>$(k)?.selectedOptions?.[0]?.textContent||$(k)?.value||'默认模型';
  function paintSettings(){
   readout.querySelector('h3').textContent=display(keys[0]);readout.querySelector('span').textContent=[...new Set([display(keys[1]),display(keys[2])])].join('  ·  ');
-  readout.querySelector('p').textContent=bridge?$('gptAccount').textContent:providers[$('provider').value][0]+' · 在线版'
+  readout.querySelector('p').textContent=bridge?$('gptAccount').textContent:'在线服务'
  }
  for(let k of keys){if(!$(k))continue;$(k).addEventListener('input',paintSettings);$(k).addEventListener('change',paintSettings);new MutationObserver(paintSettings).observe($(k),{childList:true})}
  if(bridge)new MutationObserver(paintSettings).observe($('gptAccount'),{childList:true});
- else {$('provider').addEventListener('change',paintSettings);segment('provider')}
+ 
  keys.slice(1).forEach(segment);paintSettings()
 });
