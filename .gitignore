@@ -10,3 +10,10 @@ __pycache__/
 .env
 cloud/.env
 *.sqlite3
+
+/references/local-lessons.md
+/工作台对话/
+/对话索引.md
+/原稿图片/
+*.sqlite3-wal
+*.sqlite3-shm

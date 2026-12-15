@@ -19,3 +19,65 @@
 #jobRefs img{height:auto;aspect-ratio:16/9}
 @media(max-width:850px){#modelFields{grid-template-columns:1fr 1fr;gap:10px}}
 @media(max-width:590px){#modelFields{grid-template-columns:1fr}#job .runBar span{flex-basis:100%}#run{width:100%}}
+
+#localTalks{margin:6px 0 2px;max-width:100%;color:#1747ab}
+#localTalks summary{font-weight:650;cursor:pointer;padding:6px 0}
+#localTalks+small{display:block;margin-bottom:6px;color:#526884}
+#localTalks>div{display:grid;max-height:300px;overflow:auto;gap:6px;padding:6px 2px}
+#localTalks button{display:grid;width:100%;min-width:0;white-space:normal;text-align:left;padding:10px 14px;gap:4px;background:white;border:1px solid #c9daf7;border-radius:10px;color:#102644;overflow-wrap:anywhere}
+#localTalks button:hover,#localTalks button:focus-visible{background:#e8f1ff;border-color:#1747ab}
+#localTalks button small{color:#536a8a}
+#talkLog details p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.desktopThread{display:block;color:#1747ab;font-size:14px;margin:6px 0;overflow-wrap:anywhere}
+
+#localTalks .historySearch{display:flex;gap:8px;flex-wrap:wrap;max-height:none;overflow:visible}
+#localTalks .historySearch input,#localTalks .historySearch select{box-sizing:border-box;min-width:0;max-width:100%;height:40px;border:1px solid #cbdaf1;border-radius:8px;padding:6px 10px;background:white;color:#102644}
+#localTalks .historySearch input{flex:1 1 210px}
+#localTalks .historySearch select{flex:0 1 230px}
+#localTalks .historySearch select[hidden],#localTalks[hidden]{display:none!important}
+#localTalks>small{color:#526884;display:block;margin:6px 0}
+
+#composerActions,#talk #composerActions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#composerActions .micInput,.caseQuery .micInput,#localTalks .micInput{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:1px solid #cdddfb;border-radius:9px;background:#f4f8ff;color:#1648b5;padding:8px 10px;cursor:pointer}
+#composerActions .micInput:hover,.caseQuery .micInput:hover,#localTalks .micInput:hover{background:#e3edff}
+#composerActions .micInput[aria-pressed=true],.caseQuery .micInput[aria-pressed=true],#localTalks .micInput[aria-pressed=true]{background:#fff0ed;border-color:#f5a79c;color:#ad2416}
+#library .caseQuery>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#library .caseQuery>div input{min-width:0;width:100%}
+.micFeedback:not([hidden]),#ongoingHint:not([hidden]),.materialReport:not(:empty),.liveSupplements p,.liveReply:not(:empty){display:block;flex-basis:100%;padding:8px 10px;font-size:14px;line-height:1.65;overflow-wrap:anywhere;color:#17438c;background:#edf5ff;border-radius:8px;margin:6px 0}
+.liveReply:not(:empty){color:#334762;background:#f7f9fd;white-space:pre-wrap;max-height:14em;overflow:auto}
+.micFeedback[hidden],#ongoingHint[hidden]{display:none!important}
+@media(max-width:600px){#talk #composerActions{gap:6px}#talk #composerActions button{font-size:13px;min-height:42px;padding:7px}#talk #composerActions button.micInput span{display:none}#library .caseQuery>div .cta{padding:7px 12px}}
+
+#chatRail{border:1px solid #e1e8ef;border-radius:15px;background:#f7f9fb;padding:14px;min-width:0;color:#263849;font-size:15px;line-height:1.5}
+#chatRail summary{cursor:pointer;font-weight:600;padding:10px 6px}
+#chatRail>button,#chatRail>details:not(#localTalks)>button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:9px;color:#16273c;font-size:15px}
+#chatRail>button{font-weight:700;background:#e7eef6}
+#chatRail button:hover{background:#e4edf6}
+#chatRail details{margin-top:7px;border-top:1px solid #dde6ed}
+#chatRail details[open]>summary{margin-bottom:5px}
+#chatRail #localTalks .historySearch .micInput{width:40px;display:flex}
+#chatRail #localTalks .historySearch input{flex:1 1 130px}
+#chatRail #localTalks .historySearch select{flex:1 1 100%}
+#chatRail #localTalks button strong{font-size:14px;font-weight:600}
+#chatRail #localTalks>div:not(.historySearch){max-height:48vh}
+#chatRail [hidden],#chatRail small[hidden]{display:none!important}
+#talk.gptDesk #composer{border:1px solid #cdd8e2;border-radius:22px;background:white;box-shadow:0 6px 25px #142d4610;padding:14px}
+#talk.gptDesk #composer:focus-within{border-color:#679acf}
+#talk.gptDesk #talkLog{min-height:170px;max-height:56vh;background:white;border:0;padding:8px 0}
+#talk.gptDesk #talkLog .mine{color:#132d40;background:#edf3fa;border-radius:20px}
+#talk.gptDesk #talkSend{background:#16283b;border-color:#16283b;border-radius:22px;color:white}
+#talk.gptDesk #talkSend:disabled{background:#8798a9;border-color:#8798a9}
+#studio #talk.gptDesk,#job #taskBody>#talk.gptDesk{position:relative;background:white;border:1px solid #dee7ef;border-radius:22px;box-shadow:0 8px 35px #192d4309}
+@media(min-width:1000px){
+ #studio #talk.gptDesk,#job #taskBody>#talk.gptDesk{padding:22px 24px 22px clamp(294px,23vw,345px);min-height:635px}
+ #chatRail{position:absolute;inset:12px auto 12px 12px;width:clamp(260px,calc(23vw - 34px),311px);overflow:auto;box-sizing:border-box}
+ #job.inChat .workGrid,#job.inChat #taskBody,#studio:has(.gptDesk){max-width:1460px;width:94%;margin-inline:auto}
+ #job.inChat .workGrid #taskBody{width:100%}
+}
+@media(max-width:999px){
+ #chatRail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:9px;font-size:14px}
+ #chatRail>button,#chatRail>details{width:auto;margin:0;border:none}
+ #chatRail>details[open],#chatRail>small{flex-basis:100%}
+ #chatRail summary{padding:5px}
+}
