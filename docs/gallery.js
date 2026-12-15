@@ -120,10 +120,10 @@ showStory(0,3);
 $('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
 $('showAll').onclick=()=>showDeck(storyCase,0);
 $('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
-async function showDeck(k,j){
+async function showDeck(k,j,project=false){
  let token=++storyStamp;
  try{let d=await exhibit(k);if(token!==storyStamp)return;shown=d}catch{$('viewWork').textContent='图片未载入，请重试';return}
- $('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(j);$('showcase').showModal()
+ $('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(j);$('showcase').showModal();if(project)startProjection()
 }
 
 async function exhibit(k){
@@ -132,8 +132,50 @@ async function exhibit(k){
  await Promise.all(pages.map(p=>p.art.decode()));
  return {label:topic,pages}
 }
-function present(j){chosenSlide=j;render(shown.pages[j],$('board'));$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
-$('showcase').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')present((chosenSlide+(e.key==='ArrowRight'?1:shown.pages.length-1))%shown.pages.length)};
+function present(j){chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);render(shown.pages[j],$('board'));$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
+
 $('exitWork').onclick=()=>$('showcase').close();
 $('saveWork').onclick=async()=>{let d=shown;$('saveWork').disabled=true;try{save(await doc(d),d.label+'.pptx')}finally{$('saveWork').disabled=false}};
 
+
+const theatre=$('showcase'),panel=$('screenBar');
+let hidePanel,touchStart;
+function revealPanel(){
+ if(panel.hidden)return;
+ panel.classList.remove('dim');clearTimeout(hidePanel);
+ hidePanel=setTimeout(()=>{if(!panel.matches(':focus-within,:hover'))panel.classList.add('dim')},3200)
+}
+function startProjection(){
+ theatre.classList.add('projecting');panel.hidden=false;
+ theatre.focus({preventScroll:true});revealPanel();
+ if(document.fullscreenEnabled&&theatre.requestFullscreen)theatre.requestFullscreen().catch(()=>{})
+}
+function stopProjection(){
+ if(panel.hidden)return;
+ clearTimeout(hidePanel);panel.hidden=true;theatre.classList.remove('projecting');
+ if(document.fullscreenElement===theatre)document.exitFullscreen().catch(()=>{});
+ if(theatre.open)theatre.focus({preventScroll:true})
+}
+function advance(step){if(shown){present((chosenSlide+step+shown.pages.length)%shown.pages.length);revealPanel()}}
+$('launchDeck').onclick=()=>showDeck(slideNo,0,true);
+$('projectDeck').onclick=startProjection;
+$('stopDeck').onclick=stopProjection;
+$('deckPrev').onclick=()=>advance(-1);
+$('deckNext').onclick=()=>advance(1);
+theatre.addEventListener('close',stopProjection);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)stopProjection()});
+theatre.addEventListener('pointermove',revealPanel);
+theatre.addEventListener('focusin',revealPanel);
+theatre.addEventListener('keydown',e=>{
+ if(!panel.hidden&&e.key==='Escape'){e.stopPropagation();e.preventDefault();stopProjection();return}
+ if(['ArrowRight','ArrowLeft','PageDown','PageUp'].includes(e.key)){
+  e.preventDefault();advance(['ArrowRight','PageDown'].includes(e.key)?1:-1)
+ }
+});
+$('board').addEventListener('touchstart',e=>{touchStart=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('board').addEventListener('touchend',e=>{
+ if(!touchStart)return;
+ const dx=e.changedTouches[0].clientX-touchStart.clientX,dy=e.changedTouches[0].clientY-touchStart.clientY;
+ if(Math.abs(dx)>Math.max(42,Math.abs(dy)*1.5))advance(dx<0?1:-1);else revealPanel();
+ touchStart=null
+},{passive:true});

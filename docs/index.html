@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="description" content="PPT大王 · 用自己的资料做演示。在对话中匹配案例、查看设计稿、修改并导出。">
 <title>PPT大王 · 让每一页都有说服力</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2"><link rel="stylesheet" href="workspace.css">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2.0.1"><link rel="stylesheet" href="workspace.css">
 </head><body>
 <header><div class="wrap bar"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a>
 <nav><a href="#story">案例展示</a><a href="#tools">全部功能</a><a href="#studio">创作对话</a><a href="#library">我的案例库</a><a href="#guide">接入指南</a></nav>
@@ -13,7 +13,7 @@
 <h1 class="sr">PPT大王 · 从材料到整套演示</h1>
 <button id="work" aria-label="打开当前案例，逐页查看"><span id="wall"></span></button>
 <div class="wrap cinema"><div class="featureTitle"><span id="project"></span><button id="viewWork">查看完整作品 <b>↗</b></button></div>
-<div class="filmNav"><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div></div></div>
+<div class="filmNav"><button id="launchDeck" class="projector" aria-label="全屏放映当前作品"><i aria-hidden="true"></i><span>全屏放映</span></button><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div></div></div>
 </section>
 <section id="story"><div class="showroom wrap">
 <div class="showhead"><div><small>SELECTED WORKS</small><h2>从封面看到最后一页</h2></div><p>三套作品，每套五页。<br>选一套，看看每一页怎么讲。</p></div>
@@ -47,9 +47,10 @@ python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中�
 </section></main>
 <footer><div class="bar wrap"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a><a href="https://github.com/213189274/ppt-dawang">GitHub</a><a href="#studio">开始创作</a></div></footer>
 <section hidden class="pageView" tabindex="-1" id="ref"><button id="close" aria-label="返回上一页">← 返回</button><h3 id="refname"></h3><div id="picture"></div><p id="detail"></p><button class="cta" id="apply">以此页为参考</button></section>
-<section hidden class="pageView" tabindex="-1" id="showcase"><div class="artnote"><strong id="showName"></strong><button id="exitWork" aria-label="返回上一页">← 返回</button></div>
-<canvas width="1600" height="900" id="board"></canvas><div id="slides"></div><div class="artnote"><span>Image 效果稿 · 人物和数据均为示例 · 文案见备注</span><button id="saveWork" class="link">下载这套 PPTX</button></div></section>
+<section hidden class="pageView" tabindex="-1" id="showcase"><div class="artnote"><strong id="showName"></strong><button id="projectDeck" class="projector"><i aria-hidden="true"></i>全屏放映</button><button id="exitWork" aria-label="返回上一页">← 返回</button></div>
+<canvas width="1600" height="900" id="board"></canvas>
+<div id="screenBar" hidden><button id="deckPrev" aria-label="上一页">←</button><span id="screenCount" aria-live="polite"></span><button id="deckNext" aria-label="下一页">→</button><button id="stopDeck">退出放映</button></div><div id="slides"></div><div class="artnote"><span>Image 效果稿 · 人物和数据均为示例 · 文案见备注</span><button id="saveWork" class="link">下载这套 PPTX</button></div></section>
 <section hidden class="pageView" tabindex="-1" id="job"><button id="end" aria-label="返回上一页">← 返回</button><div class="workGrid"><aside><small id="flowBrand">PPT 工作台</small><h3 id="jobname"></h3><strong id="requirements"></strong><p id="resultType"></p><label for="provider">选择处理方式</label><select id="provider"><option value="codex">Codex</option></select><p id="service"></p><label id="pageRange" hidden>选择设计范围<select id="range"></select></label></aside><div id="taskBody"><label for="attachments">任务原件和参考图</label><input type="file" multiple id="attachments" accept=".docx,.pptx,.pdf,.xlsx,.md,.txt,.csv,.jpg,.png,.webp,.jpeg"><label for="notes">具体要求</label><textarea id="notes" placeholder="页码、听众、时长、锁定区域、需改动的地方…"></textarea>
 <label class="tick"><input type="checkbox" id="useText">沿用已选材料</label><label id="confirm" class="tick"><input type="checkbox" id="ready">我已确认所附效果稿，按此版本还原</label>
 <p id="caseUse"></p><p id="jobstatus" role="status"></p><textarea id="promptText" aria-label="任务说明" readonly hidden></textarea><div class="actions"><button id="run" class="cta"></button><button id="pack" class="link">下载任务包</button></div></div></div></section>
-<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2"></script><script src="studio.js?v=2"></script><script src="service-config.js?v=2"></script><script src="gallery.js?v=2"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2"></script><script src="intake.js?v=2"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2"></script><script src="clients.js?v=2"></script><script src="conversation.js?v=2"></script></body></html>
+<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2"></script><script src="studio.js?v=2"></script><script src="service-config.js?v=2"></script><script src="gallery.js?v=2.0.1"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2"></script><script src="intake.js?v=2"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2"></script><script src="clients.js?v=2"></script><script src="conversation.js?v=2"></script></body></html>

@@ -67,7 +67,7 @@ header nav a{padding:9px 0;border-bottom:2px solid transparent}header nav a:hove
 #results .viewer>div:first-child{min-width:0}
 #results .inspector p{font-size:14px}
 #trio button,#spread{transition:transform .8s,opacity .8s,border-color .25s}
-@media(min-width:1600px) and (min-aspect-ratio:2/1){#wall img{object-fit:contain}}
+
 @media(max-width:1100px){#spread{grid-template-columns:61% 1fr}.folio{padding:18px}#pageList{margin:9px 0 17px}.folio h3{margin:9px 0}.folio .cta{padding:9px}.folio .link{margin-left:9px}.bar nav{gap:18px}.bar .git{padding-left:18px}}
 @media(max-width:900px){.bar .git{display:none}#trio em{display:none}#spread{display:block}.folio{padding:26px}#trio button{display:block}.showhead p{display:none}}
 @media(max-width:740px){header .bar{height:60px}#top{height:calc(56.25vw + 151px)}#wall img{top:56px;height:56.25vw}#wall:after{background:linear-gradient(transparent 60%,#041328 79%)}.cinema{bottom:20px;gap:4px}.filmNav,#reel{gap:9px}#prevHero,#nextHero{font-size:21px}#reel button,#reel button.on{width:20px;font-size:12px}.featureTitle span{font-size:12px}#viewWork{font-size:16px;gap:5px}#trio button{font-size:15px}#trio{gap:6px;margin-bottom:18px}.showhead h2{font-size:26px}#trio img{margin-bottom:7px}.showhead{margin-bottom:18px}#choices button>em{font-size:12px}.folio{padding:19px}.bar .enter{font-size:14px}.featureTitle{gap:0}.captionLine{font-size:12px}}
@@ -79,7 +79,7 @@ header nav a{padding:9px 0;border-bottom:2px solid transparent}header nav a:hove
 #manualType{appearance:auto}
 @media(max-width:740px){#top{height:calc(56.25vw + 151px)}}
 @media(min-width:741px) and (max-width:1020px){header .bar{gap:14px}header .bar nav{gap:14px;font-size:14px}header .logo{font-size:22px}header .logo img{width:31px}header .enter{padding:6px 12px}}
-@media(min-aspect-ratio:21/10){#top{height:50vw}}
+@media(min-width:741px) and (min-aspect-ratio:2/1){#top{height:max(100svh,39vw)}#wall img,#wall img:nth-child(1){object-position:50% 48%}}
 
 #wall{will-change:transform}#wall:after{bottom:-3px}#wall img{pointer-events:none}#top{border:0}#choices button{min-width:0}#layoutMode{width:fit-content}#wall{overflow:hidden}
 
@@ -518,3 +518,28 @@ header .bar:has(#myJobs:not([hidden])) .enter{display:none}
 #apiSettings label>*{font-weight:400}
 #modelLink{margin-left:auto}
 @media(max-width:560px){.clientList{grid-template-columns:repeat(2,minmax(0,1fr))}.clientList button{font-size:13px}#roundKeys label{flex:1 1 125px}}
+
+/* Presentation controls */
+.projector{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;min-height:42px;font-size:15px;color:white}
+.projector i{width:17px;height:14px;background:linear-gradient(currentColor,currentColor) left top,linear-gradient(currentColor,currentColor) left bottom,linear-gradient(currentColor,currentColor) right top,linear-gradient(currentColor,currentColor) right bottom;background-repeat:no-repeat;background-size:6px 2px;position:relative}
+.projector i:before,.projector i:after{content:"";position:absolute;inset:0;border-inline:2px solid currentColor;clip-path:inset(0 0 62%)}
+.projector i:after{transform:rotate(180deg)}
+.projector:hover{color:#8bffef;opacity:1}
+#launchDeck{padding-right:22px;margin-right:3px;position:relative}
+#launchDeck:after{content:"";position:absolute;right:0;top:25%;height:50%;border-right:1px solid #fff7}
+#showcase #projectDeck{margin-left:auto;text-decoration:none}
+body:has(#showcase.projecting){overflow:hidden}
+body:has(#showcase.projecting)>:not(#showcase){visibility:hidden}
+#showcase.pageView.projecting{position:fixed;inset:0;z-index:1500;background:#020611;width:100%;height:100%;min-height:0;padding:0;overflow:hidden}
+#showcase.projecting .artnote,#showcase.projecting #slides{display:none}
+#showcase.projecting:before{content:'';position:absolute;inset:-55px;background:var(--current-art) center / cover;filter:blur(38px) brightness(.46);pointer-events:none}
+#showcase.projecting #board{position:relative;width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+#screenBar{display:flex;align-items:center;gap:6px;position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#07182de6;color:white;border:1px solid #ffffff42;box-shadow:0 3px 15px #0003;padding:3px 8px;border-radius:30px;white-space:nowrap;font-size:14px;transition:opacity .22s}
+#screenBar.dim:not(:focus-within):not(:hover){opacity:0}
+#screenBar button{min-width:44px;min-height:44px;font-size:22px}
+#screenBar button:hover{color:#8bffef;opacity:1}
+#screenBar #stopDeck{font-size:14px;padding:0 12px}
+#screenCount{font-variant-numeric:tabular-nums}
+@media(max-width:740px){#launchDeck span,#launchDeck:after{display:none}#launchDeck{margin:0;padding:0 3px}#showcase #projectDeck{font-size:13px;gap:5px}#showName{font-size:13px}#exitWork{white-space:nowrap}}
+
+@media(max-width:360px){.filmNav,#reel{gap:5px}#reel button.on{width:32px}#launchDeck{padding-inline:1px}}
