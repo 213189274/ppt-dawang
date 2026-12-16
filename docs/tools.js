@@ -20,7 +20,6 @@ let currentTask,bridge=!!window.localBridge,jobTimer;
 const sheet=$('job'),jobFiles=$('attachments');
 function openTask(t){
  window.returnToStudio?.();
- if(t[3]==='library'){location.hash='library';return}
  location.hash='studio';
  window.selectStudioTask(t[3])
 }

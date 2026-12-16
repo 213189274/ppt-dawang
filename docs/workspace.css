@@ -408,3 +408,17 @@ main{padding-top:var(--head)}
 #talk .photoReceipt a{display:block;margin-top:5px}
 #chatRail #connection{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere;background:transparent;color:#5c728f}
 @media(max-width:900px){#chatRail #connection{display:none}}
+
+#studio #talk{scroll-margin-top:90px}
+#talk #studioShortcuts{display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;margin:0 0 12px}
+#talk #studioShortcuts button{background:#f3f6fb;border:0;color:#354b69;padding:7px 12px;font-size:14px;border-radius:8px}
+#talk #studioShortcuts button:last-child{background:transparent;color:#1655c8}
+#talk #studioShortcuts button:hover,#talk #chatRail [data-function]:hover{color:#1042af;background:#e6efff}
+#talk #studioShortcuts button[aria-pressed=true],#talk #chatRail button[data-function][aria-pressed=true]{background:#1752d2;color:#fff}
+#talk #chatRail>button[aria-pressed=false]{background:transparent}
+#talk #chatRail #studioFunctions{padding:0}
+#talk #chatRail #studioFunctions summary{font-size:15px;line-height:1.35;padding:9px 6px}
+#talk #chatRail #studioFunctions button{font-size:14px;padding:7px 10px;margin:1px 0;line-height:1.45}
+#talk .inlineLookup{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+#talk .inlineLookup input{height:40px;flex:1 1 0;min-width:0;border-radius:8px;padding:6px 10px;margin:0}
+@media(max-width:600px){#talk #studioShortcuts{gap:5px}#talk #studioShortcuts button{padding:7px;font-size:13px}}

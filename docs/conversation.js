@@ -77,17 +77,42 @@ function mountFiles(){
  $('composer').before(modeStrip);$('composerActions').before($('confirm'));
  function pick(t){
   if(t?.[3]==='library'){
-    ask.value=ask.value.replace(/@[^\s@]*$/,'');menu.hidden=true;
-    ask.dispatchEvent(new Event('input',{bubbles:true}));openTask(t);return
+   ask.value=ask.value.replace(/@[^\s@]*$/,'');menu.hidden=true;
+   ask.dispatchEvent(new Event('input',{bubbles:true}));findInChat('');return
   }
   activeMode=t&&t[3]!=='studio'?t[3]:'';
   $('ready').checked=false;
   ask.value=ask.value.replace(/@[^\s@]*$/,'');menu.hidden=true;
   recommend(window.materialIntake.sources,$('raw').value,activeMode||'studio');
   window.syncHistoryScope?.();showRoute();
-  ask.dispatchEvent(new Event('input',{bubbles:true}));ask.focus()
+  ask.dispatchEvent(new Event('input',{bubbles:true}));ask.focus({preventScroll:true})
  }
- window.selectStudioTask=k=>pick(named[k]);
+ window.selectStudioTask=k=>{pick(named[k]);box.scrollIntoView({block:'start'})};
+ function findInChat(words){
+  const owner=space,element=say(''),field=el('input'),form=el('form'),results=el('div',null,'miniRefs'),tip=el('small');
+  field.type='search';field.placeholder='用一句话找案例';field.setAttribute('aria-label','用一句话找案例');field.value=words;
+  const search=el('button','查找');search.type='submit';
+  form.className='inlineLookup';form.append(field,search);element.append(form,tip,results);
+  form.onsubmit=async event=>{
+   event.preventDefault();const term=field.value.trim().toLowerCase();results.replaceChildren();tip.textContent='';
+   if(!term)return field.focus();
+   await libraryReady;
+   if(owner!==space||field.value.trim().toLowerCase()!==term)return;
+   const pages=rankCases(library.filter(r=>r.pic&&(!laneNow()||laneNow()===r.lane)),term).slice(0,3);
+   tip.textContent=pages.length?'点击图片设为本轮参考':'未找到匹配的案例，请换个关键词。';
+   for(const r of pages){
+    const entry=el('div'),im=el('img'),use=btn('',()=>{
+     if(owner!==space)return;
+     if(!wantsLibrary())route='imageLibrary';
+     chosen=r;pickedSet=[r];priorPick=null;omitted.delete(keyOf(r));showRoute();
+     tip.textContent='已选 '+nameOf(r);ask.focus({preventScroll:true})
+    });
+    showReference(im,r);im.alt=nameOf(r);use.append(im,el('span',r.tag));entry.append(use);results.append(entry)
+   }
+   scroll()
+  };
+  if(words)form.requestSubmit();else field.focus({preventScroll:true});scroll()
+ }
  function options(q=''){
   menu.replaceChildren();
   if(!q&&activeMode)menu.append(btn('自动识别',()=>pick(null)));
@@ -107,8 +132,8 @@ function mountFiles(){
  function detectMode(s){
   const tasksInText=tasks.filter(t=>s.includes('@'+t[0])||(s+' ').includes('@'+t[3]+' '));
   if(tasksInText.length&&tasksInText[0][3]!=='studio')return tasksInText[0][3];
+  if(/^(?:帮我|请)?(?:找案例|看案例|查看案例库|查案例)/.test(s))return 'library';
   if(activeMode)return activeMode;
-  if(/找案例|看案例|查看案例库|查案例/.test(s))return 'library';
   if(/手卡|讲稿|逐字稿|讲解稿/.test(s))return 'script';
   if(/任务书|宣传册|申报表|策划书|画册|计划书|申报书/.test(s))return 'papers';
   if(/压缩|图片体检/.test(s))return 'quality';
@@ -195,6 +220,7 @@ function showRoute(){
  modeName.textContent='先看图片模型的逐页效果图，确认后再分层还原。'+(text?routeFor(text,displayed).summary:route==='auto'?'上传后匹配参考页。':'当前使用'+routes[route]+'。');
  $('allowPics').disabled=!wantsLibrary();syncPrefs();
  const mode=(activeMode||ask.value.trim())?detectMode(ask.value):'';
+ for(const b of box.querySelectorAll('[data-function]'))b.setAttribute('aria-pressed',String(b.dataset.function===activeMode));
  modeStrip.hidden=!activeMode;
  modeTitle.textContent=activeMode?label(activeMode):'';
  modeTip.textContent=taskBenefits[activeMode]||'';
@@ -972,9 +998,7 @@ async function watchJob(id,row,status,type,run,open=false,owner=space,targets=[]
   clearTimeout(routeTimer);if(!laneNow())lane=inferLane(req);paintLane();
   const mode=detectMode(req);showRoute();ask.value='';resizeDraft();canSend();
   if(mode==='library'){
-    window.browseLane?.(laneNow());const words=req.replace(/@我的案例库|@library|找案例|查案例|查看案例库/g,'').trim();
-    $('pageMode')?.click();
-    setTimeout(()=>{$('query').value=words;if(words)$('findCases').click();$('library').scrollIntoView({block:'start'});$('query').focus({preventScroll:true})},150);return
+    findInChat(req.replace(/@我的案例库|@library|找案例|看案例|查案例|查看案例库/g,'').trim());return
   }
   if(mode==='studio'){submit('image',req);return}
   submit(mode,req)
@@ -1150,7 +1174,7 @@ if(typeof publicExamples!=='undefined'&&$('caseCollection')){
  renderCollection('')
 }
 
-window.useExample=async(k,task)=>{
+window.useExample=async(k,task=activeMode||'studio')=>{
  const d=await exhibit(k);
  if(window.materialIntake.reading)return;
  window.returnToStudio();
@@ -1265,14 +1289,25 @@ const legacyGroups=new Map(),ids=new Map(),seenDesktop=new Set();
 
 
  const rail=el('aside');rail.id='chatRail';
- const nav=el('details');nav.append(el('summary','选择功能'));
- for(const t of tasks){
-   if(t[3]==='library'||t[3]==='studio')continue;
-   const go=btn(t[0],()=>{if(window.materialIntake.reading)return;nav.open=false;pick(t)});
-   nav.append(go)
+ const nav=el('details');nav.id='studioFunctions';nav.append(el('summary','全部功能'));
+ const wideScreen=matchMedia('(min-width:1000px)');
+ nav.open=wideScreen.matches;wideScreen.addEventListener('change',()=>nav.open=wideScreen.matches);
+ const shortcuts=el('div');shortcuts.id='studioShortcuts';shortcuts.setAttribute('aria-label','常用功能');shortcuts.setAttribute('role','group');
+ const common={image:'出效果图',refine:'精修原稿',full:'制作整套',rebuild:'转可编辑版',script:'讲稿手卡',papers:'配套材料'};
+ const chooseTask=t=>{
+   if(!wideScreen.matches)nav.open=false;
+   pick(t)
+ };
+ function toolButton(t,title){
+   const b=btn(title,()=>chooseTask(t));b.dataset.function=t?.[3]||'';b.title=t?taskBenefits[t[3]]:'根据你的要求判断功能';return b
  }
- const homeChat=btn('主对话',()=>{nav.open=false;pick(null)});
- rail.append(homeChat,nav);box.prepend(rail);
+ for(const t of tasks)if(t[3]!=='studio')nav.append(toolButton(t,t[0]));
+ for(const [code,name] of Object.entries(common))shortcuts.append(toolButton(named[code],name));
+ const more=btn('全部功能',()=>{nav.open=true;nav.scrollIntoView({block:'nearest'});nav.querySelector('button').focus({preventScroll:true})});
+ shortcuts.append(more);
+ const homeChat=toolButton(null,'主对话 · 自动识别');
+ rail.append(homeChat,nav);box.prepend(rail);tabs.after(shortcuts);
+ showRoute();
  if($('connection'))rail.append($('connection'));
  box.classList.add('gptDesk');
  
@@ -1306,7 +1341,7 @@ const legacyGroups=new Map(),ids=new Map(),seenDesktop=new Set();
     shelf.open=false;query.value='';byType.value='';paintHistory();refreshList()
  };
  shelf.append(heading,filters,summary,items);
- rail.append(shelf,stateTip); const dataStore=new Promise((ok,no)=>{
+ rail.insertBefore(shelf,nav);rail.append(stateTip); const dataStore=new Promise((ok,no)=>{
    const d=indexedDB.open('ppt-dawang-local-drafts',1);
    d.onupgradeneeded=()=>d.result.createObjectStore('drafts',{keyPath:'id'});
    d.onsuccess=()=>ok(d.result);d.onerror=()=>no(d.error)
