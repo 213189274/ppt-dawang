@@ -66,14 +66,7 @@
  }
  window.modelSummary=summary;
  const tip=el('details');tip.id='caseTip';tip.append(el('summary','制作提示'),el('img'));$('resultType').after(tip);
- function oldTools(){
-  if(location.hash!=='#tools')return;
-  goHome();history.replaceState(null,'','#studio');$('studio').scrollIntoView();
-  if($('mentionMenu').hidden)$('mentions').click()
- }
- addEventListener('DOMContentLoaded',()=>setTimeout(oldTools,0));
  addEventListener('hashchange',()=>{
-  oldTools();
   if(location.hash==='#settings'&&!getPage())document.getElementById('settings').showModal();
   if(!location.hash.startsWith('#task-')||getPage())return;
   const task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#studio');openTask(task)}

@@ -423,12 +423,12 @@ class Handler(BaseHTTPRequestHandler):
                 if p.suffix.lower() in ('.png','.jpg','.jpeg','.webp'):return self.send(p.read_bytes(),mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
                 return self.send(p.read_bytes(),'application/octet-stream',attachment=True)
         public_deck=re.fullmatch(r'/decks/(?:0[1-9]|[12][0-9]|30)\.pptx',path)
-        if not public_deck and not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|png|svg|txt)',path):return self.send_error(404)
+        if path not in ('/light.webm', '/vendor/title.woff2', '/field.webm', '/ocean.webm', '/village.webm', '/satellite.webm', '/vase.webm') and not public_deck and not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|png|svg|txt)',path):return self.send_error(404)
         p=(DOC/path[1:]).resolve()
         if not p.is_relative_to(DOC.resolve()) or not p.is_file():return self.send_error(404)
         data=p.read_bytes()
         if path=='/index.html':data=local_index_html()
-        self.send(data,'text/javascript' if p.suffix in ['.js','.mjs'] else mimetypes.guess_type(str(p))[0] or 'application/octet-stream')
+        self.send(data,'video/webm' if p.suffix=='.webm' else 'font/woff2' if path=='/vendor/title.woff2' else 'text/javascript' if p.suffix in ['.js','.mjs'] else mimetypes.guess_type(str(p))[0] or 'application/octet-stream')
     def do_POST(self):
         if not self.allowed() or self.path not in ('/material','/job','/keys','/history','/steer','/dictate','/system-voice') or self.headers.get('Origin')!='http://'+self.server.addr or not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
         try:

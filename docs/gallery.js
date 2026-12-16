@@ -96,7 +96,7 @@ const getImg=key=>{let img=new Image();img.src=originalArt(key);return img};
 const fronts=exhibits.map(v=>getImg(v[0]));
 let slideNo=0,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
 function poster(k){
- slideNo=k;let a=exhibits[k];$('project').textContent=a[1]+'   /   '+a[2];
+ slideNo=k;let a=exhibits[k];$('project').textContent=['竹里有光','稻田巡诊','深蓝滑翔','乡村文旅','低轨卫星','东方花器'][k]||a[2];
  $('work').setAttribute('aria-label','查看'+a[2]+'完整作品');
  [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
  [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
@@ -104,26 +104,24 @@ function poster(k){
 
 exhibits.forEach((s,i)=>{
  let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i)};$('reel').append(b);
- let img=fronts[i];img.fetchPriority=i?'low':'high';img.alt=s[2]+' · '+s[3];$('wall').append(img);
- let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]??1);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
+ const v=el('video',null,'featureFilm');
+ v.muted=v.defaultMuted=v.playsInline=true;
+ v.preload='none';v.setAttribute('aria-hidden','true');
+ const key=['light','field','ocean','village','satellite','vase'][i];
+ v.dataset.movie=key+'.webm?v=2.6.1';
+ v.dataset.cover=i?'key-'+key+'-wide.jpg':'key-lamp.jpg?v=2.6.1';
+ $('wall').append(v);
+ let item=el('button',s[2]);item.onclick=()=>showStory(i,0);$('trio').append(item)
 });
 poster(0);
 $('prevHero').onclick=()=>{poster((slideNo+fronts.length-1)%fronts.length)};
 $('nextHero').onclick=()=>{poster((slideNo+1)%fronts.length)};
 (()=>{
  const hero=$('top');
- let timer,origin;
- function tick(){
-  clearTimeout(timer);
-  if(!document.hidden)timer=setTimeout(()=>{
-   if(!document.body.dataset.page&&scrollY<innerHeight*.45)poster((slideNo+1)%fronts.length);
-   tick()
-  },8500)
- }
- hero.addEventListener('click',tick);
+ let origin;
  hero.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-  e.preventDefault();poster((slideNo+fronts.length+(e.key==='ArrowRight'?1:-1))%fronts.length);tick()
+  e.preventDefault();poster((slideNo+fronts.length+(e.key==='ArrowRight'?1:-1))%fronts.length)
  });
  const work=$('work');
  work.addEventListener('touchstart',e=>{
@@ -135,10 +133,9 @@ $('nextHero').onclick=()=>{poster((slideNo+1)%fronts.length)};
   origin=null;
   if(Math.abs(x)<45||Math.abs(x)<Math.abs(y)*1.5)return;
   if(e.cancelable)e.preventDefault();
-  poster((slideNo+fronts.length+(x<0?1:-1))%fronts.length);tick()
+  poster((slideNo+fronts.length+(x<0?1:-1))%fronts.length)
  },{passive:false});
- document.addEventListener('visibilitychange',tick);
- tick()
+
 })();
 
 const storyTips=[
@@ -152,11 +149,14 @@ function showStory(k,n){$('exampleTarget')?.remove();
  let [id,title]=all[n];if(k>=3&&n)title=topic+" · "+title;$('inside').src=originalArt(id);$('inside').alt=title;
  $('storyTitle').textContent=title;$('storyText').textContent=k<3?storyTips[[1,0,2][k]][n]:all[n][2];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
  [...$('trio').children].forEach((b,i)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)});
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   for(const id of ['inside','storyTitle','storyText'])$(id).animate([{opacity:.4,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:390,easing:'ease-out'})
+ }
  $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
 }
-showStory(0,3);
+showStory(0,0);
 $('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
-$('showAll').onclick=()=>showDeck(storyCase,0);
+$('showAll').onclick=()=>showDeck(storyCase,storyIndex,true);
 $('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
 async function showDeck(k,j,project=false){
  let token=++storyStamp;
@@ -170,7 +170,10 @@ async function exhibit(k){
  await Promise.all(pages.map(p=>p.art.decode()));
  return {label:topic,pages}
 }
-function present(j){chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);const board=$('board');board.width=shown.pages[j].art.naturalWidth||1672;board.height=shown.pages[j].art.naturalHeight||941;render(shown.pages[j],board);$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
+function present(j){
+ if(chosenSlide!==j&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ $('board').animate([{opacity:.55,transform:'translateX('+(chosenSlide<j?22:-22)+'px)'},{opacity:1,transform:'none'}],{duration:280});
+ chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);const board=$('board');board.width=shown.pages[j].art.naturalWidth||1672;board.height=shown.pages[j].art.naturalHeight||941;render(shown.pages[j],board);$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
 
 $('exitWork').onclick=()=>$('showcase').close();
 $('saveWork').onclick=async()=>{let d=shown;$('saveWork').disabled=true;try{save(await doc(d),d.label+'.pptx')}finally{$('saveWork').disabled=false}};

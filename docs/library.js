@@ -37,32 +37,79 @@ function mount(items){
  searched=$('query').value='';browseAll=true;window.browseLane('');window.workbenchUI?.update();if(typeof refresh==='function')refresh()
 }
 let searched='',browseAll=true;
-function rankCases(rows,query){
+// Match the requested part of a slide before scoring the subject of the deck.
+const pageGoals=[
+ [/封面|首页|第一页|开场|扉页/,/封面|开场|扉页/],
+ [/目录|章节过渡|过渡页/,/目录|提纲|章节过渡|过渡页/],
+ [/致谢|结尾|封底/,/致谢|封底|结束语/],
+ [/岗位|职业目标|职业定位|人岗/,/岗位|职业目标|职业定位|人岗|职业认知/],
+ [/自我认知|自我分析|个人优势/,/自我认知|自我分析|自我评估|个人优势/],
+ [/成长|行动计划|职业路径/,/成长路径|成长历程|发展路径|行动计划|成长行动|成长规划/],
+ [/技术路线|研究思路|技术路径/,/技术路线|研究思路|技术路径|研究路线|路线图/],
+ [/攻关|迭代|研发过程/,/攻关|迭代|研发历程|研发过程|版本演进/],
+ [/机理|原理|核心技术|技术创新/,/技术原理|机理|工作原理|技术创新|核心技术|关键技术/],
+ [/产业价值|企业合作|落地|应用成效|产业化/,/产业价值|落地|产业化|经济效益|企业合作|应用成效|应用案例/],
+ [/调研|访谈|问卷|抽样/,/调研|样本|访谈|问卷|抽样|走访/],
+ [/团队|分工|成员|指导老师/,/团队|分工|成员|指导教师|指导老师/],
+ [/风险|应对|防范/,/风险|应对措施|应急预案|防控措施|安全保障/],
+ [/实验|研究方法|试验|对照组/,/实验|样本|变量|对照组|试验|研究方法/],
+ [/数据图|图表|统计分析|结果分析/,/图表|柱状图|折线图|曲线|统计分析|结果分析|回归分析/],
+ [/优势对比|竞品|竞争力/,/竞品|竞争力|同类产品|优势对比|竞对/],
+ [/预算|经费|财务|盈利|成本/,/经营|财务|预算|经费|成本|收支|盈利/],
+ [/痛点|背景|现状|需求/,/痛点|背景|现状|需求/],
+ [/造型|材质|工艺|作品细节/,/造型|材质|工艺|细节|纹理|实物/],
+ [/交接|协同|衔接|协作|流程/,/交接|协同|衔接|分工|协作|责任划分|上下游|供应链|流程/],
+ [/生鲜|运输|配送|发货|物流/,/冷链|物流|供应链|交付|履约|运输|配送/]
+];
+const featureFocus={
+ tech:/原理|技术|攻关|路线|机理/,script:/讲稿|手卡|答辩|路演|过程/,full:/目标|背景|问题|应用/,
+ contest:/痛点|竞赛|成果|效益|赛道/,assets:/实物|设备|照片|部件|拆解/,image:/主视觉|现场|实物|海报|效果图/,
+ restyle:/母版|风格|版式|设计/,refine:/成果|验证|优化/,part:/放大|标注|细节|对照/,iterate:/比较|改进|对照/,
+ rebuild:/结构|分层|图表|流程/,quality:/曲线|刻度|证据|证书/,papers:/经费|计划|表格|申报|画册/
+};
+function pageIntent(query){
+ const target=query.split(/(?:只改|修改|重做|优化|调整|美化|换成|改成|重画|重点看)/).at(-1);
+ return pageGoals.filter(([trigger])=>trigger.test(target||query))
+}
+function rankCases(rows,query,feature='',direction=''){
  if(!query)return rows;
+ query=query.trim().toLowerCase().replace(/职规赛|职规大赛/g,'职业规划');
  const id=query.match(/^(?:本地案例\s*)?(\d{5})$/);
  if(id)return rows.filter(r=>r.id===Number(id[1]));
- const words=query.replace(/请帮我|帮我|给我|我想|我需要|有没有|找一[些张套个]|找能|用来|说明|解释|关于|如何|怎么|怎样|展示|呈现|体现|相关|适合|案例|内页|一页|的|找|哪种|可以|处理|各方|需要|进行/g,' ').match(/[\u4e00-\u9fff]+|[a-z0-9]+/g)||[];
+ const words=query.replace(/请帮我|帮我|给我|我想|我需要|有没有|找一[些张套个]|找能|用来|说明|解释|关于|如何|怎么|怎样|展示|呈现|体现|相关|适合|案例|内页|一页|修改|优化|调整|美化|页面|这张|的|找|哪种|可以|处理|各方|需要|进行/g,' ').match(/[\u4e00-\u9fff]+|[a-z0-9]+/g)||[];
  const tokens=[...new Set(words.flatMap(w=>w.length>2&&/^[\u4e00-\u9fff]/.test(w)?[w,...Array.from({length:w.length-1},(_,i)=>w.slice(i,i+2))]:[w]))].filter(k=>k.length>1||words.length===1).slice(0,40);
- const concepts=[
-  [/交接|协同|衔接|分工|协作/,/交接|协同|衔接|分工|协作|责任划分|上下游|供应链|工作流程/],
-  [/风险|应对|防范/,/风险|应对措施|应急预案|防控措施|安全保障/],
-  [/技术路线|技术原理|攻关|研发/,/技术路线|工作原理|机理|核心技术|攻关历程|技术创新/],
-  [/经营|财务|预算|成本/,/经营|财务|预算|成本|收支|盈利/],
-  [/调研|样本|访谈|问卷/,/调研|样本|访谈|问卷|抽样/],
-  [/生鲜|运输|配送|发货|物流/,/冷链|物流|供应链|交付|履约|运输|配送/]
- ].filter(([trigger])=>trigger.test(query));
- const result=[];
+ const goals=pageIntent(query),opening=goals.some(g=>pageGoals.indexOf(g)<3);
+ const focus=featureFocus[feature],result=[];
  for(const r of rows){
-  const body=r.search,headline=(r.tag+' '+(r.layout||'')).toLowerCase();
-  const hits=concepts.reduce((n,[,test])=>n+Number(test.test(body)),0);
-  let score=body.includes(query)?120:0;
-  for(const k of tokens)if(body.includes(k))score+=Math.min(18,3*k.length)+(headline.includes(k)?9:0);
-  if(!score&&!hits)continue;
-  if(/内页/.test(query)&&/封面|致谢|封底|目录/.test(r.tag))continue;
-  result.push([r,score+hits*35+(r.pic?6:0)+(r.checked?5:0)])
+   if(direction&&r.lane!==direction)continue;
+   const headline=[r.tag,r.detail,r.caption,r.layout].join(' ').toLowerCase();
+   const body=r.search.replace(/职规赛|职规大赛/g,'职业规划');
+   if(query.includes('职业规划')&&!/职业规划|职业生涯/.test(body))continue;
+   const major=goals.filter(([,re])=>re.test(headline)).length;
+   const hits=goals.filter(([,re])=>re.test(body)).length;
+   if(goals.length&&!hits||opening&&!major&&!r.entry)continue;
+   if(!opening&&/封面|致谢|封底|目录|过渡页/.test(r.tag)&&(/内页/.test(query)||goals.length||feature))continue;
+   let score=body.includes(query)?72:0;
+   for(const k of tokens)if(body.includes(k)){
+     const specificity=Math.min(4,Math.log(1+rows.length/(1+(frequency.get(k)||0))));
+     score+=Math.min(24,3*k.length+specificity)+(headline.includes(k)?9:0)
+   }
+   if(!score&&!hits)continue;
+   const task=focus?.test(headline)?31:focus?.test(body)?12:0;
+   result.push([r,score+major*65+hits*30+task+(r.pic?5:0)+(r.checked?5:0)])
  }
  return result.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
 }
+function distinctPages(rows,limit=3){
+ const out=[],seen=new Set();
+ for(const r of rows){
+   if(!r.pic||seen.has(r.pic))continue;
+   seen.add(r.pic);out.push(r);if(out.length>=limit)break
+ }
+ return out
+}
+
+
 const directionTray=el('div',null,'caseDirections');directionTray.setAttribute('aria-label','按用途浏览');
 $('category').before(Object.assign(el('select'),{id:'caseProject'}));$('category').after($('caseProject'));
 $('caseProject').setAttribute('aria-label','具体赛事或项目');
@@ -91,7 +138,7 @@ function filterRows(){
  const kind=$('category').value,scene=$('scene').value,photo=$('withPic').checked;
  const topic=$('caseTopic').value,detail=$('caseDetail').value;
  const active=topic||detail||searched||kind||scene||photo||browseAll||browseType||project;
- pool=active?rankCases(library.filter(r=>(!topic||r.topic===topic)&&(!detail||r.detail===detail)&&(!browseType||(r.lane||"other")===browseType)&&(!project||r.project===project)&&(!photo||r.pic)&&(!kind||r.kind===kind)&&(!scene||r.scene===scene)),searched):[];
+ pool=active?rankCases(library.filter(r=>(!topic||r.topic===topic)&&(!detail||r.detail===detail)&&(!browseType||(r.lane||"other")===browseType)&&(!project||r.project===project)&&(!photo||r.pic)&&(!kind||r.kind===kind)&&(!scene||r.scene===scene)),searched,window.currentFeature?.()):[];
  limit=12;showRows()
 }
 function findCases(){
