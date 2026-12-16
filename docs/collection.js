@@ -24,7 +24,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "老作坊的一次体验如何排班。把预约、制茶体验和余料盘点放在同一条动线上。"
       }
-    ]
+    ],
+    "pptx": "decks/01.pptx",
+    "bytes": 10371561
   },
   {
     "lane": "research",
@@ -50,7 +52,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "河岸变了，还是水位变了？对照同一桥头和岸线的拍摄记录。"
       }
-    ]
+    ],
+    "pptx": "decks/02.pptx",
+    "bytes": 8166136
   },
   {
     "lane": "design",
@@ -76,7 +80,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "一枝银杏的三个姿态。细口直插，敞口斜插，宽腹低插。"
       }
-    ]
+    ],
+    "pptx": "decks/03.pptx",
+    "bytes": 6808699
   },
   {
     "lane": "contest",
@@ -102,7 +108,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "雨后沿着水痕复查。对照同机位影像，记录冲沟和缺口变化。"
       }
-    ]
+    ],
+    "pptx": "decks/04.pptx",
+    "bytes": 10023387
   },
   {
     "lane": "research",
@@ -128,7 +136,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "同一站位，怎样复核异常读数？核对探头、时钟和重复测量记录。"
       }
-    ]
+    ],
+    "pptx": "decks/05.pptx",
+    "bytes": 7613503
   },
   {
     "lane": "contest",
@@ -154,7 +164,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "一批茶叶如何核对结算？对照称量记录、样盘和结算单。"
       }
-    ]
+    ],
+    "pptx": "decks/06.pptx",
+    "bytes": 8819141
   },
   {
     "lane": "research",
@@ -180,7 +192,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "预测结果怎样与实验结构对照？先确认残基编号一致，再标记差异。"
       }
-    ]
+    ],
+    "pptx": "decks/07.pptx",
+    "bytes": 6509979
   },
   {
     "lane": "design",
@@ -206,7 +220,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "中庭的一天，光从哪里来？比较清晨、正午和傍晚的采光。"
       }
-    ]
+    ],
+    "pptx": "decks/08.pptx",
+    "bytes": 8525663
   },
   {
     "lane": "contest",
@@ -232,7 +248,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "一本旧书的去向。分别画完整可读的旧书、散页但可以修补的旧书、严重霉变的旧书。说明如何核对版本和缺页，怎样预约修补，怎样隔离不合格书，末尾用借阅标签记录上架位置。"
       }
-    ]
+    ],
+    "pptx": "decks/09.pptx",
+    "bytes": 8014795
   },
   {
     "lane": "research",
@@ -258,7 +276,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "同一条路，树荫下和太阳下。对照树冠覆盖和无遮挡的两段柏油路，标明测温点、时刻、离地高度。比较气温与地表温度传感器位置，提醒观察期间同时记录风速和云量。"
       }
-    ]
+    ],
+    "pptx": "decks/10.pptx",
+    "bytes": 8434146
   },
   {
     "lane": "design",
@@ -284,7 +304,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "靠窗的座位怎样避开眩光。沿江书店同一扇窗的清晨、正午、傍晚光影，细部说明斜放阅读桌、百叶片角度与低位阅读灯，画出视线和反射方向。"
       }
-    ]
+    ],
+    "pptx": "decks/11.pptx",
+    "bytes": 7717375
   },
   {
     "lane": "contest",
@@ -310,7 +332,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "装箱前再查一遍。果径分档后展示果梗朝向、隔板支撑、箱盖间隙和侧面批次标签四处特写。区分擦伤与碰压，出现同一位置压伤要回看托盘格与箱内余量。"
       }
-    ]
+    ],
+    "pptx": "decks/12.pptx",
+    "bytes": 7930831
   },
   {
     "lane": "design",
@@ -336,7 +360,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "同一盏灯的三种折距。同一乳白纸灯，密折、中折和疏折，画出展开轮廓与投墙光斑，控制光源、灯距和纸材不变，比较亮暗过渡和折线投影。"
       }
-    ]
+    ],
+    "pptx": "decks/13.pptx",
+    "bytes": 5739213
   },
   {
     "lane": "contest",
@@ -362,7 +388,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "轮椅经过街角时。俯视街角转弯路径，标出坡口、井盖、临停车辆与台阶，放大最窄处，现场记录净宽与障碍位置。补充从轮椅视角复走检验的流程。"
       }
-    ]
+    ],
+    "pptx": "decks/14.pptx",
+    "bytes": 9258581
   },
   {
     "lane": "research",
@@ -388,7 +416,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "从雨水花园到溢流口。画雨中的校园花园长剖面，标记进水缺口、下凹绿地、覆盖层、渗透层和高位溢流口。雨后量积水深度、拍固定点照片，重复观测直至退水。"
       }
-    ]
+    ],
+    "pptx": "decks/15.pptx",
+    "bytes": 10215156
   },
   {
     "lane": "design",
@@ -414,7 +444,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "抽屉拉开时，边几如何保持稳定。胡桃木边几同一角度的闭合、半开、全开，画滑轨限位、榫肩与支脚的三个细部，逐一解释防脱、抑制晃动和保持支撑。"
       }
-    ]
+    ],
+    "pptx": "decks/16.pptx",
+    "bytes": 7242166
   },
   {
     "lane": "research",
@@ -440,7 +472,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "木柱裂缝的复测记录。木柱正立面标定裂缝上下端，两次同机位照片的手绘对照，放大标尺和裂缝最宽处。记录温湿度、测点和日期，区分表面色差与实际裂口。"
       }
-    ]
+    ],
+    "pptx": "decks/17.pptx",
+    "bytes": 8943689
   },
   {
     "lane": "design",
@@ -466,7 +500,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "从门厅到鲸类展厅。一条连续路径对应入口总索引、分叉箭头、展厅门牌和展品说明，绘出同一鲸尾符号在四种尺度上的使用，说明站立和坐姿的视线检查。"
       }
-    ]
+    ],
+    "pptx": "decks/18.pptx",
+    "bytes": 6723134
   },
   {
     "lane": "contest",
@@ -492,7 +528,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "早高峰结束后的车辆回流。以地铁出口和校园门口示意早间供需反转，画调度前、转运中、停放后三个时点；核对可用车辆、故障车辆与空余泊位，防止堵塞盲道。"
       }
-    ]
+    ],
+    "pptx": "decks/19.pptx",
+    "bytes": 8695709
   },
   {
     "lane": "research",
@@ -518,7 +556,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "如何避免重复计数。同一只白鹭从芦苇边起飞又落向浅滩的连续图，标出两个观察点的重叠视野。对齐时间、飞行方向和羽色特征，保留无法确认的记录，分开报告。"
       }
-    ]
+    ],
+    "pptx": "decks/20.pptx",
+    "bytes": 10223372
   },
   {
     "lane": "design",
@@ -544,7 +584,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "一壶茶从提起到收水。侧视青瓷茶壶三段动作，提把、倾注和收水，画壶把指间余量、盖钮与壶嘴水线特写。解释怎样观察握持、出水连续性和挂水。"
       }
-    ]
+    ],
+    "pptx": "decks/21.pptx",
+    "bytes": 6461372
   },
   {
     "lane": "contest",
@@ -570,7 +612,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "雨伞修好后怎样验收。连续展示伞面补缝、伞骨连接、开合顺畅与滴水试验，标出常见卡点和遗漏针脚，说明凭号领取前核对编号和修复项目。"
       }
-    ]
+    ],
+    "pptx": "decks/22.pptx",
+    "bytes": 8801128
   },
   {
     "lane": "research",
@@ -596,7 +640,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "亮区扩大就代表建成区增加吗？。地图对照工业照明、快速路和住宅区不同光斑形态。结合白天影像和地块边界复核，标明临时施工照明和水面反射造成的误判。"
       }
-    ]
+    ],
+    "pptx": "decks/23.pptx",
+    "bytes": 7992745
   },
   {
     "lane": "design",
@@ -622,7 +668,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "开盒后的第二次使用。茶礼外盒拆开后作为收纳盒，内托独立取出，茶罐排成一列。展开图标明插舌、折线、提带和可分离纸托，说明拆装次序。"
       }
-    ]
+    ],
+    "pptx": "decks/24.pptx",
+    "bytes": 8250557
   },
   {
     "lane": "contest",
@@ -648,7 +696,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "温度异常发生在哪一步？。画同一批草莓从预冷、装车、运输到开厢的连续过程，用不标数字的示意温度曲线对应开门时段，核对仪器时钟与位置，区分空气温度和果心温度。"
       }
-    ]
+    ],
+    "pptx": "decks/25.pptx",
+    "bytes": 7034044
   },
   {
     "lane": "research",
@@ -674,7 +724,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "一滴墨的扩散过程。同体积墨滴在两种纸面上的初始、扩散、干燥三时点对照，放大纤维方向与墨迹边缘，说明统一滴液高度和拍摄尺度，记录长轴与短轴。"
       }
-    ]
+    ],
+    "pptx": "decks/26.pptx",
+    "bytes": 9029740
   },
   {
     "lane": "design",
@@ -700,7 +752,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "高窗下的一排阅读桌。红砖厂房剖透视，沿窗安静座位，中部共享长桌，入口为交流区，画声学吊片、书架分隔与高侧窗遮阳三处细节，说明原钢架保留方式。"
       }
-    ]
+    ],
+    "pptx": "decks/27.pptx",
+    "bytes": 8890867
   },
   {
     "lane": "contest",
@@ -726,7 +780,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "观察窗为什么退到芦苇后面。木栈道转折入口、遮蔽墙和湿地鸟群侧视剖面，分别表示鸟与人的视线。对照直冲岸边与后退隐蔽两条路径，说明降低噪声、避免强光和预留退让空间。"
       }
-    ]
+    ],
+    "pptx": "decks/28.pptx",
+    "bytes": 9131506
   },
   {
     "lane": "research",
@@ -752,7 +808,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "筛分后怎样读取粒径分布。从上到下逐级变细的套筛，旁边展示各筛层的砂粒微距和对应的称量盘。分别记录各层质量，核对总质量，再比较不同样点的分布宽度。"
       }
-    ]
+    ],
+    "pptx": "decks/29.pptx",
+    "bytes": 8238531
   },
   {
     "lane": "design",
@@ -778,7 +836,9 @@ const publicExamples=[
         "label": "详解",
         "copy": "从运输箱到完整展台。展示银色支架展开、橙色接头锁定、面板扣入、展台调平四个动作，放大锁扣止挡和支脚细节，说明拆收时按相反顺序分类入箱。"
       }
-    ]
+    ],
+    "pptx": "decks/30.pptx",
+    "bytes": 6126278
   },
   {
     "lane": "design",
@@ -880,3 +940,4 @@ const publicExamples=[
     ]
   }
 ];
+const libraryDecks=publicExamples.filter(entry=>entry.pptx);

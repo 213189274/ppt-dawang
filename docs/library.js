@@ -186,7 +186,7 @@ else remember().then(async h=>{if(!h)return;if(await h.queryPermission({mode:'re
 
 function isHosted(r){return /^(sample|own)\//.test(r.pic)}
 function caseURL(r){
- if(/^sample\/(weave|field|ocean)[1-4]\.jpg$/.test(r.pic))return r.pic.slice(7);
+ if(/^sample\/(weave|field|ocean)[1-4]\.jpg$/.test(r.pic)||/^sample\/sample-(cover|case|detail)\d{2}\.jpg$/.test(r.pic))return r.pic.slice(7);
  if(/^own\//.test(r.pic))return window.cloud?.pics.get(r.pic)||'';
  return '/photo/'+r.pic
 }

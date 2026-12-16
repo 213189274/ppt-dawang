@@ -1,8 +1,10 @@
 # PPT 大王
 
-**用自己的材料，做一套有证据、能接着改的演示。** 直接把文档或旧 PPT 拖进对话，选好用途和参考页，确认后逐页看图。需要改稿时，原件、要求和历史都在同一个工作台里。
+**33 套 PPT，105 页设计案例。** 直接把文档或旧 PPT 拖进对话，选好用途和参考页，确认后逐页看图。需要改稿时，原件、要求和历史都在同一个工作台里。
 
-[打开官网](https://213189274.github.io/ppt-dawang/) · [看实作案例](https://213189274.github.io/ppt-dawang/#collection) · [进入创作对话](https://213189274.github.io/ppt-dawang/#studio) · [下载完整 Skill](https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip)
+[打开官网](https://213189274.github.io/ppt-dawang/) · [我的案例库 · 下载 30 套 PPTX](https://213189274.github.io/ppt-dawang/#library) · [浏览全部 33 套](https://213189274.github.io/ppt-dawang/#collection) · [进入创作对话](https://213189274.github.io/ppt-dawang/#studio) · [下载完整 Skill](https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip)
+
+竞赛答辩、科研学术、设计展示各 11 套。新增的 30 套都可以在「我的案例库」直接下载图片版 PPTX，每套含封面、方案、详解和演讲者备注。另有《竹里有光》《稻田巡诊》《深蓝滑翔》共 15 页，可逐页放映。
 
 [![竹里有光 · 点击浏览完整演示](docs/weave.jpg)](https://213189274.github.io/ppt-dawang/#story)
 
@@ -53,7 +55,7 @@
 [功能与案例对照](references/function-map.md) · [模型和多密钥](#api) · [接入本地案例库](references/connect-sources.md) · [运行命令](references/commands.md)
 
 
-## 33 套作品，按用途浏览
+## 作品目录 · 33 套 105 页
 
 [打开案例集](https://213189274.github.io/ppt-dawang/#collection) 可筛选竞赛答辩、科研学术和设计展示。每类新增 10 套三页作品。点封面放大翻页，选择「方案」或「详解」后可用这一页开始创作。点「导出图片版 PPTX」可保存当前整套，文字和图形随整页图片导出。案例中的场景和数据均为设计示意。
 
@@ -61,13 +63,28 @@
 | --- | --- | --- |
 | [![乡村文旅活化计划](docs/sample-cover01.jpg)](https://213189274.github.io/ppt-dawang/#collection) | [![低轨卫星](docs/sample-cover02.jpg)](https://213189274.github.io/ppt-dawang/#collection) | [![东方花器](docs/sample-cover03.jpg)](https://213189274.github.io/ppt-dawang/#collection) |
 
-### 三套五页作品
+### 新增案例 · 点击作品名下载图片版 PPTX
 
-首页点「全屏放映」可从封面开始播放，手机上点翻页箭头旁的四角图标。也可以打开作品，选中内页再放映。用左右方向键、滑动或屏幕下方的箭头翻页。点「退出放映」返回作品页。浏览器不支持系统全屏时，放映会铺满网页。
+| 竞赛答辩 | 科研学术 | 设计展示 |
+| --- | --- | --- |
+| [乡村文旅活化计划](https://213189274.github.io/ppt-dawang/decks/01.pptx) | [低轨卫星地表变化监测研究](https://213189274.github.io/ppt-dawang/decks/02.pptx) | [东方花器](https://213189274.github.io/ppt-dawang/decks/03.pptx) |
+| [丘陵梯田生态修复](https://213189274.github.io/ppt-dawang/decks/04.pptx) | [近海生态观测研究](https://213189274.github.io/ppt-dawang/decks/05.pptx) | [城市文化展馆](https://213189274.github.io/ppt-dawang/decks/08.pptx) |
+| [乡村振兴的创新与实践](https://213189274.github.io/ppt-dawang/decks/06.pptx) | [多模态机器学习在蛋白质结构预测中的应用](https://213189274.github.io/ppt-dawang/decks/07.pptx) | [沿江书店的光与动线](https://213189274.github.io/ppt-dawang/decks/11.pptx) |
+| [校园旧书循环站](https://213189274.github.io/ppt-dawang/decks/09.pptx) | [城市热岛的街区差异](https://213189274.github.io/ppt-dawang/decks/10.pptx) | [纸影灯的折叠实验](https://213189274.github.io/ppt-dawang/decks/13.pptx) |
+| [果园分级装箱](https://213189274.github.io/ppt-dawang/decks/12.pptx) | [一场雨怎样穿过校园](https://213189274.github.io/ppt-dawang/decks/15.pptx) | [榫卯边几的收纳结构](https://213189274.github.io/ppt-dawang/decks/16.pptx) |
+| [老街无障碍踏勘](https://213189274.github.io/ppt-dawang/decks/14.pptx) | [古建木构病害测绘](https://213189274.github.io/ppt-dawang/decks/17.pptx) | [海岸博物馆导视](https://213189274.github.io/ppt-dawang/decks/18.pptx) |
+| [共享单车调度演练](https://213189274.github.io/ppt-dawang/decks/19.pptx) | [河岸鸟类样线调查](https://213189274.github.io/ppt-dawang/decks/20.pptx) | [青瓷茶具的握持尺度](https://213189274.github.io/ppt-dawang/decks/21.pptx) |
+| [社区雨伞修补铺](https://213189274.github.io/ppt-dawang/decks/22.pptx) | [夜间灯光与城市边界](https://213189274.github.io/ppt-dawang/decks/23.pptx) | [山野茶礼包装](https://213189274.github.io/ppt-dawang/decks/24.pptx) |
+| [冷链交接异常复盘](https://213189274.github.io/ppt-dawang/decks/25.pptx) | [纸张纹理与吸墨差异](https://213189274.github.io/ppt-dawang/decks/26.pptx) | [旧厂房里的阅读空间](https://213189274.github.io/ppt-dawang/decks/27.pptx) |
+| [候鸟友好观景点](https://213189274.github.io/ppt-dawang/decks/28.pptx) | [海滩砂粒的分选特征](https://213189274.github.io/ppt-dawang/decks/29.pptx) | [可折叠展台](https://213189274.github.io/ppt-dawang/decks/30.pptx) |
 
-[在线翻页](https://213189274.github.io/ppt-dawang/#story) · [逐页设计说明](references/image-examples.md) · 点击图片查看原图。以下均为设计示意，不能作为实拍或实测证明。每套五页，打开封面下方的「查看四张内页」即可逐张阅读。
+### 经典作品 · 逐页放映
 
-### 01 竹里有光 · 工艺设计
+[打开轮播和放映](https://213189274.github.io/ppt-dawang/#story) · [逐页设计说明](references/image-examples.md)
+
+以下作品均附完整演示和内页预览。在手机上可以左右滑动，点四角图标进入全屏。
+
+#### 竹里有光 · 工艺设计
 
 [竹编灯具设计提案 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/weave.pptx)
 
@@ -94,7 +111,7 @@
 
 </details>
 
-### 02 稻田巡诊 · 农业项目
+#### 稻田巡诊 · 农业项目
 
 [从空中巡田到地面复核 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/field.pptx)
 
@@ -121,7 +138,7 @@
 
 </details>
 
-### 03 深蓝滑翔 · 工程技术
+#### 深蓝滑翔 · 工程技术
 
 [水下滑翔机观测方案 · 下载 PPTX](https://github.com/213189274/ppt-dawang/raw/refs/heads/main/examples/ocean.pptx)
 

@@ -11,7 +11,11 @@ if(!bridge){
  $('state').insertAdjacentHTML('afterend','<button id="clearReference" class="link" hidden>取消引用</button><button id="personalCases" class="link" hidden>个人云端案例</button>');
  $('clearReference').onclick=()=>{chosen=null;$('clearReference').hidden=true};
  $('apply').addEventListener('click',()=>$('clearReference').hidden=false);
- const samples=exhibits.flatMap(([key,scene,title,subtitle,rows])=>rows.map(([pic,tag,body])=>({kind:'PPT',scene,tag,search:[scene,title,subtitle,body].join(' '),layout:body,pic:'sample/'+pic+'.jpg',checked:true})));
+ const samples=exhibits.slice(0,3).flatMap(([key,scene,title,subtitle,rows])=>rows.map(([pic,tag,body])=>({kind:'PPT',scene,tag,search:[scene,title,subtitle,body].join(' '),layout:body,pic:'sample/'+pic+'.jpg',checked:true})));
+ for(const {lane,title,scene,lead,pages} of libraryDecks){
+  for(const page of pages)samples.push({kind:'PPT',lane,project:title,scene,detail:page.label,tag:title+' · '+page.label,
+   search:[title,scene,lead,page.copy].join(' '),layout:page.copy,pic:'sample/'+page.url,checked:true})
+ }
  if(!library.length)mount(samples);
  const historyList=el('div'),login=el('section'),info=el('p','','hint');
  group.append(login,info,historyList);login.id='loginCard';historyList.id='archiveList';

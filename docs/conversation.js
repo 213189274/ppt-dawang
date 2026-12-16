@@ -1009,7 +1009,9 @@ if(typeof publicExamples!=='undefined'&&$('caseCollection')){
   };
   list.replaceChildren();
   for(const b of filterButtons)b.setAttribute('aria-pressed',String(k===b.dataset.kind));
-  for(const entry of expanded?results:results.slice(0,3)){
+  for(const entry of expanded?results:results.slice(0,3))list.append(exampleCard(entry))
+ }
+ function exampleCard(entry,fromLibrary=false){
    const {lane:key,pages,title,scene,lead}=entry,card=el('article'),hero=btn('',()=>showPic(pages,atPage)),im=el('img'),strip=el('div',null,'sampleStrip');
    let atPage=0;
    hero.className='sampleHero';hero.setAttribute('aria-label','放大查看'+title);im.loading='lazy';hero.append(im);
@@ -1033,11 +1035,47 @@ if(typeof publicExamples!=='undefined'&&$('caseCollection')){
      ask.dispatchEvent(new Event('input',{bubbles:true}));paintLane();showRoute();canSend();ask.focus()
     }catch{note.textContent='未能带入，请等材料读完再试。'}finally{use.disabled=false}
    });
-   const dl=btn('导出图片版 PPTX',()=>{note.replaceChildren();bitmapExport(pages,dl,note,title+'-示例.pptx')});
+   let dl;
+   if(fromLibrary){
+    dl=el('a','下载 PPTX');
+    dl.href=entry.pptx;dl.download=title+'.pptx';dl.title='下载《'+title+'》完整图片版，含演讲者备注';
+    dl.setAttribute('aria-label',dl.title);
+   }else dl=btn('导出图片版 PPTX',()=>{note.replaceChildren();bitmapExport(pages,dl,note,title+'-示例.pptx')});
    actions.append(use,dl);
-   card.dataset.lane=key;card.append(hero,el('small',lanes[key][0]+'  ·  '+pages.length+' 页'),el('h3',title),strip,el('p',lead),actions,note);list.append(card)
-  }
+   card.dataset.lane=key;card.append(hero,el('small',lanes[key][0]+'  ·  '+pages.length+' 页'),el('h3',title),strip,el('p',lead),actions,note);
+   if(fromLibrary)card.querySelector('small').textContent+='  ·  '+(entry.bytes/1048576).toFixed(1)+' MB';
+   return card
  }
+ const deckGrid=$('deckGrid'),search=$('deckSearch'),fold=$('deckFold'),reset=$('deckClear');
+ const setMode=decks=>{
+  $('deckPanel').hidden=!decks;$('pagePanel').hidden=decks;
+  $('deckMode').setAttribute('aria-pressed',String(decks));$('pageMode').setAttribute('aria-pressed',String(!decks))
+ };
+ $('deckMode').onclick=()=>setMode(true);$('pageMode').onclick=()=>setMode(false);
+ document.addEventListener('click',e=>{if(e.target.closest('#localCount'))setMode(false)});
+ const indexed=libraryDecks.map((entry,i)=>({
+  id:i+1,entry,tag:entry.title,layout:entry.scene,
+  search:[entry.title,entry.scene,lanes[entry.lane][0],entry.lead,...entry.pages.map(p=>p.copy)].join(' ').toLowerCase()
+ }));
+ let lane='';
+ function renderDecks(){
+  const q=search.value.trim().toLowerCase();
+  const matches=rankCases(indexed.filter(r=>!lane||r.entry.lane===lane),q);
+  for(const b of $('deckFilters').children)b.setAttribute('aria-pressed',String(lane===b.dataset.kind));
+  reset.hidden=!lane&&!q;
+  $('deckCount').textContent=matches.length?'共 '+matches.length+' 套 · '+matches.length*3+' 页':'没有找到相符的作品，试试其他关键词。';
+  fold.hidden=!matches.length;fold.textContent=deckGrid.hidden?'浏览全部':'收起全部';
+  fold.setAttribute('aria-expanded',String(!deckGrid.hidden));
+  deckGrid.replaceChildren(...matches.map(r=>exampleCard(r.entry,true)))
+ }
+ for(const k of ['',...Object.keys(lanes)]){
+  const filter=btn(k?lanes[k][0]:'全部',()=>{lane=k;deckGrid.hidden=false;renderDecks()});
+  filter.dataset.kind=k;$('deckFilters').append(filter)
+ }
+ search.oninput=()=>{deckGrid.hidden=false;renderDecks()};
+ reset.onclick=()=>{lane='';search.value='';deckGrid.hidden=false;renderDecks();search.focus()};
+ fold.onclick=()=>{deckGrid.hidden=!deckGrid.hidden;fold.setAttribute('aria-expanded',String(!deckGrid.hidden));fold.textContent=deckGrid.hidden?'浏览全部':'收起全部'};
+ renderDecks();
  for(const k of ['',...Object.keys(lanes)]){
   const button=btn(k?lanes[k][0]:'全部',()=>renderCollection(k));button.dataset.kind=k;filterButtons.push(button);tabs.append(button)
  }

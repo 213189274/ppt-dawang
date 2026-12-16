@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="description" content="PPT大王 · 竞赛答辩、科研学术和设计展示。按原稿逐页设计，预览、改稿，再导出图片版或分层还原。">
 <title>PPT大王 · 让每一页都有说服力</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2.0.1"><link rel="stylesheet" href="workspace.css?v=2.4.0">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2.0.1"><link rel="stylesheet" href="workspace.css?v=2.4.1">
 </head><body>
 <header><div class="wrap bar"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a>
 <nav id="mainNav" aria-label="主导航"><a href="#top">精选作品</a><a href="#collection">案例集</a><a href="#tools">全部功能</a><a href="#studio">创作对话</a><a href="#library">我的案例库</a><a href="#guide">接入指南</a></nav>
@@ -18,7 +18,7 @@
 <section class="wrap block" id="collection">
 <div class="heading"><h2>精选案例</h2><div id="collectionTabs" aria-label="筛选案例"></div></div>
 <div id="caseCollection"></div>
-<div class="collectionFoot"><button type="button" id="showCases" aria-expanded="false" aria-controls="caseCollection"></button><p>案例为 Image 设计示意，图中场景和数据仅供演示。</p></div>
+<div class="collectionFoot"><button type="button" id="showCases" aria-expanded="false" aria-controls="caseCollection"></button><p>33 套作品 · 105 页。图中场景和数据仅供演示。</p></div>
 </section>
 <section id="story"><div class="showroom wrap">
 <div class="showhead"><div><h2>整套作品</h2></div><p>选择下方作品，逐页看设计。<br>也可以带着示例材料开始创作。</p></div>
@@ -37,10 +37,22 @@
 <input id="topic"><textarea id="raw"></textarea><p id="notice" role="status"></p>
 </div></section>
 <section id="library"><div class="wrap block">
-<div class="heading"><div><small>MY LIBRARY</small><h2>我的案例库</h2></div><p>给下一份汇报，找一张合适的参考页。<br>本地索引只在当前设备读取。</p></div>
+<div class="heading"><div><small>MY LIBRARY</small><h2>我的案例库</h2></div><p>30 套图片版 PPTX，竞赛、科研、设计各 10 套。<br>可下载整套，或选一页带入创作对话。</p></div>
+<div class="librarySwitch" role="group" aria-label="选择案例来源">
+<button id="deckMode" type="button" aria-controls="deckPanel" aria-pressed="true">整套 PPT <span>30</span></button>
+<button id="pageMode" type="button" aria-controls="pagePanel" aria-pressed="false">按页查找与本地案例</button>
+</div>
+<div id="deckPanel">
+<div class="deckBar"><div id="deckFilters" role="group" aria-label="按 PPT 用途筛选"></div>
+<input type="search" id="deckSearch" aria-label="搜索整套 PPT" placeholder="搜索标题、场景或内容" maxlength="120"></div>
+<div class="deckResults"><span id="deckCount" role="status"></span><button id="deckClear" class="link" hidden>清除筛选</button><button id="deckFold" class="link" aria-controls="deckGrid" aria-expanded="true">收起全部</button></div>
+<div id="deckGrid"></div>
+</div>
+<div id="pagePanel" hidden>
 <div class="actions"><button class="cta" id="link">连接本地案例库</button><button class="link" id="resume" hidden>重新授权</button><button class="link" id="import">选择索引文件</button><input id="index" type="file" accept=".tsv,.json" hidden multiple><button class="muted" id="forget" hidden>断开连接</button></div>
 <p id="state" class="hint" role="status">选择 Skill 下的 cases 或 local-material-library 文件夹，也可选择本机索引文件。无需建库也能创作。</p>
 <div id="browser" hidden><div class="search"><div class="caseQuery"><label for="query">用一句话找案例</label><div><input type="search" id="query" maxlength="240" placeholder="比如，找能说明各方怎么交接、怎么处理风险的内页"><button type="button" class="cta" id="findCases">查找</button></div></div><select id="category" aria-label="材料类型"></select><select id="scene" aria-label="使用场景"></select></div><p id="count" role="status"></p><div id="rows"></div><button id="more" class="link">显示更多</button></div>
+</div>
 </div></section>
 <section id="guide" class="wrap block"><small>GET STARTED</small><h2>从你的资料开始</h2>
 <details><summary>手上只有一份材料</summary><p>把文件拖进创作对话。先看推荐提示词和参考页，可改写、移除或换一批。点「确认制作」才提交。输入 @ 可在同一对话切换功能。</p></details>
@@ -48,7 +60,7 @@
 python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中读取索引，先执行下面的命令，再在「我的案例库」点击「选择索引文件」。</p><pre>python scripts/connect_cases.py export "我的案例库.json"</pre></details>
 <details id="modelGuide"><summary>模型和费用</summary><p>本机版使用已登录的 Codex 调用 GPT Image 逐页设计。公开站可浏览案例、整理任务并转交客户端。自行部署在线服务后可登录，按任务选用自己的对话与图片密钥，费用由服务商收取。</p></details>
 <details><summary>怎样按原稿改、弃用旧图和导出？</summary><p>出图后点开大图，勾选要保留的页面再说怎么改。整组不满意时，点「全部弃用，按原稿重做」，核对要求后再提交。选中页面可以导出图片版 PPTX 和 PDF。需要改字或移动图形时，再确认分层还原。讲稿、手卡和配套文稿可导出 Word 和 PDF。</p></details>
-<details><summary>使用自己的案例库</summary><p>连接本地索引或登录后添加个人案例。只会按你的选择向模型提供参考图。成品逐页对照案例，未达标先返工，未通过不交付。</p></details>
+<details><summary>使用自己的案例库</summary><p>「整套 PPT」可搜索和下载 30 份三页作品。「按页查找与本地案例」可连接本地索引或登录后添加个人案例。只会按你的选择向模型提供参考图。成品逐页对照案例，未达标先返工，未通过不交付。</p></details>
 </section></main>
 <footer><div class="bar wrap"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a><a href="https://github.com/213189274/ppt-dawang">GitHub</a><a href="#studio">开始创作</a></div></footer>
 <section hidden class="pageView" tabindex="-1" id="ref"><button id="close" aria-label="返回上一页">← 返回</button><h3 id="refname"></h3><div id="picture"></div><p id="detail"></p><button class="cta" id="apply">以此页为参考</button></section>
@@ -58,4 +70,4 @@ python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中�
 <section hidden class="pageView" tabindex="-1" id="job"><button id="end" aria-label="返回上一页">← 返回</button><div class="workGrid"><aside><small id="flowBrand">PPT 工作台</small><h3 id="jobname"></h3><strong id="requirements"></strong><p id="resultType"></p><label for="provider">选择处理方式</label><select id="provider"><option value="codex">Codex</option></select><p id="service"></p><label id="pageRange" hidden>选择设计范围<select id="range"></select></label></aside><div id="taskBody"><label for="attachments">任务原件和参考图</label><input type="file" multiple id="attachments" accept=".docx,.pptx,.pdf,.xlsx,.md,.txt,.csv,.jpg,.png,.webp,.jpeg"><label for="notes">具体要求</label><textarea id="notes" placeholder="页码、听众、时长、锁定区域、需改动的地方…"></textarea>
 <label class="tick"><input type="checkbox" id="useText">沿用已选材料</label><label id="confirm" class="tick"><input type="checkbox" id="ready">我已确认所附效果稿，按此版本还原</label>
 <p id="caseUse"></p><p id="jobstatus" role="status"></p><textarea id="promptText" aria-label="任务说明" readonly hidden></textarea><div class="actions"><button id="run" class="cta"></button><button id="pack" class="link">下载任务包</button></div></div></div></section>
-<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2.3.0"></script><script src="studio.js?v=2.3.0"></script><script src="service-config.js?v=2"></script><script src="collection.js?v=2.4.0"></script><script src="gallery.js?v=2.4.0"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2.4.0"></script><script src="intake.js?v=2.3.0"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2.3.0"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2"></script><script src="clients.js?v=2.3.0"></script><script src="conversation.js?v=2.4.0"></script></body></html>
+<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2.4.1"></script><script src="studio.js?v=2.3.0"></script><script src="service-config.js?v=2"></script><script src="collection.js?v=2.4.1"></script><script src="gallery.js?v=2.4.0"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2.4.0"></script><script src="intake.js?v=2.3.0"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2.3.0"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2.4.1"></script><script src="clients.js?v=2.3.0"></script><script src="conversation.js?v=2.4.1"></script></body></html>
