@@ -91,20 +91,56 @@ const fronts=exhibits.map(v=>getImg(v[0]));
 let slideNo=0,play=motion,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
 function poster(k){
  slideNo=k;let a=exhibits[k];$('project').textContent=a[1]+'   /   '+a[2];
- $('wall').style.setProperty('--hero-art','url("'+fronts[k].src+'")');
+ $('work').setAttribute('aria-label','查看'+a[2]+'完整作品');
  [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
  [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
 }
-function setPlay(b){play=b&&motion}
+
 exhibits.forEach((s,i)=>{
  let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i)};$('reel').append(b);
- let img=fronts[i];img.alt=s[2]+' · '+s[3];$('wall').append(img);
+ let img=fronts[i];img.fetchPriority=i?'low':'high';img.alt=s[2]+' · '+s[3];$('wall').append(img);
  let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
 });
 poster(0);
 $('prevHero').onclick=()=>{poster((slideNo+2)%3)};
 $('nextHero').onclick=()=>{poster((slideNo+1)%3)};
-setInterval(()=>{if(play&&!document.body.dataset.page&&!document.hidden&&scrollY<innerHeight*.45&&!$('showcase').open&&!$('job').open)poster((slideNo+1)%3)},8500);
+(()=>{
+ const hero=$('top'),pause=$('pauseHero');
+ let timer,origin;
+ function tick(){
+  clearTimeout(timer);
+  if(play&&!document.hidden)timer=setTimeout(()=>{
+   if(!document.body.dataset.page&&scrollY<innerHeight*.45&&!(matchMedia('(hover:hover)').matches&&hero.querySelector('.cinema').matches(':hover')))poster((slideNo+1)%fronts.length);
+   tick()
+  },8500)
+ }
+ function state(){
+  pause.setAttribute('aria-label',play?'暂停轮播':'播放轮播');
+  pause.classList.toggle('paused',!play);tick()
+ }
+ pause.onclick=()=>{play=!play;state()};
+ hero.addEventListener('click',tick);
+ hero.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();poster((slideNo+fronts.length+(e.key==='ArrowRight'?1:-1))%fronts.length);tick()
+ });
+ const work=$('work');
+ work.addEventListener('touchstart',e=>{
+  origin=e.touches.length===1?e.touches[0]:null
+ },{passive:true});
+ work.addEventListener('touchend',e=>{
+  if(!origin)return;
+  const x=e.changedTouches[0].clientX-origin.clientX,y=e.changedTouches[0].clientY-origin.clientY;
+  origin=null;
+  if(Math.abs(x)<45||Math.abs(x)<Math.abs(y)*1.5)return;
+  if(e.cancelable)e.preventDefault();
+  poster((slideNo+fronts.length+(x<0?1:-1))%fronts.length);tick()
+ },{passive:false});
+ document.addEventListener('visibilitychange',tick);
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){play=false;state()}});
+ state()
+})();
+
 const storyTips=[
  ['先交代农技员为什么要把航拍和入田检查放在一起。','叶色变浅只提示位置。放大看叶片和根系，才知道还要查什么。','跟着田埂上的路线，看无人机、农技员和巡诊单各自负责什么。','把三份记录摊开，对照地块编号，检查位置、症状和复查时间。','再去同一块田，长势恢复和仍有异常，要分别记下什么？'],
  ['从一盏竹编餐灯出发，看材料怎样影响用餐时的光线。','一处编得紧，一处编得松。看光从哪里漏出来，就知道为什么。','从选篾到收边，顺着手上的动作看灯罩怎样定形。','坐在桌边试一试。看得清菜吗？看得见对面的人吗？墙上的光影晃不晃眼？','灯泡相同，高度不变。只换灯罩，比较三种编织密度下的光线。'],

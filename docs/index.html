@@ -1,36 +1,36 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta name="description" content="PPT大王 · 用自己的资料做演示。在对话中匹配案例、查看设计稿、修改并导出。">
+<meta name="referrer" content="no-referrer"><meta name="description" content="PPT大王 · 竞赛答辩、科研学术和设计展示。按原稿逐页设计，预览、改稿，再导出图片版或分层还原。">
 <title>PPT大王 · 让每一页都有说服力</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2.0.1"><link rel="stylesheet" href="workspace.css?v=2.3.0">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="design.css?v=2.0.1"><link rel="stylesheet" href="workspace.css?v=2.3.1">
 </head><body>
 <header><div class="wrap bar"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a>
-<nav><a href="#story">案例展示</a><a href="#tools">全部功能</a><a href="#studio">创作对话</a><a href="#library">我的案例库</a><a href="#guide">接入指南</a></nav>
+<nav id="mainNav" aria-label="主导航"><a href="#story">精选作品</a><a href="#collection">实作案例</a><a href="#tools">全部功能</a><a href="#studio">创作对话</a><a href="#library">我的案例库</a><a href="#guide">接入指南</a></nav>
 <a class="quickTools" href="#tools">全部功能</a><a class="git" href="https://github.com/213189274/ppt-dawang" target="_blank" rel="noopener">GitHub</a>
-<a class="enter" href="#studio">开始创作 ↗</a></div></header>
+<a class="enter" href="#studio">开始创作 ↗</a><button type="button" id="menuToggle" aria-label="展开导航" aria-controls="mainNav" aria-expanded="false"><i></i><i></i></button></div></header>
 <main>
-<section id="top">
+<section id="top" aria-label="精选作品轮播" aria-roledescription="轮播">
 <h1 class="sr">PPT大王 · 从材料到整套演示</h1>
 <button id="work" aria-label="打开当前案例，逐页查看"><span id="wall"></span></button>
-<div class="wrap cinema"><div class="featureTitle"><span id="project"></span><button id="viewWork">查看完整作品 <b>↗</b></button></div>
-<div class="filmNav"><button id="launchDeck" class="projector" aria-label="全屏放映当前作品"><i aria-hidden="true"></i><span>全屏放映</span></button><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div></div></div>
+<div class="wrap cinema"><div class="featureTitle"><span id="project"></span><button id="viewWork">查看作品 <b>↗</b></button></div>
+<div class="filmNav"><button id="launchDeck" class="projector" aria-label="全屏放映当前作品"><i aria-hidden="true"></i><span>全屏放映</span></button><button id="pauseHero" aria-label="暂停轮播"><i></i></button><button id="prevHero" aria-label="上一套">←</button><button id="nextHero" aria-label="下一套">→</button><div id="reel" aria-label="切换作品"></div></div></div>
 </section>
 <section id="story"><div class="showroom wrap">
-<div class="showhead"><div><small>SELECTED WORKS</small><h2>从封面看到最后一页</h2></div><p>三套作品，每套五页。<br>选一套，看看每一页怎么讲。</p></div>
-<a class="link" href="#collection">浏览更多实作案例 ↘</a><div id="trio"></div>
+<div class="showhead"><div><small>SELECTED WORKS</small><h2>精选作品</h2></div><p>选一套作品，逐页看设计。<br>也可以带着示例材料开始创作。</p></div>
+<div id="trio"></div>
 <div id="spread"><button id="bigPicture" aria-label="查看当前内页大图"><img id="inside" src="weave3.jpg" alt=""></button>
 <div class="folio"><small id="folioType"></small><h3 id="storyTitle"></h3><p id="storyText"></p><div id="pageList"></div>
 <button id="try" class="cta">试用这份材料 ↗</button><button class="link" id="showAll">看整套作品</button></div></div>
 <p class="captionLine">Image 逐页设计 · 人物、编号与数据均为示例</p>
 </div></section>
 <section class="wrap block" id="collection">
-<div class="heading"><div><small>CASE COLLECTION</small><h2>实作案例集</h2></div><p>看同一份材料怎样变成演示页和讲解手卡。<br>图像由 GPT Image 生成，供设计参考。</p></div>
+<div class="heading"><div><small>CASE COLLECTION</small><h2>实作案例集</h2></div><p>选一页带入对话，也可导出一组示例。<br>以下为生成式设计示意，不作项目实拍。</p></div>
 <div id="collectionTabs" aria-label="筛选案例"></div><div id="caseCollection"></div>
 </section>
-<section class="wrap block" id="tools"><div class="heading"><div><small>WORKBENCH</small><h2>从哪一步开始？</h2></div><p>先找合适的案例，再决定如何制作。<br>选择任务，查看需要的材料和交付内容。</p></div>
-<p class="gateText">成品逐页与同类案例对照，未达标先返工，未通过不交付。</p><div id="toolList"></div><p id="tracking" role="status" hidden></p>
+<section class="wrap block" id="tools"><div class="heading"><div><small>WORKBENCH</small><h2>从哪一步开始？</h2></div><p>选一个起点，拖入材料就能开始。<br>改稿和导出都可以在对话里完成。</p></div>
+<div id="taskFilters" role="group" aria-label="按工作步骤筛选"></div><div id="toolList"></div><p id="tracking" role="status" hidden></p>
 <p class="hint">同一对话中可以用 @ 调用其他功能，文件和版本随对话保留。</p></section>
-<section class="wrap block" id="studio"><div class="heading"><div><small>STUDIO</small><h2>这一次，讲什么？</h2></div><p>拖入材料，查看建议，确认后开始制作。</p></div>
+<section class="wrap block" id="studio"><div class="heading"><div><small>STUDIO</small><h2>这一次，讲什么？</h2></div><p>拖入原稿，先看建议。<br>由你决定用哪些参考页。</p></div>
 <div id="intakeState" hidden>
 <input id="files" type="file" multiple accept=".docx,.pptx,.pdf,.txt,.md,.csv,.html,.htm,.xlsx,.png,.jpeg,.jpg,.webp">
 <input id="topic"><textarea id="raw"></textarea><p id="notice" role="status"></p>
@@ -45,8 +45,8 @@
 <details><summary>手上只有一份材料</summary><p>把文件拖进创作对话。先看推荐提示词和参考页，可改写、移除或换一批。点「确认制作」才提交。输入 @ 可在同一对话切换功能。</p></details>
 <details><summary>已经有一个 PPT 文件夹</summary><p>在本机安装 PPT 大王后，进入安装目录，把下面的示例路径换成自己的文件夹。建立索引后重启本机工作台，在「我的案例库」中浏览或查找。原件保留在原位置。</p><pre>python scripts/connect_cases.py add 我的素材 "D:/我的演示"
 python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中读取索引，先执行下面的命令，再在「我的案例库」点击「选择索引文件」。</p><pre>python scripts/connect_cases.py export "我的案例库.json"</pre></details>
-<details id="modelGuide"><summary>模型和费用</summary><p>在线服务接通后，在模型设置登录并配置自己的 API。模型费用由对应服务商收取。也可以下载本机版，使用已登录的 Codex 或自己的 API。</p></details>
-<details><summary>怎样改稿和导出？</summary><p>点图放大，继续在对话里说修改要求。勾选页面后可导出图片版 PPTX 和 PDF，确认后再制作可编辑版。讲稿、手卡和配套文稿可导出 Word 和 PDF。</p></details>
+<details id="modelGuide"><summary>模型和费用</summary><p>本机版使用已登录的 Codex 调用 GPT Image 逐页设计。公开站可浏览案例、整理任务并转交客户端。自行部署在线服务后可登录，按任务选用自己的对话与图片密钥，费用由服务商收取。</p></details>
+<details><summary>怎样按原稿改、弃用旧图和导出？</summary><p>出图后点开大图，勾选要保留的页面再说怎么改。整组不满意时，点「全部弃用，按原稿重做」，核对要求后再提交。选中页面可以导出图片版 PPTX 和 PDF。需要改字或移动图形时，再确认分层还原。讲稿、手卡和配套文稿可导出 Word 和 PDF。</p></details>
 <details><summary>使用自己的案例库</summary><p>连接本地索引或登录后添加个人案例。只会按你的选择向模型提供参考图。成品逐页对照案例，未达标先返工，未通过不交付。</p></details>
 </section></main>
 <footer><div class="bar wrap"><a class="logo" href="#top"><img src="mark.svg" alt="">PPT大王</a><a href="https://github.com/213189274/ppt-dawang">GitHub</a><a href="#studio">开始创作</a></div></footer>
@@ -57,4 +57,4 @@ python scripts/connect_cases.py refresh 我的素材</pre><p>如需在网页中�
 <section hidden class="pageView" tabindex="-1" id="job"><button id="end" aria-label="返回上一页">← 返回</button><div class="workGrid"><aside><small id="flowBrand">PPT 工作台</small><h3 id="jobname"></h3><strong id="requirements"></strong><p id="resultType"></p><label for="provider">选择处理方式</label><select id="provider"><option value="codex">Codex</option></select><p id="service"></p><label id="pageRange" hidden>选择设计范围<select id="range"></select></label></aside><div id="taskBody"><label for="attachments">任务原件和参考图</label><input type="file" multiple id="attachments" accept=".docx,.pptx,.pdf,.xlsx,.md,.txt,.csv,.jpg,.png,.webp,.jpeg"><label for="notes">具体要求</label><textarea id="notes" placeholder="页码、听众、时长、锁定区域、需改动的地方…"></textarea>
 <label class="tick"><input type="checkbox" id="useText">沿用已选材料</label><label id="confirm" class="tick"><input type="checkbox" id="ready">我已确认所附效果稿，按此版本还原</label>
 <p id="caseUse"></p><p id="jobstatus" role="status"></p><textarea id="promptText" aria-label="任务说明" readonly hidden></textarea><div class="actions"><button id="run" class="cta"></button><button id="pack" class="link">下载任务包</button></div></div></div></section>
-<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2.3.0"></script><script src="studio.js?v=2.3.0"></script><script src="service-config.js?v=2"></script><script src="collection.js?v=2.3.0"></script><script src="gallery.js?v=2.3.0"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2"></script><script src="intake.js?v=2.3.0"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2.3.0"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2"></script><script src="clients.js?v=2.3.0"></script><script src="conversation.js?v=2.3.0"></script></body></html>
+<script src="vendor/pptxgen.bundle.js"></script><script src="paint.js?v=2"></script><script src="flows.js?v=2"></script><script src="library.js?v=2.3.0"></script><script src="studio.js?v=2.3.0"></script><script src="service-config.js?v=2"></script><script src="collection.js?v=2.3.1"></script><script src="gallery.js?v=2.3.1"></script><script src="story.js?v=2"></script><script src="assist.js?v=2"></script><script src="tools.js?v=2.3.1"></script><script src="intake.js?v=2.3.0"></script><script src="pages.js?v=2"></script><script src="editor.js?v=2"></script><script src="catalog.js?v=2.3.0"></script><script src="api-ui.js?v=2"></script><script src="cloud.js?v=2"></script><script src="clients.js?v=2.3.0"></script><script src="conversation.js?v=2.3.1"></script></body></html>

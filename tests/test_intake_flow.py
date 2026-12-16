@@ -39,3 +39,21 @@ class IntakeFlow(unittest.TestCase):
             with local_history.db() as db:
                 db.execute('INSERT INTO removed VALUES(?)',(uid,))
             self.assertTrue(local_history.removed(uid))
+
+class ReviewStandard(unittest.TestCase):
+    def test_real_photo_and_benchmark(self):
+        import directions
+        for key in directions.NAMES:
+            for feature in directions.load_matrix():
+                text=directions.spec(key,feature)
+                self.assertIn('禁止用生成照片',text)
+                self.assertIn('职规赛对应岗位要求',text)
+                self.assertIn('测点',text)
+
+    def test_missing_and_repeat(self):
+        from directions import review_summary
+        row='核对｜1｜相邻页｜原件记录｜原件实拍第3页｜已比对'
+        self.assertIn('待核稿',review_summary(row+'\n'+row,2))
+        self.assertIn('待核稿',review_summary(row.replace('原件实拍','生成照片'),1))
+        self.assertIn('待核稿',review_summary('',1))
+        self.assertIn('待你查看',review_summary(row,1))

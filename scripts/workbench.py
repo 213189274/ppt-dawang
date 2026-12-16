@@ -204,10 +204,15 @@ def execute_api(uid,payload,out,writer,artist):
         finish(uid,job)
 
 def finish(uid,job):
-    job['running']=False
     try:
+        if job.get('capture') and job.get('imageProof') and job.get('task') not in ('papers','script','assets'):
+            n=len(job.get('finalImages') or job['imageProof'])
+            job['pageCheck']=directions.review_summary(str(job.get('response','')),n)
+        job['running']=False
         if HOME==journal.HOME:journal.save(uid,job)
-    finally:GATE.release()
+    finally:
+        job['running']=False
+        GATE.release()
 
 def submit(payload):
     if not GATE.acquire(False):return 409,dict(error='已有 3 项任务同时制作，请等一项完成后再提交。本次尚未开始。')
@@ -341,6 +346,8 @@ def submit(payload):
         if not journal.LIVE and JOBS[uid]['capture']:JOBS[uid]['ephemeral']=True
         if feature=='chat':
             prompt=rules+'\n这轮仅讨论当前修改建议。回答用户的问题，保留已有内容，不创建成品，不调用 Image。\n'+text
+        if JOBS[uid]['capture'] and payload.get('requireImage') and purpose not in ('script','papers','assets'):
+            advice+='\n最终答复在图片链接之后，按本轮交付顺序每页单列一行，格式为「核对｜页序正整数｜对照的原稿页或同类参考｜本页证据和来源｜原件实拍或公开实拍来源或无照片或缺必要实拍｜核对结果和待补事项」。不要用占位套话。无法核实时明确写待核，不得伪造。'
         if advice:prompt=advice+'\n'+prompt
         JOBS[uid]['sync']=bool(provider=='codex' and payload.get('thread') and (journal.LIVE or JOBS[uid]['capture']))
         if HOME==journal.HOME:journal.begin(uid,payload,files,JOBS[uid])
@@ -355,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
     def send(self,data,mime='application/json',status=200,attachment=False):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(data)));self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://commons.wikimedia.org https://upload.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         if attachment:self.send_header('Content-Disposition','attachment')
         self.end_headers();self.wfile.write(data)
     def allowed(self):

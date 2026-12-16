@@ -100,11 +100,6 @@
 @media(min-width:900px){div:has(>#caseProject){grid-template-columns:minmax(270px,2fr) repeat(3,minmax(135px,1fr))!important}}
 #wall img.active{transform:none}
 
-@media(min-width:1800px){
- #wall:has(img.active[src$=".png"])::before{content:"";position:absolute;inset:-45px;background:var(--hero-art) center/cover;filter:blur(28px) brightness(.74)}
- #wall img.active[src$=".png"]{inset:0;margin:auto;width:min(100%,1672px);height:auto;max-height:100%;object-fit:contain;animation:none;transform:none;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
-}
-
 #collection{scroll-margin-top:95px}
 #collectionTabs,.sampleActions,.sampleStrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #collectionTabs button,.sampleStrip button,.sampleActions button,.rejectDrafts,.photoSearch button{border:1px solid #d7e1ee;border-radius:9px;padding:9px 14px;font-size:14px;background:white;color:#183654;cursor:pointer}
@@ -135,3 +130,142 @@
 .caseFacets{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 18px}
 .caseFacets label{min-width:0;display:grid;gap:6px;font-size:14px;color:#35567a}
 .caseFacets select{width:100%;min-width:0}
+
+/* Film covers use one uninterrupted image across the viewport. */
+:root{--ink:#0b1e38;--blue:#0057df;--head:76px;--wide:min(89%,1480px)}
+html{scroll-padding-top:var(--head)}
+body{font-family:"Aptos","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:var(--ink)}
+body :focus-visible{outline:3px solid #2387ec;outline-offset:4px}
+#top :focus-visible,header :focus-visible{outline-color:#72f4dc}
+header{transition:background .24s,box-shadow .24s}
+header .bar,.cinema{width:min(90%,1720px)}
+header .bar{height:var(--head);gap:clamp(18px,2.05vw,40px)}
+header .bar nav{display:flex;gap:clamp(18px,2vw,36px);align-items:center}
+header .bar nav a,header .bar .settingsLink,header .bar .git{font-size:clamp(14px,1.05vw,17px);font-weight:500;white-space:nowrap}
+header .bar nav a{border:0;position:relative}
+header .bar nav a:after{position:absolute;content:"";inset:auto 0 0;height:2px;background:#7afae4;transform:scaleX(0);transform-origin:left;transition:transform .24s}
+header nav a:hover:after,header .bar nav a[aria-current]:after{transform:scaleX(1)}
+header.solid,header.navOpen,body[data-page] header{background:#061a32;box-shadow:0 3px 15px #06183414}
+header .bar .enter{font-size:15px;border:1px solid #ffffffb0;border-radius:5px;padding:8px 17px;white-space:nowrap}
+header .bar .enter:hover{background:white;color:#062144;opacity:1;text-shadow:none}
+#menuToggle,header .bar .quickTools{display:none}
+#top{height:clamp(42vw,100svh,56.25vw);background:#06182c}
+#top #wall img{width:100%;max-width:none;height:100%;inset:0;object-fit:cover;object-position:center 48%;transform:none;transition:opacity .65s ease}
+#top #wall:after{background:linear-gradient(180deg,#031328b0,transparent 18%,transparent 71%,#021126ba)}
+#work{touch-action:pan-y pinch-zoom}
+#top .cinema{bottom:5%;align-items:center}
+#top .featureTitle{gap:4px}
+#top #project{opacity:1;font-weight:500;letter-spacing:.05em}
+#top #viewWork{font-size:clamp(21px,1.75vw,34px);font-weight:600;gap:13px}
+#top #reel{gap:10px}
+#top #reel button{width:clamp(38px,4.1vw,76px);font:500 15px/1.5 Arial;text-align:left;transition:border-color .24s;border-bottom:2px solid #ffffff63}
+#top #reel button.on{border-color:#7cfbe5;color:#8affeb}
+#top .filmNav{gap:12px}
+#prevHero,#nextHero,#pauseHero{border-radius:50%;border:1px solid #ffffff80;color:white;width:44px;height:44px;display:grid;place-items:center;transition:background .2s}
+#top #prevHero,#top #nextHero{font:24px/1 Arial}
+#top #pauseHero{border:0}
+#pauseHero i{display:block;width:11px;height:14px;border-inline:3px solid}
+#pauseHero.paused i{border:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#top .filmNav button:hover{background:#ffffff1a;opacity:1}
+#showcase.pageView.projecting{background:#030a12}
+#showcase.projecting:before{display:none}
+main :is(#story,#tools,#studio,#collection,#library,#guide){scroll-margin-top:0}
+.showroom,#collection,#tools,#guide,#library>.wrap{width:var(--wide)}
+#story .showhead,.block .heading{margin-bottom:clamp(24px,3vw,46px)}
+main .block,#story{padding-block:clamp(55px,6.5vw,105px)}
+#story{padding-bottom:clamp(32px,4vw,64px);background:#f4f7fb}
+:is(.showhead,.heading,#guide)>div>small,#guide>small{letter-spacing:.18em;color:#165cd0;font-size:12px;font-weight:650}
+:is(.showhead,.heading,#guide) h2{color:var(--ink);font-size:clamp(29px,3vw,52px);line-height:1.24;letter-spacing:-.035em;margin-top:9px}
+.showhead p,.block .heading p{color:#52647a;font-size:clamp(15px,1.14vw,18px);line-height:1.7}
+#trio button{border-bottom:2px solid #dce4ed;gap:6px 10px}
+#trio button.active{border-color:var(--blue)}
+#trio img,#bigPicture,.sampleHero{border-radius:8px}
+#spread{background:white;border-radius:10px;overflow:hidden}
+#spread .folio{padding:24px}
+#collection{padding-bottom:0}
+#caseCollection article{border:0;box-shadow:none;padding:0;border-radius:0}
+#caseCollection{gap:clamp(20px,2.2vw,38px);grid-template-columns:repeat(3,minmax(0,1fr))}
+#caseCollection .sampleHero img{transition:transform .3s ease}
+@media(hover:hover){#caseCollection .sampleHero:hover img{transform:scale(1.025)}}
+#collectionTabs,#taskFilters{display:flex;gap:clamp(14px,2.1vw,32px);border-bottom:1px solid #dbe3ed}
+#collectionTabs button,#taskFilters button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#43546d;font-size:16px;padding:0 0 14px;white-space:nowrap}
+#collectionTabs button[aria-pressed=true],#taskFilters button[aria-pressed=true]{font-weight:650;color:var(--blue);border-color:currentColor}
+#toolList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(25px,5vw,85px);border:0}
+#toolList button{position:relative;text-align:left;border:0;border-bottom:1px solid #dae3ed;padding:23px 38px 23px 0;transition:color .2s}
+#toolList button[hidden]{display:none}
+#toolList button:after{content:"↗";font-size:22px;position:absolute;right:8px;top:calc(50% - 17px);color:#56789e;transition:transform .2s,color .2s}
+#toolList button strong{display:block;font-size:clamp(17px,1.45vw,22px);line-height:1.5;font-weight:650}
+#toolList button span{display:block;margin-top:5px;font-size:15px;color:#596d85}
+#toolList button:hover{color:var(--blue);opacity:1}
+#toolList button:hover:after{transform:translate(4px,-4px);color:var(--blue)}
+#talk{box-shadow:0 16px 48px #0925500a}
+#composer:focus-within{border-color:#4785e2;box-shadow:0 0 0 3px #1574fe13}
+#talk #ask{line-height:1.75}
+#talkLog{overscroll-behavior:contain}
+#talkLog .talkActions{row-gap:9px}
+#talkLog .designOutputs img{cursor:zoom-in}
+#talkLog .designOutputs:has(input:checked) img{opacity:.7}
+#talkLog .designOutputs>div:has(input:checked) img{opacity:1;outline:3px solid var(--blue);outline-offset:1px}
+
+@media(max-width:1080px){
+ :root{--head:64px;--wide:91%}
+ header .bar{gap:14px}
+ header .bar .git,header .bar nav{display:none}
+ header .bar .settingsLink{margin-left:auto}
+ header.navOpen .bar nav{position:absolute;display:grid;top:100%;left:0;right:0;background:#061a32;padding:8px 5% 26px;grid-template-columns:1fr 1fr;gap:8px 28px;box-shadow:0 15px 30px #03162b28}
+ header.navOpen .bar nav a{padding:12px 2px;text-align:left;font-size:16px;border-bottom:1px solid #ffffff26}
+ #menuToggle{width:40px;height:44px;display:grid;align-content:center;gap:6px;justify-content:center}
+ #menuToggle i{display:block;width:22px;height:2px;background:currentColor;transition:transform .2s}
+ .navOpen #menuToggle i:first-child{transform:translateY(4px) rotate(45deg)}
+ .navOpen #menuToggle i:last-child{transform:translateY(-4px) rotate(-45deg)}
+ #caseCollection{gap:16px}
+ #caseCollection h3{font-size:20px}
+ #caseCollection .sampleActions{gap:6px}
+ #caseCollection .sampleActions button{padding:8px 9px;font-size:13px}
+ #top #launchDeck{padding-right:5px}
+ #top #launchDeck:after{display:none}
+}
+@media(max-width:800px){
+ #caseCollection,#toolList{grid-template-columns:1fr}
+ #caseCollection{gap:36px}
+ #caseCollection .sampleActions button{font-size:14px;padding:10px 14px}
+ #spread .folio{padding:18px}
+ #top .filmNav{gap:7px}
+ #top #launchDeck span{display:none}
+ #top #reel button{width:26px}
+ #collectionTabs,#taskFilters{flex-wrap:wrap;gap:10px 18px}
+ #collectionTabs button,#taskFilters button{font-size:14px;padding-bottom:8px}
+ #toolList button{padding-block:16px}
+ #toolList button span{font-size:14px;line-height:1.6}
+}
+@media(max-width:740px){
+ :root{--head:58px}
+ header,header:hover{background:#06182c}
+ header .bar{gap:9px}
+ header .bar .logo{font-size:20px;gap:6px}
+ header .bar .logo img{width:28px}
+ header .bar .settingsLink{font-size:14px}
+ header .bar .enter{display:inline-flex;font-size:13px;padding:6px 10px}
+ #top{height:calc(56.25vw + var(--head) + 114px)}
+ #top #wall img{inset:var(--head) 0 auto;height:56.25vw;object-fit:contain}
+ #top #wall:after{display:none}
+ #top .cinema{bottom:12px;align-items:center;display:grid;grid-template-columns:1fr auto;gap:5px;width:91%}
+ #top .featureTitle{display:contents}
+ #top #project{font-size:13px}
+ #top #viewWork{font-size:16px;gap:4px;min-height:35px}
+ #top .filmNav{grid-column:1/-1;justify-content:space-between;align-items:center;width:100%}
+ #top #reel{order:-1;gap:9px;margin-right:auto}
+ #top #reel button{font-size:13px;width:clamp(23px,8.5vw,46px)}
+ #top #launchDeck,#top #prevHero,#top #nextHero,#top #pauseHero{width:40px;height:40px;margin:0;padding:0;justify-content:center}
+ #trio em{display:none}
+ #trio button{font-size:15px;display:block}
+ #story .showhead,.block .heading{display:block}
+ .showhead p,.block .heading p{margin:10px 0 0;font-size:14px}
+ .showhead br,.heading br{display:none}
+ #talkLog{overscroll-behavior:auto}
+}
+@media(max-width:440px){header .bar .enter{display:none}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ #top *,header *,#caseCollection *,#toolList *{transition:none!important;animation:none!important}
+}

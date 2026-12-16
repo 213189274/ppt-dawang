@@ -1,124 +1,63 @@
-# PPT大王
+# PPT 大王
 
-**[浏览实作案例集](https://213189274.github.io/ppt-dawang/#collection)** · 比赛、科研、设计各含两张示例页与一张手卡，可放大、带入对话或导出图片版 PPTX。仅发布已审阅的公开示例，个人任务与本机案例不自动上传。通过审核的新增案例按相同格式追加到 docs/collection.js，保留原有记录及素材。
+**用自己的材料，做一套有证据、能接着改的演示。** 直接把文档或旧 PPT 拖进对话，选好用途和参考页，确认后逐页看图。需要改稿时，原件、要求和历史都在同一个工作台里。
 
-**2.3.0** · [独立部署在线服务](cloud/README.md) · [本机工作台](#local-workbench) · [多密钥与模型选择](#api)
+[打开官网](https://213189274.github.io/ppt-dawang/) · [看实作案例](https://213189274.github.io/ppt-dawang/#collection) · [进入创作对话](https://213189274.github.io/ppt-dawang/#studio) · [下载完整 Skill](https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip)
 
-## [▶ 进入 PPT 大王官网，立即开始创作 ↗](https://213189274.github.io/ppt-dawang/)
+[![竹里有光 · 点击浏览完整演示](docs/weave.jpg)](https://213189274.github.io/ppt-dawang/#story)
 
-[模型设置](https://213189274.github.io/ppt-dawang/#settings) · [在线试用](https://213189274.github.io/ppt-dawang/#studio) · [下载完整 Skill](https://github.com/213189274/ppt-dawang/archive/refs/heads/main.zip) · [接入本地案例库](references/connect-sources.md)
+### 选一个适合你的入口
 
-[手机版与折叠屏](#手机与折叠屏预览) · [API 接入](#api) · **[本机部署与自动匹配](#local-workbench)** · [功能与案例对照](references/function-map.md) · [运行与检查命令](references/commands.md)
+| 入口 | 可以直接做什么 |
+| --- | --- |
+| [官网](https://213189274.github.io/ppt-dawang/) | 全屏看作品、翻页、导出示例、带着指定页开始创作。静态站可以准备任务，再转交自己的客户端。 |
+| [本机工作台](#local-workbench) | 使用本机登录的 Codex 和 GPT Image 逐页设计，读取个人案例库，保存原件和历史，继续改稿或导出。 |
+| [独立在线服务](cloud/README.md) | 自行部署并接通前端后，用户登录、配置个人 API 密钥，保存或删除任务。图片可选 OpenAI Image 或火山方舟 Seedream。 |
 
-**首稿就按同套页面做足内容和配图。** 改稿默认读原件、比较相邻页和同类页。已生成的图默认不选，可整组弃用后从原稿重做。上传文件先到本机，确认制作时交给对应模型处理。能读取 PDF、PPTX、DOCX、XLSX、图片与常用文本，超长材料会标明节选范围。需要照片优先用实拍，写实示意不充当项目证据。
+当前 GitHub Pages 没有绑定公共模型服务器。需要在对话中直接收到成品，请使用本机工作台或连接自己部署的服务。
 
-**成品必须逐页对照同类案例。未达标先返工，未通过不交付。** 先按用户材料独立设计，再检查事实、证据、版式、可读性和可编辑性。效果图只作为过程稿。[查看交付标准](references/delivery-review.md)
+### 按用途选择制作方式
 
-有一份项目材料，先看它适合怎样讲。手上已经有 PPT，可以指定保留哪些页、哪些图，只改需要改的地方。
-
-[![PPT大王首页 · 竹里有光](examples/home.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/home.jpg)
-
-### 先选用途，再看案例和制作要求
-
-在创作对话旁切换 **竞赛答辩、科研学术、设计展示**。也可以直接说“按科研汇报做”。未指定用途时，工作台会尝试从材料推断。用途会影响检索和制作指令。查看[三类用途下的 15 个功能和验收方法](references/three-directions.md)。
-
-| 用途 | 提供什么 | 重点检查 |
+| 用途 | 建议拖入 | 成品要回答的问题 |
 | --- | --- | --- |
-| 竞赛答辩 | 赛名、赛道、评分表、团队做过的事 | 每个判断能否对应团队行动和证据 |
-| 科研学术 | 研究问题、计划或已完成工作、数据和图表 | 计划与实测分开，保留样本、单位和局限 |
-| 设计展示 | 原作、材质细节、使用场景 | 构图、工艺和动作是否讲清设计取舍 |
+| 竞赛答辩 | 赛事通知、评分表、本人实践与证明 | 评委关注什么？哪些行动由本人完成？有什么证据能验证？ |
+| 科研学术 | 研究计划、数据、原始图表与方法 | 如何分组、在哪里测、怎样判断？哪些仍是计划？ |
+| 设计展示 | 原作、细节照片和使用场景 | 结构和材质怎样影响实际使用？改动前后有什么差异？ |
 
-**本机工作台** 默认由已登录的 Codex 调用 GPT Image。拖入材料后先核对整段提示词和参考，移除的图不会作为本次参考发送。点确认制作后逐页看图，选中后导出图片版 PPTX 或 PDF，需要编辑时再做分层复核。检索案例、讨论、压缩和已确认稿的还原不会重复调用生图。
+点选用途，或在对话里说明。没有指定时，工作台尝试根据材料推荐。用途会改变案例检索、制作指令和验收问题。[查看三类用途下的逐项方法](references/three-directions.md)
 
-**公开网页** 支持向所选客户端转交要求。部署在线服务并登录后，可为对话和图片分别选择自己的 API 密钥。图片接口包括 OpenAI Image 与火山方舟 Seedream。透明素材应选支持透明背景的接口。静态站不代管账户或 API 密钥。
+### 从原稿到交付
 
-**本机案例库** 按用途、材料、赛事或项目、场景逐层筛选。证据不足的项目标为待核实。每次启动重建本机 SQLite 索引，记录剔除项。重新导入时跳过本机已登记的排除哈希。不要把个人案例、对话、训练权重和配置提交到仓库。
+1. **拖入材料。** 支持 PPTX、PDF、DOCX、XLSX、常用图片与文本。大文件先读取索引和关键页，预览张数不代表原稿页数。主对话和功能页都能使用语音输入。
+2. **确认要求。** 提示词按整段提供，可直接采用、改写或自己写。逐张移除不想用的案例。点击「确认制作」才提交给模型。
+3. **跟进任务。** 在顶部「任务」查看各对话进度。支持实时补充的本机任务可以添加文件和修改意见，先收到的阶段图可以直接放大。
+4. **保留或重做。** 效果图默认不勾选。点「全部弃用，按原稿重做」后，原始附件和你的要求保留，旧图和案例不再用作本轮参考。检查要求后再提交。
+5. **导出。** 选中的页面可导出图片版 PPTX、PDF。要改字、移动对象，再确认分层还原并检查渲染图。讲稿、手卡、任务书、策划书和宣传册可导出 Word 或 PDF。
 
-工作台开启时启动离线分析，此后每 24 小时复查。材料充足时每天准备三套案例供练习。可选安装 NumPy，用已审阅的页型笔记训练构图建议模型，按整套案例分离训练集和测试集。未通过审阅的预览只做图像统计，不计为正例。此过程不调用付费模型，不能代替成品审阅。
+**[成品出品标准](references/output-standard.md)** 先找同套同类好页，再逐页比对信息密度、主图、细节、证据和投影可读性。照片优先取自原件。公开实拍须可追溯，不能代替本人或项目证明。生成示意与现场实拍明确分开，未核实的页面保留为待核稿。
 
-主对话与各功能页可边说边看转录，再自己发送。Windows 离线听写跟随系统默认输入，网页听写需要浏览器支持并授权麦克风。
+### 按任务找功能
 
-### 先看提示词，再决定是否制作
+主对话可以直接做稿，也能输入 @ 调用其他功能。顶部「全部功能」按工作步骤筛选。
 
-官网和本机版共用主对话和 13 个独立制作功能，另有案例库。把文件拖进输入框，先看整段推荐提示词。可以采用后修改，也可以自己写。点 **确认制作** 才会向模型提交。输入 @ 可以调用其他功能。每个功能可开多条对话，在本页切换时保留材料、草稿和结果，本机工作台最多同时处理 3 项任务。
+| 工作步骤 | 功能 | 适用情形 |
+| --- | --- | --- |
+| 开始设计 | 整套制作、原稿出效果图、核心技术与攻关历程、竞赛叙事 | 从材料整理页序，讲清行动、原理和验证结果 |
+| 修改旧稿 | 按反馈改图、接续精修、换模板、局部重设计 | 保留指定页面、原图和母版，针对已选区域修改 |
+| 还原与交付 | 分层还原、独立素材与拆件、图片体检与压缩 | 生成可编辑复核稿、提取素材或批量压缩副本 |
+| 讲稿与文档 | 逐页讲稿与手卡、配套材料 | 按最终页序写稿，准备打印手卡和配套文件 |
+| 查找案例 | 我的案例库 | 一句话检索，按用途、应用分类、细分内容、材料、赛事或项目和场景筛选 |
 
-[![本机对话创作](examples/conversation.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/conversation.jpg)
+**在手机上** 点右上角菜单切换作品、功能和对话。首屏左右滑动换作品，点暂停可停留在当前封面。手机浏览器访问的是对应网页服务，本机回环地址只在运行工作台的设备上可用。
 
-**任务和对话** 提交后点顶部「任务」看进度。完成或出错会弹出入口，直接回到对应对话。窄屏同样可用。点标签旁的 × 可删除对话，原文件和已下载的文件保留。运行期间禁止删除。切换页面保留对话，本机已提交的内容和结果会保存到本机历史。
+[功能与案例对照](references/function-map.md) · [模型和多密钥](#api) · [接入本地案例库](references/connect-sources.md) · [运行命令](references/commands.md)
 
-**讲稿、手卡和配套材料** 手卡、任务书、策划书、宣传册支持正文预览、Word 和 PDF 导出。手卡 PDF 为 A4 双卡，带裁切线。制作时同时请求图稿，未收到图片会提示补做。文稿 PDF 采用打印图像，需要改字时用 Word。
-
-**出图后**，点击缩略图查看大图，勾选保留的页面。在同一对话里说清要改哪页、保留什么。可直接导出图片版 PPTX 和 PDF。确认后才交给所选模型分层还原。可编辑版须有实际文件、逐页渲染和对照记录，检查通过后才显示下载按钮。若失败，保留已生成的图并提示原因。
-
-**图片分层还原** 选定设计图后，支持读图的模型提供文字、照片、形状和表格的位置。本机用 python-pptx 制作复核稿，用 LibreOffice 渲染，逐页勾选核对后才可导出。复核稿仍需检查字体、图片切边、重影和数据。原 PPTX 接续精修仍走原件流程。若只收到文字，可沿用效果图在原对话重试分层。图片体检与压缩由本机脚本处理，支持连续添加多份 PPTX，逐份输出副本和检查报告。默认每份目标为 50 MB，单份损坏不会中止其他文件的检查。
-
-**官网**可直接试用公开材料、选择功能和整理任务。当前 GitHub Pages 尚未接入服务器，选择客户端后可复制任务并打开对应网站。登录、跨设备历史和在线 API 制作需要先[部署服务](cloud/README.md)。
-
-[![制作页](examples/task.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/task.jpg)
-
-<details>
-<summary>查看在线版的多软件偏好设置</summary>
-
-[![在线版模型设置](examples/preferences.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/preferences.jpg)
-
-</details>
-
-## 手机与折叠屏预览
-
-以下为浏览器按屏幕比例模拟的页面，未做真机测试。点击图片可查看高清原图。展开屏幕后可在同一对话中查看参考、修改要求和选用设计图。
-
-### 手机端 · 首页、制作和模型设置
-
-[![手机首页](examples/mobile-home.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/mobile-home.jpg)
-
-<details>
-<summary>手机制作页 · 点击展开</summary>
-
-[![手机制作页](examples/mobile-task.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/mobile-task.jpg)
-
-</details>
-
-<details>
-<summary>手机设置页 · 点击展开</summary>
-
-[![手机设置页](examples/mobile-settings.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/mobile-settings.jpg)
-
-</details>
-
-### [华为 Mate X6](https://consumer.huawei.com/cn/phones/mate-x6/specs/) · 二折叠
-
-[![展开使用](examples/x6-inside.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/x6-inside.jpg)
-
-<details>
-<summary>折叠外屏 · 点击展开</summary>
-
-[![折叠外屏](examples/x6-outside.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/x6-outside.jpg)
-
-</details>
-
-### [华为 Mate XT 非凡大师](https://consumer.huawei.com/cn/phones/mate-xt-ultimate-design/specs/) · 三折叠
-
-[![三屏展开](examples/xt-triple.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/xt-triple.jpg)
-
-<details>
-<summary>双屏状态 · 点击展开</summary>
-
-[![双屏状态](examples/xt-double.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/xt-double.jpg)
-
-</details>
-
-<details>
-<summary>单屏状态 · 点击展开</summary>
-
-[![单屏状态](examples/xt-single.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/xt-single.jpg)
-
-</details>
 
 ## 三套作品，从封面看到最后一页
 
 首页点「全屏放映」可从封面开始播放，手机上点翻页箭头旁的四角图标。也可以打开作品，选中内页再放映。用左右方向键、滑动或屏幕下方的箭头翻页。点「退出放映」返回作品页。浏览器不支持系统全屏时，放映会铺满网页。
 
-[在线翻页](https://213189274.github.io/ppt-dawang/#story) · [逐页设计说明](references/image-examples.md) · 点击图片查看原图。每套五页，打开封面下方的「查看四张内页」即可逐张阅读。
+[在线翻页](https://213189274.github.io/ppt-dawang/#story) · [逐页设计说明](references/image-examples.md) · 点击图片查看原图。以下均为设计示意，不能作为实拍或实测证明。每套五页，打开封面下方的「查看四张内页」即可逐张阅读。
 
 ### 01 竹里有光 · 工艺设计
 
@@ -205,55 +144,21 @@
 
 [查看 15 项功能的制作规则和对应内页](references/function-map.md)
 
-## 网站怎么用
-
-### 选一份材料
-
-[打开案例展示](https://213189274.github.io/ppt-dawang/#story)，点「试用这份材料」，或导入自己的文档和旧 PPT。
-
-[![从封面到试挂内页](examples/works.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/works.jpg)
-
-### 从哪一步开始
-
-在「试用这份材料」里选择主对话或具体功能。想改版式就选「局部重设计」，想准备上台就选「逐页讲稿与手卡」。系统会新开对话，按需要带入公开案例的文本、图片或 PPTX。检查附件，写好要求，再确认制作。
-
-[![选择制作入口](examples/studio.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/studio.jpg)
-
-<details>
-<summary>查看工作台功能列表</summary>
-
-[![工作台功能列表](examples/tools.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/tools.jpg)
-
-| 手上有什么 | 可以做什么 |
-| --- | --- |
-| 一份原始材料 | 这一次，讲什么？ · 按选定方向制作完整 PPT |
-| 需要先试效果 | 材料或旧稿出效果图 · 按反馈改效果图 · 认可稿分层还原 |
-| 一份已有 PPT | 原稿接续精修 · 整套换模板 · 局部重设计 |
-| 技术与竞赛素材 | 核心技术与攻关历程 · 竞赛叙事与赛道重排 · 独立素材与分层拆件 |
-| 准备提交和答辩 | 逐页讲稿与手卡 · 图片体检与压缩 · 配套材料制作 |
-| 一批参考文件 | 我的案例库 |
-
-</details>
-
 <a id="local-workbench"></a>
 
 ## 本机工作台 · 2.3.0
 
-| 入口 | 怎么使用 | 材料与结果 |
-| --- | --- | --- |
-| 本机工作台 | 视觉设计使用本机 Codex 登录的 GPT Image，其他任务按功能选择 | 可读取自己的案例库，提交后由所选工具处理本轮材料 |
-| GitHub Pages | 在对话里准备任务，复制到所选客户端 | 另附原件，结果在目标客户端查看 |
-| [独立在线服务](cloud/README.md) | 关联服务器后，用户登录并选用个人 API 密钥 | 服务端按账号保存已提交对话、附件和输出，可恢复或删除 |
+### 对话和历史
 
-### 2.3 版的对话工作台
+任务面板可查看并行任务进度。本机对话可以删除。任务进行中请先等待该任务结束。
 
 - 主对话和制作功能共用输入框。点麦克风说普通话，再校对和发送。浏览器可能使用联网语音服务。若无法启用麦克风，Windows 可按 Win + H，手机可用键盘听写。
 - 「本机历史」在主对话列出全部记录，功能页按真实入口和明确调用的功能筛选，无记录就隐藏。同一对话的多轮修改只计一次。支持搜主题、要求和文件名。
 - 在已连接桌面项目的本机 GPT 任务中，出现「发送补充」后可追加文字和新附件。接收状态来自当前任务回执。其他客户端、API 和静态官网没有这条实时通道。
-- 工作台先从 PPTX 读取原稿图，保留页码和图名，最多直接附上 12 张图片索引。优先核对原件。视觉任务先逐页生成完整设计图。勾选认可页之后再按图还原图层。需要 Pillow、python-pptx、pypdfium2 和 LibreOffice。原件中没有对应照片时不补造实拍。
+- 工作台先从 PPTX 读取原稿图，保留页码和图名，按需附上图片索引和关键原页。优先核对原件。视觉任务先逐页生成完整设计图。勾选认可页之后再按图还原图层。需要 Pillow、python-pptx、pypdfium2 和 LibreOffice。原件中没有对应照片时不补造实拍。
 - 失败时保留已完成的页和输入，在当前对话看原稿图并继续。生成、核对与用户验收分别记录。修改偏好和失败检查按固定规则在本地归纳。不会改动 GPT 模型。
 
-**各功能调用的方法** 见[功能对照表](references/function-routes.md)。本机可运行 python scripts/practice.py，从本机索引和上传稿中准备三套案例供逐页复盘。需要已有案例和单独安排的审阅任务，不会自动训练模型。
+**各功能调用的方法** 见[功能对照表](references/function-routes.md)。本机可运行 python scripts/practice.py，从本机索引和上传稿中准备三套案例供逐页复盘。工作台启动后每天在有材料时准备三套离线练习。只用已审阅的记录学习构图建议，不会训练 GPT，也不会自动公开作品。
 
 **Windows 离线听写可选。** 从 Vosk 的 Windows x64 Python 包 0.3.45 中提取 vosk 目录内的 DLL，放到用户目录下的 .ppt-dawang/voice/vosk。将 [中文小模型](https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip) 解压到 .ppt-dawang/voice 下，保留 vosk-model-small-cn-0.22 目录。刷新本机页，点语音输入并允许麦克风，点停止后转写。此模式录音只送到本机端口，不写入历史。未安装时使用浏览器的语音服务。
 
@@ -277,7 +182,7 @@ python scripts/workbench.py
 ### 从第一份材料开始
 
 1. 在「模型设置」选择客户端或配置 API。在主对话或独立功能中拖入文件。上传只解析和匹配，先看整段建议，决定采用、改写或自己写。
-2. 本机视觉制作固定使用 GPT Image。检查匹配结果，移除不需要的案例。点击制作会一并发送保留的参考图。公开版可自行选择图片模型和是否附参考图。
+2. 本机视觉制作固定使用 GPT Image。检查匹配结果，移除不需要的案例。点击制作会一并发送保留的参考图。使用「找公开照片」时，仅搜索词交给维基共享资源，加入本轮的图片会附带出处。公开版可自行选择图片模型和是否附参考图。
 3. 点「确认制作」。任务完成后回到原对话看结果，改稿直接说页码和意见。选中图稿可导出图片版 PPTX、PDF，另行确认后做可编辑版。交付前逐页核对。
 4. 客户端有 14 个入口。工作台可检查 Codex、Claude Code、DeepSeek Harness、Kimi Code、CodeBuddy 命令行程序。安装后还需配置登录和工具权限。Codex 的思考和速度档位以本机目录为准。没有对应命令行时，使用复制任务入口。DeepSeek 网页、豆包、通义千问、腾讯元宝、Gemini、智谱清言、文心一言、讯飞星火和 Copilot 使用网页转交。
 
@@ -287,11 +192,10 @@ python scripts/workbench.py
 
 打开「模型设置」中的「API 接入」，先选服务接口，核对接收地址，再选或填写模型 ID。为密钥起名，例如「个人」和「项目组」。同一模型可以添加多把密钥。设置默认对话和图片配置后，每轮仍能单独切换。连接测试和正式制作均可能产生费用，由密钥所属账户承担。
 
-- 17 个接口选项涵盖 OpenAI Responses、Chat Completions、Image，Claude Messages、Gemini、DeepSeek、Kimi、小米 MiMo、中国电信星辰 TeleChat3 和 TokenHub、阿里云百炼、火山方舟、腾讯混元、百度千帆、智谱 GLM、科大讯飞星火、硅基流动。模型示例供选择，实际 ID、地区、接入点和能力以账户为准。
+- 18 个接口选项涵盖 OpenAI Responses、Chat Completions、Image，火山方舟 Seedream、Claude Messages、Gemini、DeepSeek、Kimi、小米 MiMo、中国电信星辰 TeleChat3 和 TokenHub、阿里云百炼、火山方舟、腾讯混元、百度千帆、智谱 GLM、科大讯飞星火、硅基流动。模型示例供选择，实际 ID、地区、接入点和能力以账户为准。
 - API 出图要另外配置图片接口。分层还原需要能读图的模型。只返回文字时不能当成图稿或可编辑成品。
 - 本机密钥只保存在服务进程内存中，重启后重新添加。部署在线服务后，密钥加密保存在服务器，用户可移除。切勿把密钥写到对话、截图、项目源码或仓库。
 
-[![API 配置与模型选择](examples/api.jpg)](https://raw.githubusercontent.com/213189274/ppt-dawang/main/examples/api.jpg)
 
 ### 接入自己的参考库
 
@@ -313,6 +217,8 @@ python scripts/connect_cases.py refresh my-slides
 > 用 $ppt-dawang 只修改第 4 页的工艺图。保留字体、原图、页序和已确认的文字。交付可编辑稿和这页的修改前后对照。
 
 ### 如何检查成品
+
+[逐页出品标准](references/output-standard.md) · [分层文件复核](references/delivery-review.md)
 
 - 修改旧稿时沿用已确认的字体、母版和素材。新项目根据材料、读者和展示场合选版式。页数、配色和文件大小按本次要求确定。
 - 核对事实、文案和画面。每页标题说明具体判断，图和证据对应得上。示意图不能当作实测、实物或获奖证明。

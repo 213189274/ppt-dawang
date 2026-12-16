@@ -2,47 +2,47 @@
 const publicExamples=[
   {
     "lane": "contest",
-    "title": "农技推广员",
-    "scene": "职业规划大赛",
-    "lead": "用叶片观察卡讲清求职能力，再说明怎样验证种植户是否听懂。",
+    "title": "稻田巡诊",
+    "scene": "农业项目路演",
+    "lead": "从叶色异常找到问题地块，用现场复查说明团队接下来要做什么。",
     "pages": [
       {
-        "url": "sample-contest-image.jpg",
-        "name": "sample-contest-image.jpg",
-        "label": "田间讲解"
+        "name": "field1.jpg",
+        "url": "field1.jpg",
+        "label": "发现问题"
       },
       {
-        "url": "sample-contest-tech.jpg",
-        "name": "sample-contest-tech.jpg",
-        "label": "观察与复述"
+        "name": "field2.jpg",
+        "url": "field2.jpg",
+        "label": "入田核查"
       },
       {
-        "url": "sample-contest-script-v2.jpg",
-        "name": "sample-contest-script-v2.jpg",
-        "label": "现场手卡"
+        "name": "field3.jpg",
+        "url": "field3.jpg",
+        "label": "对照记录"
       }
     ]
   },
   {
     "lane": "research",
-    "title": "滴灌与深层渗漏",
-    "scene": "研究计划",
-    "lead": "把对照条件、观测位置与研究假设画在一起，区分计划和结论。",
+    "title": "深蓝滑翔",
+    "scene": "观测方案",
+    "lead": "从海表的温度差异讲到水下观测，再核对测温记录与实际深度。",
     "pages": [
       {
-        "url": "sample-research-full.jpg",
-        "name": "sample-research-full.jpg",
+        "name": "ocean1.jpg",
+        "url": "ocean1.jpg",
         "label": "研究问题"
       },
       {
-        "url": "sample-research-image.jpg",
-        "name": "sample-research-image.jpg",
-        "label": "观测边界"
+        "name": "ocean2.jpg",
+        "url": "ocean2.jpg",
+        "label": "滑翔原理"
       },
       {
-        "url": "sample-research-script-v2.jpg",
-        "name": "sample-research-script-v2.jpg",
-        "label": "开题手卡"
+        "name": "ocean3.jpg",
+        "url": "ocean3.jpg",
+        "label": "记录方法"
       }
     ]
   },
