@@ -985,7 +985,7 @@ ask.addEventListener('input',()=>{if(sheet.open){$('notes').value=ask.value;$('n
 const baseShow=sheet.showModal;
 function mountTask(){
  const key=lastTab.get(currentTask[3])||currentTask[3];scope(key);$('noCases').checked=!wantsLibrary();$('noCases').dispatchEvent(new Event('change'));$('taskBody').prepend(box);resizeDraft();
- sheet.classList.add('inChat');box.querySelector('.talkHeader strong').textContent='创作对话';
+ sheet.classList.add('inChat');box.querySelector('.talkHeader strong').textContent=currentTask[0];
  $('talkCost').textContent=costTip;
  $('chooseFiles').onclick=()=>jobFiles.click();$('talkOptions').hidden=false;tray.hidden=true;$('notice').hidden=true;$('composer').prepend($('jobList'),$('fileWarn'));
  ask.placeholder='直接说要求，可拖入文件。输入 @ 还可以调用其他功能。';
@@ -997,10 +997,19 @@ function mountTask(){
 }
 if(typeof publicExamples!=='undefined'&&$('caseCollection')){
  const list=$('caseCollection'),tabs=$('collectionTabs'),filterButtons=[];
- function renderCollection(k){
+ const more=$('showCases');
+ function renderCollection(k,expanded=false){
+  const results=publicExamples.filter(e=>!k||e.lane===k);
+  more.hidden=results.length<=3;
+  more.textContent=expanded?'收起案例 ↑':'查看全部 '+results.length+' 个案例 ↓';
+  more.setAttribute('aria-expanded',String(expanded));
+  more.onclick=()=>{
+   renderCollection(k,!expanded);
+   (expanded?$('collection'):list.children[3])?.scrollIntoView({block:'start'})
+  };
   list.replaceChildren();
   for(const b of filterButtons)b.setAttribute('aria-pressed',String(k===b.dataset.kind));
-  for(const entry of publicExamples.filter(e=>!k||e.lane===k)){
+  for(const entry of expanded?results:results.slice(0,3)){
    const {lane:key,pages,title,scene,lead}=entry,card=el('article'),hero=btn('',()=>showPic(pages,atPage)),im=el('img'),strip=el('div',null,'sampleStrip');
    let atPage=0;
    hero.className='sampleHero';hero.setAttribute('aria-label','放大查看'+title);im.loading='lazy';hero.append(im);
@@ -1026,7 +1035,7 @@ if(typeof publicExamples!=='undefined'&&$('caseCollection')){
    });
    const dl=btn('导出图片版 PPTX',()=>{note.replaceChildren();bitmapExport(pages,dl,note,title+'-示例.pptx')});
    actions.append(use,dl);
-   card.dataset.lane=key;card.append(hero,strip,el('small',lanes[key][0]+'  /  '+scene),el('h3',title),el('p',lead),actions,note);list.append(card)
+   card.dataset.lane=key;card.append(hero,el('small',lanes[key][0]+'  ·  '+pages.length+' 页'),el('h3',title),strip,el('p',lead),actions,note);list.append(card)
   }
  }
  for(const k of ['',...Object.keys(lanes)]){
@@ -1051,7 +1060,7 @@ window.useExample=async(k,task)=>{
  if(key!==space)return;
  if(sheet.open)window.materialIntake.add(files);else await window.materialIntake.intake(files);
  if(key!==space)return;
- say('已带入《'+d.label+'》的 5 页示例。请核对材料和提示词，再确认制作。');
+ say('已带入《'+d.label+'》的 '+d.pages.length+' 页示例。请核对材料和提示词，再确认制作。');
  box.scrollIntoView({block:'center'});ask.focus({preventScroll:true})
 };
 const costTip=$('talkCost').textContent;

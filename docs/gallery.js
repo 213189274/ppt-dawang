@@ -85,10 +85,16 @@ const exhibits=[
   ]
  ]
 ];
+// Feature complete collections only. Keep the three original decks in their original order.
+const featureSets=publicExamples.slice(0,3).filter(e=>e.pages.length===3);
+for(const {pages,title,scene,lead} of featureSets){
+ const key=p=>p.name.slice(0,-4);
+ exhibits.push([key(pages[0]),scene,title,lead,pages.slice(1).map(p=>[key(p),p.label,p.copy])])
+}
 const originalArt=key=>key+((typeof window.localBridge==='string'&&/^(field|ocean)[1-4]?$/.test(key)&&window.losslessGallery)?'.png':'.jpg');
 const getImg=key=>{let img=new Image();img.src=originalArt(key);return img};
 const fronts=exhibits.map(v=>getImg(v[0]));
-let slideNo=0,play=motion,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
+let slideNo=0,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
 function poster(k){
  slideNo=k;let a=exhibits[k];$('project').textContent=a[1]+'   /   '+a[2];
  $('work').setAttribute('aria-label','查看'+a[2]+'完整作品');
@@ -99,26 +105,21 @@ function poster(k){
 exhibits.forEach((s,i)=>{
  let b=el('button',pad(i+1));b.setAttribute('aria-label',s[2]);b.onclick=()=>{poster(i)};$('reel').append(b);
  let img=fronts[i];img.fetchPriority=i?'low':'high';img.alt=s[2]+' · '+s[3];$('wall').append(img);
- let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
+ let item=el('button'),cover=getImg(s[0]);cover.alt='';item.append(cover,el('span',s[2]),el('em',s[1]));item.onclick=()=>{showStory(i,[3,2,2][i]??1);$('spread').scrollIntoView({block:'center'})};$('trio').append(item)
 });
 poster(0);
-$('prevHero').onclick=()=>{poster((slideNo+2)%3)};
-$('nextHero').onclick=()=>{poster((slideNo+1)%3)};
+$('prevHero').onclick=()=>{poster((slideNo+fronts.length-1)%fronts.length)};
+$('nextHero').onclick=()=>{poster((slideNo+1)%fronts.length)};
 (()=>{
- const hero=$('top'),pause=$('pauseHero');
+ const hero=$('top');
  let timer,origin;
  function tick(){
   clearTimeout(timer);
-  if(play&&!document.hidden)timer=setTimeout(()=>{
-   if(!document.body.dataset.page&&scrollY<innerHeight*.45&&!(matchMedia('(hover:hover)').matches&&hero.querySelector('.cinema').matches(':hover')))poster((slideNo+1)%fronts.length);
+  if(!document.hidden)timer=setTimeout(()=>{
+   if(!document.body.dataset.page&&scrollY<innerHeight*.45)poster((slideNo+1)%fronts.length);
    tick()
   },8500)
  }
- function state(){
-  pause.setAttribute('aria-label',play?'暂停轮播':'播放轮播');
-  pause.classList.toggle('paused',!play);tick()
- }
- pause.onclick=()=>{play=!play;state()};
  hero.addEventListener('click',tick);
  hero.addEventListener('keydown',e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
@@ -137,8 +138,7 @@ $('nextHero').onclick=()=>{poster((slideNo+1)%3)};
   poster((slideNo+fronts.length+(x<0?1:-1))%fronts.length);tick()
  },{passive:false});
  document.addEventListener('visibilitychange',tick);
- matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{if(e.matches){play=false;state()}});
- state()
+ tick()
 })();
 
 const storyTips=[
@@ -149,8 +149,8 @@ const storyTips=[
 function showStory(k,n){$('exampleTarget')?.remove();
  let [key,scene,topic,label,rows]=exhibits[k],all=[[key,topic,label],...rows];
  n=Math.min(n,all.length-1);storyCase=k;storyIndex=n;
- let [id,title]=all[n];$('inside').src=originalArt(id);$('inside').alt=title;
- $('storyTitle').textContent=title;$('storyText').textContent=storyTips[[1,0,2][k]][n];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
+ let [id,title]=all[n];if(k>=3&&n)title=topic+" · "+title;$('inside').src=originalArt(id);$('inside').alt=title;
+ $('storyTitle').textContent=title;$('storyText').textContent=k<3?storyTips[[1,0,2][k]][n]:all[n][2];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
  [...$('trio').children].forEach((b,i)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)});
  $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
 }
