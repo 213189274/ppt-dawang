@@ -19,16 +19,12 @@ const tasks=[
 let currentTask,bridge=!!window.localBridge,jobTimer;
 const sheet=$('job'),jobFiles=$('attachments');
 function openTask(t){
- if(t[3]==='studio'||t[3]==='library'){location.hash=t[3];return}
- currentTask=t;jobFiles.value='';$('ready').checked=false;$('confirm').hidden=t[3]!=='rebuild';$('jobname').textContent=t[0];$('requirements').textContent='准备材料 · '+t[1];$('resultType').textContent=t[2];$('notes').value='';
- $('useText').checked=false;$('useText').disabled=!$('raw').value.trim();$('caseUse').textContent=chosen?'本次参考 '+nameOf(chosen)+' · '+forms[chosen.mode]:'按材料和页型自动查找本机参考页';
- $('useText').checked=false;window.materialIntake?.open();sheet.showModal();sheet.scrollTop=0
+ window.returnToStudio?.();
+ if(t[3]==='library'){location.hash='library';return}
+ location.hash='studio';
+ window.selectStudioTask(t[3])
 }
 const taskBenefits=Object.fromEntries(tasks.map((t,i)=>[t[3],['拖入材料，选参考页，确认后开始制作', '从原文梳理页序，逐页设计整套演示', '按原稿和指定页码生成完整设计图', '只改你指出的地方，也可弃用后重做', '把选中的设计图还原为可编辑 PPTX', '用原理图、过程和实测结果解释突破', '沿用母版和原图，保留未指定的页面', '替换整套视觉风格，保留原有证据', '只改指定页面或区域，保护其余内容', '按评分标准重组项目证据与讲述顺序', '拆出产品、人物或背景，按需生成素材', '按页写口述稿和翻页提示，导出 Word 或 PDF', '批量检查图片与文件体积，输出压缩副本', '制作任务书、策划书、宣传册等配套文稿', '按用途、材料和场景找参考页'][i]]));
-for(let t of tasks){
- if(t[3]==='studio')continue;
- let b=el('button');b.append(el('strong',t[0]),el('span',taskBenefits[t[3]]));b.onclick=()=>openTask(t);$('toolList').append(b)
-}
 $('end').onclick=()=>sheet.close();
 const toData=f=>new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 const methods={proof:'引用已有原件，在原件旁标注对应事实。没有原件不画证明。',time:'沿时间顺序排出事件，区分已完成和计划。',process:'用对象的变化串起过程，标出关键操作与结果。',compare:'同一尺度对照，标出差异发生的位置。',matrix:'对齐相同指标，把最有解释力的差别放在标题下。',hero:'以实际使用场景为主体，把说明标在对应物件上。',numbers:'选择与数据关系相符的图表，标注口径、单位和关键点。',other:'围绕核心对象展开，标题写清本页发现。'};
@@ -57,15 +53,4 @@ const methods={proof:'引用已有原件，在原件旁标注对应事实。没�
  function schedule(){if(!pending){pending=true;requestAnimationFrame(locate)}}
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);schedule();
  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['data-page']});
- const filters=$('taskFilters'),items=[...$('toolList').children];
- const groups={'全部':[],'开始设计':['full','image','tech','contest'],'修改旧稿':['iterate','refine','restyle','part'],'还原与交付':['rebuild','assets','quality'],'讲稿与文档':['script','papers'],'查找案例':['library']};
- const codes=tasks.filter(t=>t[3]!=='studio').map(t=>t[3]);
- for(const [name,ids] of Object.entries(groups)){
-  const b=el('button',name);b.type='button';b.setAttribute('aria-pressed',String(!ids.length));
-  b.onclick=()=>{
-   for(const x of filters.children)x.setAttribute('aria-pressed',String(x===b));
-   items.forEach((item,i)=>{item.hidden=!!ids.length&&!ids.includes(codes[i])})
-  };
-  filters.append(b)
- }
 })();

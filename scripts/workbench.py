@@ -362,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
     def send(self,data,mime='application/json',status=200,attachment=False):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(data)));self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://api.openverse.org https://live.staticflickr.com https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         if attachment:self.send_header('Content-Disposition','attachment')
         self.end_headers();self.wfile.write(data)
     def allowed(self):

@@ -257,7 +257,7 @@ def history(t,u):
 def archived(t:str,u=Depends(user)):
     row=get('select category from threads where id=:t and owner=:u',t=t,u=u)
     jobs=[dict(id=j['id'],**json.loads(j['meta'])) for j in history(t,u)]
-    for j in jobs:j['sources']=[f for f in j['sources'] if not re.fullmatch(r'page-\d+\.png',f['name'])]
+    for j in jobs:j['sources']=[f for f in j['sources'] if not re.fullmatch(r'page-\d+\.png|公开场景-\d+-[0-9a-f]{8}\.jpg',f['name'])]
     return dict(id=t,group=row['category'],jobs=jobs,sources=next((j['sources'] for j in reversed(jobs) if j['sources']),[]))
 @app.get('/sources/{t}/{index}')
 def source(t:str,index:int,u=Depends(user)):

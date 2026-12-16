@@ -120,12 +120,7 @@
 #talkLog .rejectDrafts{color:#aa3420;border-color:#e7c3b9}
 .receiptStrip small{display:block;font-size:13px;color:#316859;overflow-wrap:anywhere}
 .receiptStrip:not(:empty){padding:6px 0}
-.photoSearch{font-size:14px;margin:8px 0;color:#26446c}
-.photoSearch summary{font-size:14px;cursor:pointer}
-.photoSearch input{max-width:75%;padding:9px}
-.photoSearch img{width:128px;height:80px;object-fit:contain}
-.photoSearch section{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px}
-.photoSearch a{max-width:220px;overflow-wrap:anywhere}
+
 
 .caseFacets{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 18px}
 .caseFacets label{min-width:0;display:grid;gap:6px;font-size:14px;color:#35567a}
@@ -393,3 +388,23 @@ main{padding-top:var(--head)}
  #deckGrid .sampleActions a,#deckGrid .sampleActions button{padding:9px;font-size:14px}
  .deckResults{gap:7px;font-size:13px}
 }
+
+#tools[hidden],#talk .speechChoice[hidden],#talk #confirm[hidden],#currentTool[hidden],#photoMessage[hidden]{display:none!important}
+#currentTool{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:10px 0;padding:10px 14px;border-radius:12px;background:#eef5ff;color:#15468d;font-size:14px}
+#currentTool span{flex:1 1 200px;color:#455f80}
+#talk #currentTool button{margin-left:auto;font-size:13px;padding:5px 10px;background:white}
+#talk #mentionMenu button[aria-pressed=true]{background:#164bca;color:white}
+#talk #confirm{display:flex;align-items:center;font-size:14px;margin:8px 0 12px}
+#talk #talkOptions .photoSwitch{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#294661;cursor:pointer;white-space:nowrap;font-weight:500}
+#talk .photoSwitch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.photoSwitch input+span{width:34px;height:20px;background:#adbbcb;border-radius:14px;padding:3px;box-sizing:border-box;transition:background .18s}
+.photoSwitch input+span:before{content:'';display:block;width:14px;height:14px;border-radius:50%;background:white;box-shadow:0 1px 3px #18305233;transition:transform .18s}
+.photoSwitch input:checked+span{background:#1859db}
+.photoSwitch input:checked+span:before{transform:translateX(14px)}
+.photoSwitch input:focus-visible+span{outline:2px solid #1254eb;outline-offset:3px}
+#talk #photoMessage{display:block;color:#476280;margin:6px 0;font-size:13px}
+#talk .photoReceipt{margin:8px 0;color:#33557a}
+#talk .photoReceipt summary,#talk .photoReceipt a{font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+#talk .photoReceipt a{display:block;margin-top:5px}
+#chatRail #connection{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere;background:transparent;color:#5c728f}
+@media(max-width:900px){#chatRail #connection{display:none}}

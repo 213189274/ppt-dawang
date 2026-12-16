@@ -1,13 +1,13 @@
 'use strict';
 (()=>{
- const sections=['job','ref','showcase','settings'];
+ const sections=['ref','showcase','settings'];
  const header=document.querySelector('header .bar');
  const prefs=el('button','模型设置','settingsLink');prefs.id='preferences';
  header.querySelector('.git').before(prefs);
  document.querySelector('footer').insertAdjacentHTML('beforebegin','<section class="pageView" id="settings" hidden tabindex="-1"><button id="backSettings">← 返回</button><div id="prefBody"><small>工作台偏好</small><h2>模型设置</h2><p id="prefHelp"></p><div id="globalDefaults"></div><button class="cta" id="keepPrefs">保存并返回</button></div></section>');
  const global=$('globalDefaults'),select=$('provider');
  const stack=[];
- const pageName=id=>id==='job'?'task-'+currentTask[3]:id;
+ const pageName=id=>id;
  const getPage=()=>stack.at(-1)?.id;
  const main=document.querySelector('main');
  function repaint(y=0){
@@ -44,7 +44,7 @@
  addEventListener('popstate',e=>{
   const depth=e.state?.depth||0;
   while(stack.length>depth)pop();
-  if(stack.length<depth){history.replaceState(null,'',getPage()?'#'+pageName(getPage()):'#tools');if(!stack.length)$('tools').scrollIntoView()}
+  if(stack.length<depth){history.replaceState(null,'',getPage()?'#'+pageName(getPage()):'#studio');if(!stack.length)$('studio').scrollIntoView()}
  });
  addEventListener('keydown',e=>{
   if(!getPage()||e.target.closest('textarea,input,select'))return;
@@ -65,20 +65,20 @@
   status.textContent=window.apiChoice?.selection().writer?window.apiChoice.label():window.clientChoice&&(!bridge||window.clientChoice.id()!=='codex')?clients[window.clientChoice.id()][0]:bridge?[$('gptModel')?.selectedOptions[0]?.textContent,$('gptEffort')?.selectedOptions[0]?.textContent,$('gptSpeed')?.selectedOptions[0]?.textContent].filter(Boolean).join(' · '):window.apiChoice?.label()||'在线模型设置';
  }
  window.modelSummary=summary;
- const show=sheet.showModal;
- const tip=el('details');tip.id='caseTip';tip.append(el('summary','查看制作方法和示例'));$('resultType').after(tip);
- const learn=el('p'),sample=el('img'),check=el('p');sample.loading='lazy';tip.append(learn,sample,check);
- function example(){
-  let [,img,method,verify]=flowMap[currentTask[3]];
-  tip.open=false;learn.textContent=method;sample.src=img+'.jpg';sample.alt='示例内页';check.textContent=verify
+ const tip=el('details');tip.id='caseTip';tip.append(el('summary','制作提示'),el('img'));$('resultType').after(tip);
+ function oldTools(){
+  if(location.hash!=='#tools')return;
+  goHome();history.replaceState(null,'','#studio');$('studio').scrollIntoView();
+  if($('mentionMenu').hidden)$('mentions').click()
  }
- sheet.showModal=()=>{example();summary();show()};
+ addEventListener('DOMContentLoaded',()=>setTimeout(oldTools,0));
  addEventListener('hashchange',()=>{
+  oldTools();
   if(location.hash==='#settings'&&!getPage())document.getElementById('settings').showModal();
   if(!location.hash.startsWith('#task-')||getPage())return;
-  const task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#tools');openTask(task)}
+  const task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#studio');openTask(task)}
  });
  if(location.hash==='#settings'){history.replaceState(null,'','#top');addEventListener('DOMContentLoaded',()=>$('settings').showModal())}
- else if(location.hash.startsWith('#task-')){let task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#tools');addEventListener('DOMContentLoaded',()=>setTimeout(()=>openTask(task),0))}}
+ else if(location.hash.startsWith('#task-')){let task=tasks.find(t=>t[3]===location.hash.slice(6));if(task){history.replaceState(null,'','#studio');addEventListener('DOMContentLoaded',()=>setTimeout(()=>openTask(task),0))}}
  else if(['#showcase','#ref'].includes(location.hash))location.hash='story';
 })();
