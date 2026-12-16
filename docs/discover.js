@@ -47,7 +47,7 @@
  new IntersectionObserver(sync).observe(hero);
  document.addEventListener('visibilitychange',sync);
  reduce.addEventListener('change',sync);sync();
- for(const [i,key] of [[1,'rice'],[2,'ocean'],[5,'vase']]){
+ for(const [i,key] of [[3,'reading-wide'],[2,'ocean'],[5,'vase']]){
    const title=exhibits[i][2],b=el('button'),im=new Image();
    im.alt='';im.src='key-'+key+'.jpg';im.decoding='async';
    const jacket=el('span',null,'jacket');
@@ -76,7 +76,7 @@
    b.onclick=()=>{reset();showDeck(i,0)};$('picks').append(b)
  }
  const tour=$('story'),stage=$('spread');
- let active=false,frame=0,last=-1,manualAt=null;
+ let active=false,frame=0;
  function move(){
    frame=0;
    if(!active||reduce.matches||document.body.dataset.page)return;
@@ -86,19 +86,12 @@
    const progress=Math.min(1,Math.max(0,offset/dist));
    const count=exhibits[storyCase][4].length+1;
    const n=Math.min(count-1,Math.floor(progress*count));
-   if(manualAt!==null&&Math.abs(manualAt-offset)<90)return;
-   manualAt=null;
-   if(last!==n){last=n;if(n!==storyIndex)showStory(storyCase,n)}
+   if(n!==storyIndex)showStory(storyCase,n)
+
  }
  function schedule(){if(active&&!frame)frame=requestAnimationFrame(move)}
  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;schedule()}).observe(tour);
  addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
- $('pageList').addEventListener('click',()=>{manualAt=stage.getBoundingClientRect().top-tour.getBoundingClientRect().top});
- $('trio').addEventListener('click',()=>{manualAt=stage.getBoundingClientRect().top-tour.getBoundingClientRect().top;last=-1});
- $('viewAll').onclick=()=>{
-   if($('showCases').getAttribute('aria-expanded')!=='true')$('showCases').click();
-   $('collection').scrollIntoView()
- };
  $('useDeck').onclick=async()=>{
    const i=exhibits.findIndex(s=>s[2]===shown?.label);
    if(i<0)return;

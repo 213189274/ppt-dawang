@@ -396,19 +396,55 @@ box.addEventListener('drop',()=>box.classList.remove('dragging'));
 
  const resultsPath=(id,f)=>!bridge?window.cloud.result(id,f):'/result/'+id+'/'+encodeURIComponent(f);
  async function asFile(item){if(item.blob)return new File([item.blob],item.name,{type:item.blob.type});let r=await fetch(item.url);if(!r.ok)throw Error('上次的文件已失效，请重新上传。');let blob=await r.blob();return new File([blob],item.name,{type:blob.type})}
-const viewer=el('dialog');viewer.id='designViewer';
-viewer.innerHTML='<div><strong>效果图预览</strong><span></span><button aria-label="关闭预览" id="closePreview">关闭 ×</button></div><img alt="当前设计图"><div><button id="imgLeft">← 上一页</button><label><input id="imgUse" type="checkbox"> 选用本页</label><button id="imgRight">下一页 →</button></div>';
+const viewer=el('dialog');viewer.id='designViewer';viewer.setAttribute('aria-label','效果图预览');
+viewer.innerHTML='<div><strong>效果图预览</strong><span aria-live="polite"></span><button aria-label="关闭预览" id="closePreview">关闭 ×</button></div><img alt="当前设计图"><div class="previewRail"><button id="imgLeft" aria-label="上一页">←</button><div id="previewStrip" role="group" aria-label="页面缩略图"></div><button id="imgRight" aria-label="下一页">→</button></div><label><input id="imgUse" type="checkbox"> 选用本页</label>';
 document.body.append(viewer);
-let openSet=[],at=0,confirmedSource='';
-function showPic(items,index){
- if(!items.length)return;openSet=items;at=(index+items.length)%items.length;
- const file=items[at];viewer.querySelector('img').src=file.url;viewer.querySelector('span').textContent=(at+1)+' / '+items.length;
+let openSet=[],at=0,confirmedSource='',swipeStart=null;
+const previewStrip=$('previewStrip'),previewArt=viewer.querySelector('img');
+function showPic(items,index,title){
+ if(!items.length)return;
+ if(items!==openSet||!viewer.open){
+  openSet=items;
+  viewer.querySelector('strong').textContent=title||'效果图预览';
+  previewStrip.replaceChildren();
+  if(items.length>1)items.forEach(({url,label},i)=>{
+   const b=el('button'),im=el('img');
+   b.type='button';b.setAttribute('aria-label','第'+(i+1)+'页'+(label?' · '+label:''));
+   im.alt='';im.loading='lazy';im.src=url;b.append(im);
+   b.onclick=()=>showPic(items,i);previewStrip.append(b)
+  })
+ }
+ at=(index+items.length)%items.length;
+ const file=items[at];previewArt.src=file.url;previewArt.alt=file.label||'第 '+(at+1)+' 页效果图';
+ viewer.querySelector('span').textContent=(at+1)+' / '+items.length;
  $('imgUse').parentElement.hidden=!file.check;$('imgUse').checked=!!file.check?.checked;
- if(!viewer.open)viewer.showModal()
+ previewStrip.parentElement.hidden=items.length<2;
+ if(!viewer.open)viewer.showModal();
+ const keyboardFocus=previewStrip.contains(document.activeElement);
+ [...previewStrip.children].forEach((b,i)=>{
+  b.setAttribute('aria-pressed',i===at);b.tabIndex=i===at?0:-1
+ });
+ const thumb=previewStrip.children[at];
+ if(thumb){
+  if(keyboardFocus)thumb.focus({preventScroll:true});
+  previewStrip.scrollLeft=thumb.offsetLeft+(thumb.offsetWidth-previewStrip.clientWidth)/2
+ }
 }
 $('closePreview').onclick=()=>viewer.close();$('imgLeft').onclick=()=>showPic(openSet,at-1);$('imgRight').onclick=()=>showPic(openSet,at+1);
 $('imgUse').onchange=()=>{const c=openSet[at].check;c.checked=$('imgUse').checked;c.dispatchEvent(new Event('change'))};
-viewer.onkeydown=e=>{if(e.key==='ArrowLeft')$('imgLeft').click();if(e.key==='ArrowRight')$('imgRight').click()};
+viewer.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();e.stopPropagation();
+ showPic(openSet,{ArrowLeft:at-1,ArrowRight:at+1,Home:0,End:openSet.length-1}[e.key])
+};
+previewArt.ontouchstart=e=>{swipeStart=e.touches.length===1?e.touches[0]:null};
+previewArt.ontouchend=e=>{
+ if(!swipeStart)return;
+ const dx=e.changedTouches[0].clientX-swipeStart.clientX,dy=e.changedTouches[0].clientY-swipeStart.clientY;
+ swipeStart=null;
+ if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5)showPic(openSet,at+(dx<0?1:-1))
+};
+viewer.onclose=()=>{previewStrip.replaceChildren();previewArt.removeAttribute('src');openSet=[]};
 
 function readPages(text){
  try{
@@ -1127,19 +1163,28 @@ if(typeof publicExamples!=='undefined'&&$('caseCollection')){
   $('collection').hidden=!expanded;
   if(!expanded&&location.hash==='#collection')history.replaceState(null,'','#featured');
   const results=publicExamples.filter(e=>!k||e.lane===k);
-  more.hidden=results.length<=3;
-  more.textContent=expanded?'收起案例 ↑':'查看全部 '+results.length+' 个案例 ↓';
+  const toggle=$('viewAll');
+  toggle.setAttribute('aria-expanded',String(expanded));
+  toggle.querySelector('span').textContent=expanded?'一键收起':'查看更多';
+  more.textContent='一键收起';
   more.setAttribute('aria-expanded',String(expanded));
-  more.onclick=()=>{
+  toggle.onclick=()=>{
    renderCollection(k,!expanded);
-   (expanded?$('featured'):$('collection')).scrollIntoView({block:'start'})
+   if(!expanded&&$('collection').getBoundingClientRect().top>innerHeight-140){
+     $('featured').scrollIntoView({block:'start',behavior:'instant'})
+   }
+  };
+  more.onclick=()=>{
+   renderCollection(k,false);
+   $('featured').scrollIntoView({block:'start',behavior:'instant'});
+   toggle.focus({preventScroll:true})
   };
   list.replaceChildren();
   for(const b of filterButtons)b.setAttribute('aria-pressed',String(k===b.dataset.kind));
   for(const entry of expanded?results:[])list.append(exampleCard(entry))
  }
  function exampleCard(entry,fromLibrary=false){
-   const {lane:key,pages,title,scene,lead}=entry,card=el('article'),hero=btn('',()=>showPic(pages,atPage)),im=el('img'),strip=el('div',null,'sampleStrip');
+   const {lane:key,pages,title,scene,lead}=entry,card=el('article'),hero=btn('',()=>showPic(pages,atPage,title)),im=el('img'),strip=el('div',null,'sampleStrip');
    let atPage=0;
    hero.className='sampleHero';hero.setAttribute('aria-label','放大查看'+title);im.loading='lazy';hero.append(im);
    function select(i){
@@ -1227,6 +1272,8 @@ window.useExample=async(k,task=activeMode||'studio')=>{
  if(key!==space)return;
  await window.materialIntake.intake(files);
  if(key!==space)return;
+ const sample=publicExamples.find(e=>e.title===d.label);
+ if(sample){setLane(sample.lane);typedLane='';paintLane();showRoute()}
  say('已带入《'+d.label+'》的 '+d.pages.length+' 页示例。请核对材料和提示词，再确认制作。');
  box.scrollIntoView({block:'center'});ask.focus({preventScroll:true})
 };

@@ -423,7 +423,7 @@ class Handler(BaseHTTPRequestHandler):
                 if p.suffix.lower() in ('.png','.jpg','.jpeg','.webp'):return self.send(p.read_bytes(),mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
                 return self.send(p.read_bytes(),'application/octet-stream',attachment=True)
         public_deck=re.fullmatch(r'/decks/(?:0[1-9]|[12][0-9]|30)\.pptx',path)
-        if path not in ('/light.webm', '/vendor/title.woff2', '/field.webm', '/ocean.webm', '/village.webm', '/satellite.webm', '/vase.webm') and not public_deck and not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|png|svg|txt)',path):return self.send_error(404)
+        if path not in ('/light.webm', '/vendor/title.woff2', '/field.webm', '/ocean.webm', '/village.webm', '/satellite.webm', '/vase.webm', '/reading.webm', '/paper.webm') and not public_deck and not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|png|svg|txt)',path):return self.send_error(404)
         p=(DOC/path[1:]).resolve()
         if not p.is_relative_to(DOC.resolve()) or not p.is_file():return self.send_error(404)
         data=p.read_bytes()

@@ -86,7 +86,7 @@ const exhibits=[
  ]
 ];
 // Feature complete collections only. Keep the three original decks in their original order.
-const featureSets=publicExamples.slice(0,3).filter(e=>e.pages.length===3);
+const featureSets=['sample-cover28.jpg','sample-cover27.jpg','sample-cover03.jpg'].map(name=>publicExamples.find(e=>e.pages[0].name===name));
 for(const {pages,title,scene,lead} of featureSets){
  const key=p=>p.name.slice(0,-4);
  exhibits.push([key(pages[0]),scene,title,lead,pages.slice(1).map(p=>[key(p),p.label,p.copy])])
@@ -95,8 +95,16 @@ const originalArt=key=>key+((typeof window.localBridge==='string'&&/^(field|ocea
 const getImg=key=>{let img=new Image();img.src=originalArt(key);return img};
 const fronts=exhibits.map(v=>getImg(v[0]));
 let slideNo=0,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
+const featureTitles=['竹里有光','稻田巡诊','深蓝滑翔','旧厂书房','纸墨实验','东方花器'];
+const movieNames=['light','field','ocean','reading','paper','vase'];
+const featureGenres=exhibits.map(([,scene,title])=>{
+ const item=publicExamples.find(e=>e.title===title);
+ const genre={contest:'竞赛答辩',research:'科研学术',design:'设计展示'}[item?.lane];
+ return genre?genre+' · '+item.scene:scene
+});
 function poster(k){
- slideNo=k;let a=exhibits[k];$('project').textContent=['竹里有光','稻田巡诊','深蓝滑翔','乡村文旅','低轨卫星','东方花器'][k]||a[2];
+ slideNo=k;let a=exhibits[k];$('project').textContent=a[2];
+ $('top').dataset.scene=movieNames[k];$('heroGenre').textContent=featureGenres[k];
  $('work').setAttribute('aria-label','查看'+a[2]+'完整作品');
  [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
  [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
@@ -107,11 +115,11 @@ exhibits.forEach((s,i)=>{
  const v=el('video',null,'featureFilm');
  v.muted=v.defaultMuted=v.playsInline=true;
  v.preload='none';v.setAttribute('aria-hidden','true');
- const key=['light','field','ocean','village','satellite','vase'][i];
- v.dataset.movie=key+'.webm?v=2.6.1';
+ const key=movieNames[i];
+ v.dataset.movie=key+'.webm?v=2.6.4';
  v.dataset.cover=i?'key-'+key+'-wide.jpg':'key-lamp.jpg?v=2.6.1';
  $('wall').append(v);
- let item=el('button',s[2]);item.onclick=()=>showStory(i,0);$('trio').append(item)
+ let item=el('button',featureTitles[i]||s[2]);item.title=s[2];item.onclick=()=>selectStory(i,0);$('trio').append(item)
 });
 poster(0);
 $('prevHero').onclick=()=>{poster((slideNo+fronts.length-1)%fronts.length)};
@@ -143,16 +151,47 @@ const storyTips=[
  ['从一盏竹编餐灯出发，看材料怎样影响用餐时的光线。','一处编得紧，一处编得松。看光从哪里漏出来，就知道为什么。','从选篾到收边，顺着手上的动作看灯罩怎样定形。','坐在桌边试一试。看得清菜吗？看得见对面的人吗？墙上的光影晃不晃眼？','灯泡相同，高度不变。只换灯罩，比较三种编织密度下的光线。'],
  ['先让人看清设备，再讲它在水下能测什么。','沿着海面往下看，水温随深度变化。右侧曲线只演示读图方式。','顺着航迹看浮力怎么变，再放大机翼解释前进的原因。','温度和压力用同一只时钟记录，才能把每次测温和水深对应起来。','把布放前、观测中和回收后要查的事排在同一条时间线上。']
 ];
+function selectStory(k,n){
+ showStory(k,n);
+ // Keep the next wheel gesture aligned with the page selected by hand.
+ const tour=$('story'),stage=$('spread'),travel=tour.offsetHeight-stage.offsetHeight;
+ if(travel<40)return;
+ const start=tour.getBoundingClientRect().top+scrollY-parseFloat(getComputedStyle(stage).top);
+ const count=exhibits[k][4].length+1;
+ scrollTo({top:start+travel*(n+.5)/count,behavior:'instant'})
+}
 function showStory(k,n){$('exampleTarget')?.remove();
  let [key,scene,topic,label,rows]=exhibits[k],all=[[key,topic,label],...rows];
  n=Math.min(n,all.length-1);storyCase=k;storyIndex=n;
- let [id,title]=all[n];if(k>=3&&n)title=topic+" · "+title;$('inside').src=originalArt(id);$('inside').alt=title;
- $('storyTitle').textContent=title;$('storyText').textContent=k<3?storyTips[[1,0,2][k]][n]:all[n][2];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
+ let [id,title]=all[n];if(k>=3&&n)title=[
+  ['','保留高窗，分开动静区域','高窗下的一排阅读桌'],
+  ['','怎样比较两种纸的吸墨性？','一滴墨的扩散过程'],
+  ['','瓶口、肩线与底足','一枝银杏，三种姿态']
+ ][k-3]?.[n]||title;
+ $('inside').src=originalArt(id);$('inside').alt=title;
+ $('storyTitle').textContent=title;$('storyText').textContent=k<3?storyTips[[1,0,2][k]][n]:[
+   [null,'用书架隔开阅读区，活动区靠近入口。对比日常阅读和周末分享的两种布置。','沿窗留出安静座位，中间布置共享长桌，入口留给交流。'],
+   [null,'固定光照、滴量和拍摄距离，按相同时间间隔记录墨迹边缘。','对比刚滴下、扩散中和干燥后的轮廓，观察纤维方向与墨迹长短轴的关系。'],
+   [null,'窄口收拢枝条，缓肩让光线沿弧面落下，宽底托住偏向一侧的花枝。','细口直插、敞口斜插、宽腹低插，比较枝叶与瓶身的重心。']
+ ][k-3]?.[n]||all[n][2];$('folioType').textContent=featureGenres[k];
+ $('tourCount').textContent=pad(n+1)+' / '+pad(all.length);
+ $('story').dataset.theme=key;
  [...$('trio').children].forEach((b,i)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)});
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    for(const id of ['inside','storyTitle','storyText'])$(id).animate([{opacity:.4,transform:'translateY(15px)'},{opacity:1,transform:'none'}],{duration:390,easing:'ease-out'})
  }
- $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
+ const list=$('pageList');
+ if(list.dataset.exhibit!==key){
+   list.replaceChildren();list.dataset.exhibit=key;
+   all.forEach(([name,caption],j)=>{
+     const b=el('button'),im=getImg(name);
+     im.alt='';im.decoding='async';b.append(im);b.title=caption;
+     b.setAttribute('aria-label',topic+'第'+(j+1)+'页');
+     b.onclick=()=>selectStory(k,j);list.append(b)
+   })
+ }
+ [...list.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n))
+
 }
 showStory(0,0);
 $('bigPicture').onclick=()=>showDeck(storyCase,storyIndex);
@@ -161,7 +200,15 @@ $('work').onclick=$('viewWork').onclick=()=>showDeck(slideNo,0);
 async function showDeck(k,j,project=false){
  let token=++storyStamp;
  try{let d=await exhibit(k);if(token!==storyStamp)return;shown=d}catch{$('viewWork').textContent='图片未载入，请重试';return}
- $('slides').replaceChildren();shown.pages.forEach((p,i)=>{let b=el('button');b.append(preview(p));b.setAttribute('aria-label','案例第'+(i+1)+'页');b.onclick=()=>present(i);$('slides').append(b)});present(j);$('showcase').showModal();if(project)startProjection()
+ const rail=$('slides');
+ rail.replaceChildren();
+ shown.pages.forEach((p,i)=>{
+   const b=el('button');b.append(preview(p));b.title=p.heading;
+   b.setAttribute('aria-label','案例第'+(i+1)+'页');
+   b.onclick=()=>present(i);rail.append(b)
+ });
+ present(j);$('showcase').showModal();if(project)startProjection()
+
 }
 
 async function exhibit(k){
@@ -173,8 +220,20 @@ async function exhibit(k){
 function present(j){
  if(chosenSlide!==j&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  $('board').animate([{opacity:.55,transform:'translateX('+(chosenSlide<j?22:-22)+'px)'},{opacity:1,transform:'none'}],{duration:280});
- chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);const board=$('board');board.width=shown.pages[j].art.naturalWidth||1672;board.height=shown.pages[j].art.naturalHeight||941;render(shown.pages[j],board);$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
+ chosenSlide=j;
+ const {art,heading}=shown.pages[j],board=$('board'),count=pad(j+1)+' / '+pad(shown.pages.length);
+ $('showcase').style.setProperty('--current-art','url("'+art.src+'")');
+ $('viewerCount').textContent=$('screenCount').textContent=count;
+ board.width=art.naturalWidth||1672;board.height=art.naturalHeight||941;
+ board.setAttribute('aria-label',heading);render(shown.pages[j],board);
+ $('showName').textContent=$('showName').title=shown.label;
+ [...$('slides').children].forEach((b,i)=>{
+   b.classList.toggle('on',i===j);b.setAttribute('aria-pressed',i===j)
+ })
+}
 
+$('viewerPrev').onclick=()=>advance(-1);
+$('viewerNext').onclick=()=>advance(1);
 $('exitWork').onclick=()=>$('showcase').close();
 $('saveWork').onclick=async()=>{let d=shown;$('saveWork').disabled=true;try{save(await doc(d),d.label+'.pptx')}finally{$('saveWork').disabled=false}};
 
@@ -204,6 +263,16 @@ $('stopDeck').onclick=stopProjection;
 $('deckPrev').onclick=()=>advance(-1);
 $('deckNext').onclick=()=>advance(1);
 theatre.addEventListener('close',stopProjection);
+let wheelSum=0,lastWheel=0,flipped=0;
+theatre.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||!theatre.open||theatre.scrollHeight>theatre.clientHeight+1)return;
+ const now=performance.now(),dy=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(now-lastWheel>160||Math.sign(dy)!==Math.sign(wheelSum))wheelSum=0;
+ lastWheel=now;
+ if(now-flipped<430)return;
+ wheelSum+=dy*(e.deltaMode===1?25:e.deltaMode===2?200:1);
+ if(Math.abs(wheelSum)>=58){advance(Math.sign(wheelSum));wheelSum=0;flipped=now}
+},{passive:true});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)stopProjection()});
 theatre.addEventListener('pointermove',revealPanel);
 theatre.addEventListener('focusin',revealPanel);
