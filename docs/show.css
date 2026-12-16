@@ -1,4 +1,4 @@
-@font-face{font-family:Woven;src:url(vendor/title.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Woven;src:url(vendor/title.woff2?v=91749c185478) format("woff2");font-weight:200 900;font-display:swap}
 :root{--paper:Woven,"Songti SC","SimSun",serif;--blue:#055bf4;--ink:#101c2c;--head:clamp(68px,5.65vw,90px)}
 html{scroll-padding-top:var(--head)}
 header .bar{width:94%;max-width:none;gap:2.1vw}
