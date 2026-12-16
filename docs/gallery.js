@@ -85,11 +85,13 @@ const exhibits=[
   ]
  ]
 ];
-const getImg=key=>{let img=new Image();img.src=key+'.jpg';return img};
+const originalArt=key=>key+((typeof window.localBridge==='string'&&/^(field|ocean)[1-4]?$/.test(key)&&window.losslessGallery)?'.png':'.jpg');
+const getImg=key=>{let img=new Image();img.src=originalArt(key);return img};
 const fronts=exhibits.map(v=>getImg(v[0]));
 let slideNo=0,play=motion,shown=null,chosenSlide=0,storyCase=0,storyIndex=2,storyStamp=0;
 function poster(k){
  slideNo=k;let a=exhibits[k];$('project').textContent=a[1]+'   /   '+a[2];
+ $('wall').style.setProperty('--hero-art','url("'+fronts[k].src+'")');
  [...$('wall').children].forEach((img,i)=>img.classList.toggle('active',i===k));
  [...$('reel').children].forEach((b,i)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})
 }
@@ -111,7 +113,7 @@ const storyTips=[
 function showStory(k,n){$('exampleTarget')?.remove();
  let [key,scene,topic,label,rows]=exhibits[k],all=[[key,topic,label],...rows];
  n=Math.min(n,all.length-1);storyCase=k;storyIndex=n;
- let [id,title]=all[n];$('inside').src=id+'.jpg';$('inside').alt=title;
+ let [id,title]=all[n];$('inside').src=originalArt(id);$('inside').alt=title;
  $('storyTitle').textContent=title;$('storyText').textContent=storyTips[[1,0,2][k]][n];$('folioType').textContent=topic+'   /   '+pad(n+1)+' — '+pad(all.length);
  [...$('trio').children].forEach((b,i)=>{b.classList.toggle('active',i===k);b.setAttribute('aria-pressed',i===k)});
  $('pageList').replaceChildren();all.forEach(([name,caption],j)=>{let b=el('button',pad(j+1));b.title=caption;b.setAttribute('aria-label',topic+'第'+(j+1)+'页');b.setAttribute('aria-pressed',j===n);b.onclick=()=>showStory(k,j);$('pageList').append(b)})
@@ -132,7 +134,7 @@ async function exhibit(k){
  await Promise.all(pages.map(p=>p.art.decode()));
  return {label:topic,pages}
 }
-function present(j){chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);render(shown.pages[j],$('board'));$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
+function present(j){chosenSlide=j;$('showcase').style.setProperty('--current-art','url("'+shown.pages[j].art.src+'")');$('screenCount').textContent=pad(j+1)+' / '+pad(shown.pages.length);const board=$('board');board.width=shown.pages[j].art.naturalWidth||1672;board.height=shown.pages[j].art.naturalHeight||941;render(shown.pages[j],board);$('showName').textContent=shown.label+'   /   '+pad(j+1)+' · '+pad(shown.pages.length);[...$('slides').children].forEach((b,i)=>b.classList.toggle('on',i===j))}
 
 $('exitWork').onclick=()=>$('showcase').close();
 $('saveWork').onclick=async()=>{let d=shown;$('saveWork').disabled=true;try{save(await doc(d),d.label+'.pptx')}finally{$('saveWork').disabled=false}};

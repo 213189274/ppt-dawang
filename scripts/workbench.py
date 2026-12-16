@@ -11,22 +11,23 @@ import local_history as journal,desktop_link
 import providers,gpt_settings,local_api,preview_files,layers
 MODES={'full','image','iterate','rebuild','tech','refine','restyle','part','contest','assets','script','quality','papers'}
 def index():
+    import directions
     data=[];seen=set()
-    def append(pic,kind,scene,tag,layout,search,checked=False,form='',next_task=''):
+    def append(pic,kind,scene,tag,layout,search,checked=False,form='',next_task='',title=''):
         rel=''
         if pic:
             if pic in seen and not checked:return
             seen.add(pic);rel=secrets.token_hex(12);PHOTOS[rel]=pic
-        data.append(dict(pic=rel,kind=kind,scene=scene,tag=tag,layout=layout,search=search,checked=checked,form=form,nextTask=next_task))
+        data.append(dict(pic=rel,title=title,kind=kind,scene=scene,tag=tag,layout=layout,search=search,checked=checked,form=form,nextTask=next_task))
     m=HOME/'page-patterns.json'
     if m.exists() and (ROOT/'local-material-library').is_dir():
         rows=json.loads(m.read_text('utf8'))['rows']
         roles={r['path']:r['task'] for r in rows}
         for r in rows:
-            append(r['path'],'PPT',r['scene'],r['task'],r['note'],r['content'],True,r['form'],roles.get(r['next'],''))
+            append(r['path'],'PPT',r['scene'],r['task'],r['note'],r['content'],True,r['form'],roles.get(r['next'],''),Path(r['path']).parent.name)
     for f in ['candidates.tsv','articles.tsv']:
         for r in read(ROOT/'local-material-library'/f):
-            append('local-material-library/'+r['页图'] if f=='candidates.tsv' else '',r['材料类型'],r['使用场景'],r['页型'],r['布局与证据'],(r['标题']+' '+r['页面内容']+' '+r['检索正文'])[:800])
+            append('local-material-library/'+r['页图'] if f=='candidates.tsv' else '',r['材料类型'],r['使用场景'],r['页型'],r['布局与证据'],(r['标题']+' '+r['页面内容']+' '+r['检索正文'])[:800],title=r['标题'])
     for r in read(ROOT/'2026-12-13-wechat-ppt/同作者网站案例/all-image-index.tsv'):
         append('2026-12-13-wechat-ppt/'+r['页图'],'PPT','综合','内容页','',r['网页标题'])
     if (HOME/'cases.sqlite3').exists():
@@ -44,7 +45,7 @@ def index():
         from task_methods import EXAMPLES
         for img,title,scene,task,body in EXAMPLES:
             append(DOC/(img+'.jpg'),'PPT',scene,task,body,title+' '+body)
-    return json.dumps(data,ensure_ascii=False).encode()
+    return json.dumps(directions.catalog(data,PHOTOS,ROOT,HOME),ensure_ascii=False).encode()
 def accept(info):
     import tkinter as tk
     from tkinter import messagebox
@@ -69,8 +70,14 @@ def unpack(payload):
     for f in payload['files']:
         name=Path(f['name']).name;ext=Path(name).suffix.lower()
         if ext not in EXT or len(name)>200 or any(ord(c)<32 for c in name):raise ValueError()
-        blobs.append((name,ext,base64.b64decode(f['data'],validate=True)))
+        if f.get('token'):
+            import attachment_sync
+            data=attachment_sync.read(f['token'],ext)
+            if payload.get('writer'):f['data']=base64.b64encode(data).decode()
+        else:data=base64.b64decode(f['data'],validate=True)
+        blobs.append((name,ext,data))
     if payload['mode'] in ('iterate','rebuild') and not any(e in {'.png','.jpg','.webp','.jpeg','.pdf','.pptx'} for _,e,_ in blobs):raise ValueError()
+    if sum(len(x[2]) for x in blobs)>125829120:raise ValueError()
     return blobs
 FINAL_MODES={'full','rebuild','tech','refine','restyle','part','contest'}
 def reference_files(payload):
@@ -90,15 +97,10 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
     job=JOBS[uid];out=folder/'output'
     try:
         if job.get('localQuality'):
-            import pptx_compress,pptx_image_quality,review_gate
-            src=folder/'input-01.pptx';dst=out/'检查副本.pptx'
-            job['status']='正在本机核对图片和受保护的媒体。'
-            audit=pptx_image_quality.inspect_images(src)
-            report=pptx_compress.compress_pptx(src,dst,max_mb=job['maxMB'])
-            (out/'图片检查.md').write_text(pptx_image_quality.markdown_report(audit),'utf8')
-            (out/'压缩报告.md').write_text(pptx_compress.markdown_report(report),'utf8')
-            job['approved']={f.name:review_gate.digest(f) for f in out.iterdir()}
-            job['status']=('达到体积目标。' if report['target_met'] else '未达到体积目标，保留安全副本。')+f"原文件 {src.stat().st_size/1e6:.2f} MB，副本 {dst.stat().st_size/1e6:.2f} MB。请核对画面。"
+            import batch_quality,review_gate
+            inputs=[(name,folder/f'input-{i:02d}.pptx') for i,name in enumerate(job.get('qualityNames',['原稿']),1)]
+            job['status']=batch_quality.check(inputs,out,job['maxMB'],lambda msg:job.update(status=msg))
+            job['approved']={f.name:review_gate.digest(f) for f in out.iterdir() if f.is_file()}
             return
         if command and job.get('final') and not baselines and not job.get('layered'):
             inputs=list(folder.glob('input-*.pptx'))
@@ -120,6 +122,10 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
         elif provider=='codex' and job.get('sync'):
             desktop_link.run(folder,prompt,job,job.get('resume'),lambda:journal.save(uid,job))
         else:providers.run_agent(provider,command,folder,prompt,options,capture=job.get("capture",False))
+        if job.get("intakeError"):return
+        if job.get('capture'):
+            job['status']='连接中断，已找回本轮部分原图，请核对缺页。' if job.get('partialOutput') else '已收到 GPT Image 逐页效果图，请检查后选用。' if job.get('imageProof') else '出图失败，未收到本轮 GPT Image 原图。已保留材料，请在本对话继续。'
+            return
         if job.get('proof'):return
         if job.get('preview') and not job.get('layered') and any(f.suffix.lower()=='.pptx' for f in out.iterdir()):
             job['status']='本轮未确认设计，保留过程稿，不交付 PPTX。'
@@ -183,7 +189,7 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
         with desktop_link.LOCK:desktop_link.ACTIVE.pop(uid,None)
         job['steerable']=False
         try:
-            if job.get('capture'):preview_files.mark(out)
+            if job.get('capture') and job.get('imageProof'):preview_files.mark(out,job['imageProof'])
         finally:finish(uid,job)
 def execute_api(uid,payload,out,writer,artist):
     import model_tasks,review_gate
@@ -211,6 +217,15 @@ def submit(payload):
         import practice
         local=provider=='codex' and not payload.get('writer') and payload.get('consent')=='run-selected-material'
         feature=payload.get('task') or payload.get('mode')
+        import directions
+        lane=payload.get('lane','')
+        if not isinstance(lane,str) or lane and lane not in directions.NAMES:raise ValueError()
+        if payload['mode'] in FINAL_MODES-{'rebuild'} or (payload['mode'] in ('assets','script','papers') and feature!='chat'):
+            return 409,dict(error='请刷新工作台，先使用 GPT Image 逐页出图。')
+        if payload['mode'] in ('image','iterate'):
+            if not local or payload.get('requireImage') is not True or not payload.get('thread'):
+                return 409,dict(error='本机设计仅使用已登录的 GPT Image。请连接本机 ChatGPT 后重试。')
+            payload['previewOnly']=True
         advice=journal.lessons() if local else ''
         if isinstance(feature,str) and feature in practice.TASKS:
             advice+='\n'+practice.brief(feature,local,payload.get('skipReference') is not True)
@@ -220,17 +235,23 @@ def submit(payload):
                 except (ValueError,OSError,KeyError):pass
             if payload.get('group')=='studio' and feature!='studio':
                 advice+='\n'+practice.brief('studio',False,False)
+        advice+='\n'+directions.spec(lane,feature)
+        if local and payload.get('requireImage') and not payload.get('skipReference'):
+            try:
+                import layout_advisor
+                advice+='\n'+layout_advisor.brief(str(payload.get('source',''))[:7000]+'\n'+str(payload.get('request','')))
+            except (ImportError,OSError,ValueError,KeyError):pass
         if payload.get('writer') and advice:payload['text']=advice+'\n'+payload['text']
         quality=provider=='codex' and payload['mode']=='quality' and payload.get('direct') is True
         if quality:
-            if len(files)!=1 or files[0][1]!='.pptx':return 400,dict(error='请只添加一份需要检查的 PPTX。')
+            if not files or any(ex!='.pptx' for _,ex,_ in files):return 400,dict(error='请添加需要检查的 PPTX，可一次添加多份。')
             limit=payload.get('maxMB',50)
             if type(limit) not in (int,float) or not 0<limit<=10000:raise ValueError()
             uid=uuid.uuid4().hex;folder=HOME/'jobs'/uid;out=folder/'output'
             if payload.get('consent')!='run-selected-material':raise ValueError()
             out.mkdir(parents=True,exist_ok=False)
-            (folder/'input-01.pptx').write_bytes(files[0][2])
-            JOBS[uid]=dict(output=str(out),task='quality',localQuality=True,maxMB=limit,final=True,approved={},status='正在本机检查 PPTX',running=True)
+            for i,(_,_,raw) in enumerate(files,1):(folder/f'input-{i:02d}.pptx').write_bytes(raw)
+            JOBS[uid]=dict(output=str(out),task='quality',localQuality=True,qualityNames=[n for n,_,_ in files],maxMB=limit,final=True,approved={},status='正在本机检查 PPTX',running=True)
             if HOME==journal.HOME:journal.begin(uid,payload,files,JOBS[uid])
             threading.Thread(target=execute,args=(uid,folder,'',None,provider,None,[]),daemon=True).start();started=True
             return 200,dict(id=uid)
@@ -276,8 +297,8 @@ def submit(payload):
         purpose=feature if command and feature in METHODS else payload['mode']
         ref,example,method,check=METHODS[purpose]
         support='任务规范 '+str(D/'references'/(ref+'.md'))+'。核验 '+check
-        if '本次仅使用用户材料' not in text and '本次不使用任何案例' not in text:
-            support+='\n'+method+' 公开参考页 '+str(D/'docs'/(example+'.jpg'))+'。只参考表达方式。'
+        if payload.get('shareReference') and payload.get('caseIds'):
+            support+='\n'+method+' 只参考本轮所选案例的表达方式。'
         baselines={}
         if command:
             import review_gate
@@ -286,7 +307,7 @@ def submit(payload):
             # In independent mode compare reconstruction against the user-approved images.
             if payload['mode']=='rebuild' and payload.get('confirmed') is True:
                 sources.extend(folder/n for n,_ in manifest if n.endswith(('.png','.jpg','.jpeg','.webp')))
-            if payload.get('skipReference') is not True and (DOC/(example+'.jpg')).is_file():sources.append(DOC/(example+'.jpg'))
+
             baselines=review_gate.save_baselines(sources,folder/'reference-layouts.json')
             # Only explicit permission permits copies of selected reference images in a model job.
             for pic in sources:
@@ -316,10 +337,12 @@ def submit(payload):
         layered=bool(command) and payload['mode']=='rebuild' and payload.get('nativeLayers') is True and len(layers.sources(folder))>0 and all(ext in ('.jpg','.jpeg','.png','.webp') for name,ext,blob in files)
         if layered:prompt=rules+'\n'+support+'\n'+text+'\n'+layers.prompt(len(files))
         JOBS[uid]=dict(output=str(out),layered=layered,task=purpose,discussion=feature=='chat',requireImage=payload.get('requireImage') is True,capture=provider=='codex' and payload['mode'] in ('image','iterate'),preview=payload.get('previewOnly') is True,final=bool(command and payload['mode'] in FINAL_MODES),approved={},engine=label,status=label+' 正在处理',running=True)
+        JOBS[uid]['lane']=lane
+        if not journal.LIVE and JOBS[uid]['capture']:JOBS[uid]['ephemeral']=True
         if feature=='chat':
             prompt=rules+'\n这轮仅讨论当前修改建议。回答用户的问题，保留已有内容，不创建成品，不调用 Image。\n'+text
         if advice:prompt=advice+'\n'+prompt
-        JOBS[uid]['sync']=bool(provider=='codex' and payload.get('thread') and journal.LIVE)
+        JOBS[uid]['sync']=bool(provider=='codex' and payload.get('thread') and (journal.LIVE or JOBS[uid]['capture']))
         if HOME==journal.HOME:journal.begin(uid,payload,files,JOBS[uid])
         threading.Thread(target=execute,args=(uid,folder,prompt,command,provider,key,pages,options,baselines),daemon=True).start();started=True
         return 200,dict(id=uid)
@@ -332,7 +355,7 @@ class Handler(BaseHTTPRequestHandler):
     def send(self,data,mime='application/json',status=200,attachment=False):
         if not isinstance(data,bytes):data=json.dumps(data,ensure_ascii=False).encode()
         self.send_response(status);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(data)));self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://commons.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+        self.send_header('Cache-Control','no-store');self.send_header('Cross-Origin-Resource-Policy','same-origin');self.send_header('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: https://commons.wikimedia.org https://upload.wikimedia.org; img-src 'self' blob: data: https://upload.wikimedia.org https://thumb.wikimedia.org; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
         if attachment:self.send_header('Content-Disposition','attachment')
         self.end_headers();self.wfile.write(data)
     def allowed(self):
@@ -342,7 +365,7 @@ class Handler(BaseHTTPRequestHandler):
         path=unquote(urlsplit(self.path).path)
         if path=='/':path='/index.html'
         if path=='/workbench-status.json':return self.send(dict(app='ppt-dawang',revision=self.server.revision,instance=self.server.instance,session=bool(local_api.public()['profiles']) or any(j.get('running') for j in JOBS.values())))
-        if path=='/local.js':return self.send(('window.localBridge='+json.dumps(KEY)+';window.offlineVoice='+json.dumps(__import__('offline_voice').available())).encode(),'text/javascript')
+        if path=='/local.js':return self.send(('window.localBridge='+json.dumps(KEY)+';window.losslessGallery='+json.dumps(all((DOC/(k+i+'.png')).is_file() for k in ('field','ocean') for i in ('','1','2','3','4')))+';window.offlineVoice='+json.dumps(__import__('offline_voice').available())+';window.systemVoice='+json.dumps(__import__('system_voice').available())).encode(),'text/javascript')
         if path=='/keys' and secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send(local_api.public())
         if path=='/settings.json':
             if not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
@@ -356,6 +379,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 _,_,uid,name=path.split('/')
                 if not re.fullmatch('slide-[0-9]{3,5}-[0-9]{2}.jpg',name):raise ValueError()
+                if journal.removed(uid):return self.send_error(404)
                 base=journal.folder(uid)/'original-index'
                 image=base/name
                 if image.resolve()!=image or not image.is_file() or image.stat().st_size>5000000:raise ValueError()
@@ -364,10 +388,17 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith(('/progress/','/result/')):
             args=path.split('/');job=JOBS.get(args[2])
             if job is None:
+                if journal.removed(args[2]):return self.send_error(404)
                 job=journal.get(args[2]) or preview_files.reopen(HOME,args[2])
                 if job:JOBS[args[2]]=job
             if not job:return self.send_error(404)
             out=Path(job['output']);allowed=[p.name for p in out.glob('*') if p.is_file() and not p.is_symlink() and p.resolve().parent==out and p.suffix.lower() in EXT|{'.zip','.json'}]
+            if job.get('capture') and job.get('requireImage'):
+                proof=job.get('imageProof',{})
+                if not job.get('running') and 'finalImages' not in job:
+                    job['finalImages']=preview_files.final_selection(proof,job.get('codexThread'),job.get('response',''))
+                allowed=[n for n in allowed if n=='说明.txt' or n in proof]
+                if args[1]=='result' and len(args)==4 and args[3] in proof and (args[3] not in allowed or preview_files.digest(out/args[3])!=proof[args[3]]):return self.send_error(409)
             if job.get('reopened'):
                 passed=job['reopened']
                 allowed=[f for f in allowed if f in passed]
@@ -384,17 +415,28 @@ class Handler(BaseHTTPRequestHandler):
                 p=out/args[3]
                 if p.suffix.lower() in ('.png','.jpg','.jpeg','.webp'):return self.send(p.read_bytes(),mimetypes.guess_type(p.name)[0] or 'application/octet-stream')
                 return self.send(p.read_bytes(),'application/octet-stream',attachment=True)
-        if not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|svg|txt)',path):return self.send_error(404)
+        if not re.fullmatch(r'/(vendor/)?[A-Za-z0-9._-]+\.(html|js|mjs|css|jpg|png|svg|txt)',path):return self.send_error(404)
         p=(DOC/path[1:]).resolve()
         if not p.is_relative_to(DOC.resolve()) or not p.is_file():return self.send_error(404)
         data=p.read_bytes()
         if path=='/index.html':data=local_index_html()
         self.send(data,'text/javascript' if p.suffix in ['.js','.mjs'] else mimetypes.guess_type(str(p))[0] or 'application/octet-stream')
     def do_POST(self):
-        if not self.allowed() or self.path not in ('/job','/keys','/history','/steer','/dictate') or self.headers.get('Origin')!='http://'+self.server.addr or not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
+        if not self.allowed() or self.path not in ('/material','/job','/keys','/history','/steer','/dictate','/system-voice') or self.headers.get('Origin')!='http://'+self.server.addr or not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length',0))
-            if not 0<size<=170000000:raise ValueError()
+            if not 0<size<=180000000:raise ValueError()
+            if self.path=='/material':
+                import attachment_sync
+                ext=self.headers.get('X-Extension')
+                if ext not in EXT or size>125829120:raise ValueError()
+                data=self.rfile.read(size)
+                if len(data)!=size:raise ValueError()
+                return self.send(attachment_sync.stage(ext,data))
+            if self.path=='/system-voice':
+                if size>256:raise ValueError()
+                import system_voice
+                return self.send(system_voice.handle(json.loads(self.rfile.read(size))))
             if self.path=='/dictate':
                 import offline_voice
                 if not 2000<=size<=2400000 or size%2:raise ValueError()
@@ -427,6 +469,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(dict(ok=True))
                 return self.send(local_api.change(info))
             code,result=submit(json.loads(self.rfile.read(size)));self.send(result,status=code)
+        except ValueError as e:
+            if str(e)=='expired':return self.send(dict(error='附件缓存已失效。'),status=410)
+            self.send(dict(error='请核实本轮材料和任务设置。'),status=400)
         except Exception:self.send(dict(error='未能提交。请检查文件、任务说明和本机确认窗口。'),status=400)
 DEFAULT_PORT=5760
 
@@ -513,6 +558,8 @@ def main():
         import project_results
         project_results.start()
         srv.index=index()
+        import visual_study
+        visual_study.start(ROOT,HOME)
         open_url(srv.server_port)
         srv.serve_forever()
 if __name__=='__main__':main()

@@ -21,6 +21,7 @@ DEFAULTS={
  'Google Gemini':('chat','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'),
  'DeepSeek':('chat','https://api.deepseek.com/chat/completions'),
  'Claude · Messages':('messages','https://api.anthropic.com/v1/messages'),
+ '火山方舟 · Seedream':('image','https://ark.cn-beijing.volces.com/api/v3/images/generations'),
  'OpenAI · Image':('image','https://api.openai.com/v1/images/generations')
 }
 def endpoints():

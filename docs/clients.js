@@ -10,6 +10,7 @@ const clients={
 };
 const ideas={
  'OpenAI · Responses':['gpt-5','gpt-5-mini','gpt-4.1'],'OpenAI · Chat Completions':['gpt-4.1','gpt-4.1-mini'],
+ '火山方舟 · Seedream':['doubao-seedream-4-5-251128'],
  'OpenAI · Image':['gpt-image-1.5','gpt-image-1'],'DeepSeek':['deepseek-v4-pro','deepseek-v4-flash','deepseek-chat','deepseek-reasoner'],
  'Kimi · 月之暗面':['kimi-k2.5','kimi-k2-thinking'],'小米 MiMo':['mimo-v2-pro','mimo-v2-flash'],
  '中国电信 · 星辰 TeleChat3-438B-A24B':['TeleChat3-438B-A24B'],

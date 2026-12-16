@@ -40,7 +40,8 @@ class Settings(unittest.TestCase):
         import connect_cases
         from contextlib import closing
         with tempfile.TemporaryDirectory() as temp,patch.object(workbench,'HOME',Path(temp)),patch.object(workbench,'ROOT',Path(temp)),patch.object(workbench,'PHOTOS',{}):
-            source=Path(temp)/'folder';source.mkdir();f=source/'test.jpg';f.write_bytes(b'test')
+            source=Path(temp)/'folder';source.mkdir();f=source/'test.jpg';from PIL import Image
+            Image.new('RGB',(720,450)).save(f)
             with closing(connect_cases.open_index(Path(temp))) as c:
                 c.execute('insert into sources values(?,?)',('test',json.dumps({'path':str(source)})))
                 c.execute('insert into items values(?,?,?,?,?,?,?,?,?)',('test',str(f),'1','title','body','layout','image','preview',''))

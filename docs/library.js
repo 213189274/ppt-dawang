@@ -14,6 +14,14 @@ function styleFor(s){
  return /左|两侧|并排|双栏|对照/.test(s)?1:/下方|上下|通栏|横向|上半/.test(s)?2:0
 }
 function nameOf(r){return r.pic?.startsWith('sample/')?'公开案例 '+r.scene:r.pic?.startsWith('own/')?'个人案例 '+r.tag:'本地案例 '+String(r.id).padStart(5,'0')}
+let browseType='';
+function guessDirection(scene,text){
+ const q=scene+' '+String(text||'').slice(0,80);
+ if(/竞赛|挑战杯|职规赛|大赛|职业规划|技能赛|创新创业/.test(q))return 'contest';
+ if(/科研|研究生|学术|科技奖励|基金|职称|答辩|课题|实验室|论文/.test(q))return 'research';
+ if(/设计|工艺|美术|工坊|画册|包装|品牌|版式|非遗/.test(q))return 'design';
+ return ''
+}
 function mount(items){
  let seen=new Set();frequency.clear();library=[];chosen=null;
  for(let x of items){if(!x||typeof x!=='object')continue;
@@ -21,12 +29,12 @@ function mount(items){
  if(pic&&seen.has(pic)&&!checked)continue;if(pic)seen.add(pic);
  if(/广告|引流|装饰|图标|二维码|页眉|头像/.test(tag))continue;
  if(checked)for(const k of new Set((String(search||'').toLowerCase().match(/[\u4e00-\u9fff]{2,}|[a-z]{3,}/g)||[]).flatMap(s=>/^[a-z]/.test(s)?[s]:Array.from({length:s.length-1},(_,i)=>s.slice(i,i+2)))))frequency.set(k,1+(frequency.get(k)||0));
- library.push({layout,follow:referenceStep(x.nextTask||''),id:library.length+1,kind,scene,tag,form,mode:styleFor(layout),hue:String(layout||'').match(/#[0-9a-f]{6}/i)?.[0],checked,pic,search:[kind,scene,tag,search,layout].join(' ').toLowerCase()})
+ library.push({topic:x.topic||kind,detail:x.detail||tag,lane:x.lane??guessDirection(scene,search),project:x.project||scene,caption:x.caption||"",layout,follow:referenceStep(x.nextTask||''),id:library.length+1,kind,scene,tag,form,mode:styleFor(layout),hue:String(layout||'').match(/#[0-9a-f]{6}/i)?.[0],checked,pic,search:[x.topic,x.detail,kind,scene,x.project,x.caption,tag,search,layout].join(' ').toLowerCase()})
  }
  for(let [k,f,t] of [['category','kind','全部材料'],['scene','scene','全部场景']]){
  let options=[...new Set(library.flatMap(r=>r[f].split(' / ')))].sort();$(k).replaceChildren(new Option(t,''),...options.map(v=>new Option(v,v)))}
  $('browser').hidden=!library.length;$('forget').hidden=!library.length;$('state').textContent=library.length?'已连接案例库 · '+library.length.toLocaleString()+' 条检索记录。输入一句话或选择筛选条件查找案例。':'当前没有连接案例库，可使用内置方法。';
- $('query').value='';searched='';browseAll=true;filterRows();window.workbenchUI?.update();if(typeof refresh==='function')refresh()
+ searched=$('query').value='';browseAll=true;window.browseLane('');window.workbenchUI?.update();if(typeof refresh==='function')refresh()
 }
 let searched='',browseAll=true;
 function rankCases(rows,query){
@@ -55,10 +63,35 @@ function rankCases(rows,query){
  }
  return result.sort((a,b)=>b[1]-a[1]).map(x=>x[0])
 }
+const directionTray=el('div',null,'caseDirections');directionTray.setAttribute('aria-label','按用途浏览');
+$('category').before(Object.assign(el('select'),{id:'caseProject'}));$('category').after($('caseProject'));
+$('caseProject').setAttribute('aria-label','具体赛事或项目');
+$('category').parentNode.before(directionTray);
+for(const [k,title] of [['','全部'],['contest','竞赛答辩'],['research','科研学术'],['design','设计展示'],['other','待核实']]){
+ const b=el('button',title);b.dataset.lane=k;b.onclick=()=>window.browseLane(k);directionTray.append(b)
+}
+const facets=el('div',null,'caseFacets');
+for(const [id,title] of [['caseTopic','应用分类'],['caseDetail','细分内容']]){
+ const label=el('label',title),field=el('select');field.id=id;label.append(field);facets.append(label)
+}
+directionTray.after(facets);
+function syncFilters(changed){
+ let list=library.filter(r=>!browseType||(r.lane||'other')===browseType),reset=!changed;
+ for(const b of directionTray.children)b.setAttribute('aria-pressed',String(b.dataset.lane===browseType));
+ for(const [key,attr,title] of [['caseTopic','topic','全部应用分类'],['caseDetail','detail','全部细分内容'],['category','kind','全部材料'],['caseProject','project',browseType==='contest'?'全部赛事':browseType==='design'?'全部设计主题':'全部项目'],['scene','scene','全部场景']]){
+   const elem=$(key);
+   if(reset){const values=[...new Set(list.map(r=>r[attr]).filter(Boolean))].sort();elem.replaceChildren(new Option(title,''),...values.map(v=>new Option(v,v)))}
+   if(elem.value)list=list.filter(r=>r[attr]===elem.value);
+   if(changed===key)reset=true
+ }
+}
+window.browseLane=k=>{browseType=k;syncFilters('');browseAll=true;filterRows()};
 function filterRows(){
+ const project=$('caseProject').value;
  const kind=$('category').value,scene=$('scene').value,photo=$('withPic').checked;
- const active=searched||kind||scene||photo||browseAll;
- pool=active?rankCases(library.filter(r=>(!photo||r.pic)&&r.kind.includes(kind)&&r.scene.includes(scene)),searched):[];
+ const topic=$('caseTopic').value,detail=$('caseDetail').value;
+ const active=topic||detail||searched||kind||scene||photo||browseAll||browseType||project;
+ pool=active?rankCases(library.filter(r=>(!topic||r.topic===topic)&&(!detail||r.detail===detail)&&(!browseType||(r.lane||"other")===browseType)&&(!project||r.project===project)&&(!photo||r.pic)&&(!kind||r.kind===kind)&&(!scene||r.scene===scene)),searched):[];
  limit=12;showRows()
 }
 function findCases(){
@@ -73,18 +106,18 @@ if(!['grid','large','list'].includes(view))view='grid';
 $('count').insertAdjacentHTML('beforebegin','<div id="viewTools"><div id="viewModes" role="group" aria-label="案例查看方式"><button data-view="grid">缩略图</button><button data-view="large">大图</button><button data-view="list">列表</button></div><label class="tick"><input type="checkbox" id="withPic">只看有图的案例</label></div>');
 const browse=el('button','浏览全部','link');browse.id='browseAll';
 $('viewTools').append(browse);
-browse.onclick=()=>{browseAll=!browseAll;searched=$('query').value=$('category').value=$('scene').value='';$('withPic').checked=false;filterRows()};
+browse.onclick=()=>{browseAll=!browseAll;browseType='';syncFilters('');searched=$('query').value=$('category').value=$('scene').value='';$('withPic').checked=false;filterRows()};
 $('withPic').onchange=findCases;
 for(const b of $('viewModes').children)b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('case-view',view)}catch{}showRows()};
 function showRows(){
  let token=++epoch;thumbs.forEach(s=>URL.revokeObjectURL(s));thumbs=[];
  browse.textContent=browseAll?'收起全部':'浏览全部';
- $('count').textContent=pool.length?'找到 '+pool.length.toLocaleString()+' 条记录':searched||$('category').value||$('scene').value||$('withPic').checked?'没有找到相符的案例，请换个说法或调整筛选条件。':'';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
+ $('count').textContent=pool.length?'找到 '+pool.length.toLocaleString()+' 条记录':searched||browseType||$('caseProject').value||$('category').value||$('scene').value||$('withPic').checked?'没有找到相符的案例，请换个说法或调整筛选条件。':'';$('rows').replaceChildren();$('more').hidden=pool.length<=limit;
  $('rows').dataset.mode=view;
  for(const b of $('viewModes').children)b.setAttribute('aria-pressed',b.dataset.view===view);
  for(let r of pool.slice(0,limit)){
  const b=el('button'),box=el('div',null,'casePhoto'),info=el('div',null,'caseInfo');
- info.append(el('strong',nameOf(r)+' · '+r.tag),el('span',r.scene+' · '+(r.checked?'已审阅':'索引参考')));
+ info.append(el('strong',nameOf(r)+' · '+r.tag),el('span',r.topic+' · '+r.detail+' · '+r.project+' · '+r.scene+' · '+(r.checked?'已审阅':'索引参考')));
  b.append(box,info);b.onclick=()=>inspect(r);$('rows').append(b);
  if(!r.pic){box.textContent=r.kind+' · 文字';continue}
  const img=el('img');img.alt=nameOf(r);img.loading='lazy';img.decoding='async';
@@ -106,7 +139,8 @@ $('ref').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRi
 $('zoomPic').onclick=()=>{$('zoomPic').textContent=$('ref').classList.toggle('zoomed')?'还原大小':'放大查看'};
 $('picture').onclick=()=>$('zoomPic').click();
 
-for(let k of ['category','scene'])$(k).onchange=findCases;
+for(let k of ['caseTopic','caseDetail','category','caseProject','scene'])$(k).onchange=()=>{syncFilters(k);findCases()};
+
 $('more').onclick=()=>{limit+=12;showRows()};
 async function fileAt(root,path){
  let parts=path.replace(/\\/g,'/').split('/');if(parts.some(k=>!k||k==='.'||k==='..'||k.includes(':')))throw Error();

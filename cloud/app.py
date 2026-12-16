@@ -183,6 +183,8 @@ def validate(p,u):
         if not re.fullmatch('[a-f0-9]{32}',p['thread']) or p['group'] not in model_tasks.METHODS:error('对话编号无效。')
         if p['consent']!='run-selected-material' or not 0<len(p['text'])<=400000:error('请先确认制作要求。')
         if p['mode'] not in ('image','iterate','rebuild','script','papers','quality','assets'):error('任务类型无效。')
+        if p.get('lane','') not in ('','contest','research','design'):error('用途无效。')
+        if p['mode'] not in ('quality','rebuild') and p['task']!='chat' and p.get('requireImage') is not True:error('设计需要图片生成模型。')
         if p['task'] not in (*model_tasks.METHODS,'chat'):error('功能无效。')
         if p['mode']=='rebuild' and p.get('confirmed') is not True:error('请先确认设计图。')
         if p['mode']!='quality':
@@ -230,7 +232,7 @@ def process(i):
             result['error']=model_tasks.explain(e);state='failed';status='未完成，请查看原因'
         for f in out.iterdir():
             if not f.is_file() or f.is_symlink() or f.suffix not in ('.txt','.png','.md','.pptx'):continue
-            if f.suffix=='.pptx' and (state!='done' or not result.get('proof') and f.name!='检查副本.pptx'):continue
+            if f.suffix=='.pptx' and (state!='done' or not result.get('proof') and not (p['mode']=='quality' and f.name.endswith('检查副本.pptx'))):continue
             put(prefix+f.name,f.read_bytes());result['files'].append(f.name)
     run("update jobs set state=:s,status=:v,result=:r,updated=:n where id=:i and state='running'",s=state,v=status,r=encode(result),i=i,n=now()*1000)
 

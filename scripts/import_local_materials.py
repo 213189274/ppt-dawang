@@ -79,6 +79,8 @@ from material_types import classify
 def archive(source, library):
     if not source.is_dir(): raise FileNotFoundError(source)
     library.mkdir(parents=True, exist_ok=True)
+    excluded=library/'excluded-sha256.json'
+    blocked=set(json.loads(excluded.read_text('utf8'))) if excluded.exists() else set()
     state_file = library/'file-manifest.json'
     state = json.loads(state_file.read_text('utf-8')) if state_file.exists() else {}
     snapshot = sorted(p for p in source.rglob('*') if p.is_file() and p.parent != source)
@@ -95,6 +97,7 @@ def archive(source, library):
             if prior and (library/prior['archive']).is_file() and prior['bytes'] == before.st_size and prior['mtime_ns'] == before.st_mtime_ns:
                 continue
             digest = sha(p)
+            if digest in blocked:continue
             after = p.stat()
             if (before.st_size,before.st_mtime_ns) != (after.st_size,after.st_mtime_ns):
                 deferred.append(rel)

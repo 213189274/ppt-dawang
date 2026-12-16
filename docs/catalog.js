@@ -63,6 +63,7 @@ window.serviceCatalog={
     "messages",
     "https://api.anthropic.com/v1/messages"
   ],
+  "火山方舟 · Seedream": ["image","https://ark.cn-beijing.volces.com/api/v3/images/generations"],
   "OpenAI · Image": [
     "image",
     "https://api.openai.com/v1/images/generations"

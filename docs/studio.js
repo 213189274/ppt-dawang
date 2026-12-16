@@ -29,7 +29,7 @@ async function doc(d){
  return ppt.write({outputType:'blob'})
 }
 async function extract(f){
- if(f.size>80*1024*1024)throw Error('单个文件上限 80 MB');
+ if(f.size>120*1024*1024)throw Error('单个文件上限 120 MB');
  let ext=f.name.split('.').pop().toLowerCase(),lines=[];
  if(ext==='pdf'){
  let pdf=await import('./vendor/pdf.min.mjs');pdf.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.min.mjs',document.baseURI).href;
@@ -60,7 +60,7 @@ async function extract(f){
   }
  }}
  }else if(['txt','md','csv','htm','html'].includes(ext)){
- let s=await f.text();if(ext.startsWith('htm')){let t=document.createElement('template');t.innerHTML=s;t.content.querySelectorAll('script,style,noscript,iframe').forEach(n=>n.remove());t.content.querySelectorAll('p,li,br,div,h1,h2,h3').forEach(n=>n.after('\n'));s=t.content.textContent}lines=[s]
+ const bytes=await f.arrayBuffer();let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{s=new TextDecoder('gb18030').decode(bytes)}if(ext.startsWith('htm')){let t=document.createElement('template');t.innerHTML=s;t.content.querySelectorAll('script,style,noscript,iframe').forEach(n=>n.remove());t.content.querySelectorAll('p,li,br,div,h1,h2,h3').forEach(n=>n.after('\n'));s=t.content.textContent}lines=[s]
  }else throw Error();
  return lines.join('\n').replace(/[\u0000-\u0008\u000b-\u001f\u00a0\u3000]/g,' ').replace(/\n\s*\n/g,'\n').trim()
 }

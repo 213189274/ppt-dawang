@@ -49,9 +49,10 @@ def recover(out,sid,started,root=None):
         seen.add(h)
     return len(seen)
 
-def mark(out):
+def mark(out,proof=None):
     if out.resolve()!=out.absolute():return
     pages={p.name:digest(p) for p in out.glob('*.png') if re.fullmatch(r'page-\d{1,4}\.png',p.name) and safe_image(p)}
+    if proof is not None:pages={k:v for k,v in pages.items() if proof.get(k)==v}
     marker=out.parent/'preview-index.json'
     if pages and not marker.exists() and not marker.is_symlink():
         with marker.open('x',encoding='utf8') as f:json.dump(pages,f)
@@ -70,3 +71,41 @@ def reopen(home,uid):
     except (ValueError,OSError):pass
     return None
 
+
+def collect_generated(out,sid,started,root=None):
+    """Accept only originals from this generation session, never a rendered substitute."""
+    import tempfile
+    valid={}
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch=Path(tmp).resolve()
+        recover(scratch,sid,started,root)
+        generated={digest(p):p for p in sorted(scratch.glob("page-*.png"))}
+        for p in sorted(out.glob("page-*.png")):
+            if re.fullmatch(r"page-\d{2,4}\.png",p.name) and safe_image(p):
+                h=digest(p)
+                if h in generated:
+                    valid[p.name]=h
+                    del generated[h]
+        for h,src in generated.items():
+            for i in range(1,1001):
+                target=out/f"page-{i:02}.png"
+                if target.exists() or target.is_symlink():continue
+                with target.open("xb") as f:f.write(src.read_bytes())
+                valid[target.name]=h
+                break
+    return valid
+
+def final_selection(proof,sid,reply,root=None):
+    # Only inspect a verified file in this session. Never open a path supplied by a reply.
+    if not sid or not re.fullmatch(UUID,sid) or not proof:return []
+    base=(root or Path.home()/'.codex'/'generated_images').resolve()
+    home=base/sid
+    if home.resolve()!=home:return []
+    selected=[]
+    for match in re.finditer(r'exec-'+UUID+r'\.png',reply or ''):
+        p=home/match.group()
+        if p.resolve()!=p or not safe_image(p):continue
+        h=digest(p)
+        for name,v in proof.items():
+            if v==h and name not in selected:selected.append(name)
+    return selected

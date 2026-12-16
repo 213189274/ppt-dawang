@@ -38,12 +38,13 @@ class DeliveryTests(unittest.TestCase):
         self.assertEqual(page.shapes[-1].table.cell(1,1).text,'10')
         with self.assertRaises(ValueError):layers.bounds([10,10,1000,1000])
     def test_delivery(self):
-        def run(provider,command,folder,prompt,options,capture):
+        def run(folder,prompt,job,resume,save):
+            capture=job['capture']
             self.assertTrue(capture);self.assertIn('必须实际调用 Image',prompt)
             (folder/'output/说明.txt').write_text('{"pages":[{"title":"开场","body":"口述稿"}]}','utf8')
-        with patch.object(wb,'HOME',self.base),patch.object(wb.providers,'locate',return_value='test'),patch.object(wb.providers,'run_agent',side_effect=run):
+        with patch.object(wb,'HOME',self.base),patch.object(wb.providers,'locate',return_value='test'),patch.object(wb.desktop_link,'run',side_effect=run):
             for mode in ('script','papers'):
-                code,res=wb.submit(dict(task=mode,mode='image',text='仅测试',provider='codex',direct=True,consent='run-selected-material',skipReference=True,requireImage=True,files=[]))
+                code,res=wb.submit(dict(thread='a'*32,task=mode,mode='image',text='仅测试',provider='codex',direct=True,consent='run-selected-material',skipReference=True,requireImage=True,files=[]))
                 self.assertEqual(code,200)
                 j=wb.JOBS[res['id']]
                 for _ in range(100):
