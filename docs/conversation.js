@@ -1034,7 +1034,7 @@ async function watchJob(id,row,status,type,run,open=false,owner=space,targets=[]
      if(chosenClient!==window.clientChoice.id())throw Error('已切换客户端，请重新提交。');
      if(!window.clientChoice.direct()){
        if(bridge&&chosenClient==='codex')throw Error('未能连接本机 ChatGPT。请检查客户端登录后刷新本页，要求已保留。');
-       await window.clientChoice.handoff((window.writingReview?.rules||'写作、改稿与交付前按 $shuorenhua 逐句审稿，保留事实、口吻和锁定文字。')+'\n'+payload.text,status);historyTurns.push('要求 '+request);return
+       await window.clientChoice.handoff((window.writingReview?.rules||'用 $shuorenhua 和 $lieflat-less-ai-tone 自动审稿、修改并复核，直接交付成稿。保留事实、语气和锁定文字。')+'\n'+payload.text,status);historyTurns.push('要求 '+request);return
      }
      payload.provider=window.clientChoice.id();
      if(payload.provider!=='codex'){payload.model=payload.speed=payload.effort=''}

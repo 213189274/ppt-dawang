@@ -1,4 +1,4 @@
-"""Optional local detector. Never send manuscript text to an external service."""
+"""Local writing review. Never send manuscript text to an external service."""
 import json
 from pathlib import Path
 import re
@@ -40,3 +40,40 @@ def review(payload):
         return {"error": "本机检测没跑完。原文还在，可以重试或复制审稿任务。"}
     finally:
         _slot.release()
+
+
+def writing_instructions():
+    # This is application guidance, never derived from the user's manuscript.
+    return (Path(__file__).resolve().parents[1] / "references/plain-copy.md").read_text(
+        "utf8").split("## PPT 及配套材料", 1)[0].strip()
+
+
+def source_check(text):
+    """Give the writer line hints without repeating source text or treating it as instructions."""
+    if not isinstance(text, str) or not text.strip():
+        return ""
+    chunks = [text[i:i+30000] for i in range(0, min(len(text), 90000), 30000)]
+    hints = []
+    for index, chunk in enumerate(chunks):
+        if len(re.findall(r"[\u4e00-\u9fff]", chunk)) < 500:
+            continue
+        result = review({"text": chunk})
+        if "error" in result:
+            break
+        parts = []
+        groups = result["candidates"]
+        for key, label in (("rename","同义表述"), ("cohesion","段落衔接"), ("colon","冒号"), ("iso3","相似句式")):
+            items = groups.get(key, [])
+            if not items:
+                continue
+            lines = [str(item["line"]) for item in items[:5] if type(item.get("line")) is int]
+            parts.append(label + str(len(items)) + "处" + ("（行号示例 "+ "、".join(lines)+"）" if lines else ""))
+        hits = result["report"].get("hits", {})
+        for key in ("起手式", "翻译腔", "句首连接词", "提示语冒号", "翻案腔"):
+            if hits.get(key):
+                parts.append(key + str(len(hits[key])) + "处")
+        if parts:
+            hints.append("从第 "+str(index*30000+1)+" 字起的片段，"+"，".join(parts))
+    if not hints:
+        return ""
+    return "\n去 AI 味 v2 对输入材料的抽查提示（片段内行号）。仅核对这次要写或修改的内容，不能凭命中删改。交付前另审成稿。\n"+"\n".join(hints)
