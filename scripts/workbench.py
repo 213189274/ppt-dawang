@@ -430,10 +430,15 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/index.html':data=local_index_html()
         self.send(data,'video/webm' if p.suffix=='.webm' else 'font/woff2' if path=='/vendor/title.woff2' else 'text/javascript' if p.suffix in ['.js','.mjs'] else mimetypes.guess_type(str(p))[0] or 'application/octet-stream')
     def do_POST(self):
-        if not self.allowed() or self.path not in ('/material','/job','/keys','/history','/steer','/dictate','/system-voice') or self.headers.get('Origin')!='http://'+self.server.addr or not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
+        if not self.allowed() or self.path not in ('/material','/job','/keys','/history','/steer','/dictate','/system-voice','/tone-review') or self.headers.get('Origin')!='http://'+self.server.addr or not secrets.compare_digest(self.headers.get('X-Workspace',''),KEY):return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length',0))
             if not 0<size<=180000000:raise ValueError()
+            if self.path=='/tone-review':
+                if size>180000:raise ValueError()
+                import tone_review
+                result=tone_review.review(json.loads(self.rfile.read(size)))
+                return self.send(result,status=422 if 'error' in result else 200)
             if self.path=='/material':
                 import attachment_sync
                 ext=self.headers.get('X-Extension')

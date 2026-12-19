@@ -820,6 +820,7 @@ async function watchJob(id,row,status,type,run,open=false,owner=space,targets=[]
  photoLabel.append(publicPhotos,switchTrack,el('span','自动配公开照片'));
  photoLabel.title='确认制作后，用通用场景词搜索并附上来源。优先保留原稿实拍。';
  $('talkOptions').prepend(photoLabel);
+ window.writingReview?.mount($('talkOptions'),ask);
  const photoMessage=el('small');photoMessage.hidden=true;photoMessage.id='photoMessage';$('talkOptions').after(photoMessage);
  const ua=navigator.userAgent;
  const engines=/360SE|360EE|Qihoo|QIHU/i.test(ua)?['360','https://image.so.com/i?q=']:
@@ -1033,7 +1034,7 @@ async function watchJob(id,row,status,type,run,open=false,owner=space,targets=[]
      if(chosenClient!==window.clientChoice.id())throw Error('已切换客户端，请重新提交。');
      if(!window.clientChoice.direct()){
        if(bridge&&chosenClient==='codex')throw Error('未能连接本机 ChatGPT。请检查客户端登录后刷新本页，要求已保留。');
-       await window.clientChoice.handoff(payload.text,status);historyTurns.push('要求 '+request);return
+       await window.clientChoice.handoff((window.writingReview?.rules||'写作、改稿与交付前按 $shuorenhua 逐句审稿，保留事实、口吻和锁定文字。')+'\n'+payload.text,status);historyTurns.push('要求 '+request);return
      }
      payload.provider=window.clientChoice.id();
      if(payload.provider!=='codex'){payload.model=payload.speed=payload.effort=''}
