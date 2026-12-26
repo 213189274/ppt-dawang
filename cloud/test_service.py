@@ -1,9 +1,10 @@
 """Run with python cloud/test_service.py. Temporary isolated database, no provider calls."""
-import os,tempfile,sys,base64,json,unittest
+import os,tempfile,sys,base64,json,unittest,io
 from pathlib import Path
 from unittest.mock import patch
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from PIL import Image
 tmp=tempfile.TemporaryDirectory()
 os.environ.update(DATABASE_URL='sqlite:///'+tmp.name+'/test.db',SITE_ORIGIN='http://localhost',SITE_URL='http://localhost/',STORAGE_DIR=tmp.name,VAULT_KEY=Fernet.generate_key().decode(),REDIS_URL='',S3_BUCKET='')
 import app
@@ -18,6 +19,44 @@ def login(name):
 img=app.model_tasks.pictures((app.model_tasks.ROOT/'docs/weave2.jpg').read_bytes())
 data=base64.b64encode(img).decode()
 class Test(unittest.TestCase):
+    def test_design_history_and_downloads(self):
+        c=login('design')
+        def key(name):
+            profiles=c.post('/keys',json=dict(name=name,model='demo',key='local-test-key')).json()['profiles']
+            return next(p['id'] for p in profiles if p['name']==name)
+        def png(color):
+            buf=io.BytesIO()
+            Image.new('RGB',(160,90),color).save(buf,'PNG')
+            return buf.getvalue()
+        payload=dict(group='studio',text='设计单页',task='image',mode='image',viewType='image',request='重新设计第8页',
+                     targets=['page-08.png'],consent='run-selected-material',files=[],requireImage=True,
+                     writer=key('DeepSeek'),artist=key('OpenAI · Image'))
+        trial=png('red')
+        final=png('blue')
+        plan='{"pages":[{"title":"产品","body":"证据","design":"主体居中"}]}'
+        redo='{"pages":[{"design":"左侧展示产品，右侧放大构件"}]}'
+        for second in (final,trial,TimeoutError()):
+            thread=app.uid()
+            i=c.post('/job',json=dict(payload,thread=thread)).json()['id']
+            path='/result/'+i+'/page-08.png'
+            with patch('model_tasks.ask',side_effect=[plan,redo]),patch('model_tasks.image',side_effect=[trial,second]) as draw:
+                app.process(i)
+                self.assertEqual(draw.call_count,2)
+            progress=c.get('/progress/'+i).json()
+            self.assertFalse(progress['running'])
+            if second==final:
+                self.assertTrue(progress['secondPassReady'])
+                self.assertEqual(progress['files'],['page-08.png'])
+                self.assertEqual(c.get(path).content,final)
+            else:
+                self.assertEqual(progress['files'],[])
+                self.assertIn('未交付试稿',progress['status'])
+                self.assertEqual(c.get(path).status_code,404)
+            files=list(app.root.glob('*/'+i+'/*'))
+            self.assertFalse(any(f.read_bytes()==trial for f in files))
+            self.assertEqual(c.get('/threads/'+thread).json()['jobs'][0]['request'],payload['request'])
+            self.assertTrue(c.delete('/threads/'+thread).is_success)
+
     def test_service(self):
         c=login('one');other=login('two')
         self.assertEqual(TestClient(app.app).get('/keys').status_code,401)

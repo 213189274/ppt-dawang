@@ -12,6 +12,7 @@ import httpx
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import local_api,model_tasks
+from design_policy import needs_redesign
 
 env=os.environ
 origin=env['SITE_ORIGIN'].rstrip('/')
@@ -222,21 +223,28 @@ def process(i):
     def progress(s):
         if not run("update jobs set status=:s,updated=:t where id=:i and state='running'",s=s,i=i,t=now()*1000):raise RuntimeError()
     result={'files':[]}
+    redesign=False
     with tempfile.TemporaryDirectory() as tmp:
         out=Path(tmp)/'output';out.mkdir()
         try:
             p=json.loads(read(prefix+'input'))
+            redesign=p['mode'] not in ('rebuild','quality') and needs_redesign(p['task'],p['request'])
             writer=profile(u,p['writer']) if p['mode']!='quality' else None
             artist=profile(u,p['artist']) if p.get('requireImage') else None
             result.update(model_tasks.produce(p,out,writer,artist,progress))
+            if redesign and not result.get('secondPassReady'):
+                raise model_tasks.TaskError('第二轮尚未完成，未交付试稿。')
             status='已返回，请核对结果';state='done'
         except Exception as e:
-            result['error']=model_tasks.explain(e);state='failed';status='未完成，请查看原因'
+            result={'files':[],'error':model_tasks.explain(e)};state='failed';status='未完成，请查看原因'
+            if redesign:status='重新设计未完成，未交付试稿'
         # Generation order differs from playback order for a full deck.
         def playback(f):
             match=re.fullmatch(r'page-(\d{2,4})\.png',f.name)
             return (int(match[1]) if match else 0,f.name)
-        for f in sorted(out.iterdir(),key=playback):
+        deliver=() if redesign and state!='done' else sorted(out.iterdir(),key=playback)
+        for f in deliver:
+            if redesign and not re.fullmatch(r'page-\d{2,4}\.png',f.name):continue
             if not f.is_file() or f.is_symlink() or f.suffix not in ('.txt','.png','.md','.pptx'):continue
             if f.suffix=='.pptx' and (state!='done' or not result.get('proof') and not (p['mode']=='quality' and f.name.endswith('检查副本.pptx'))):continue
             put(prefix+f.name,f.read_bytes());result['files'].append(f.name)

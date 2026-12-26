@@ -29,7 +29,17 @@ def from_events(out, events, started, root=None):
         return recover(out,sid,started,root)
     return 0
 
-def recover(out,sid,started,root=None):
+def existing_outputs(sid,root=None):
+    """Record files already present before the turn, including incomplete writes."""
+    if not re.fullmatch(UUID,sid):return frozenset()
+    source=(root or Path.home()/'.codex'/'generated_images').resolve()/sid
+    if source.resolve()!=source:return frozenset()
+    try:
+        return frozenset(f.name for f in source.iterdir() if f.name.startswith('exec-') and f.name.endswith('.png'))
+    except FileNotFoundError:
+        return frozenset()
+
+def recover(out,sid,started,root=None,*,exclude=frozenset()):
     if not re.fullmatch(UUID,sid) or out.resolve()!=out.absolute():return 0
     base=(root or Path.home()/'.codex'/'generated_images').resolve()
     source=base/sid
@@ -37,6 +47,7 @@ def recover(out,sid,started,root=None):
     if any(p.suffix.lower() in ('.jpg','.jpeg','.webp','.png') for p in out.iterdir()):return 0
     pages=[]
     for p in source.glob('exec-*.png'):
+        if p.name in exclude:continue
         if re.fullmatch('exec-'+UUID+r'\.png',p.name) and p.resolve().parent==source and p.stat().st_mtime>=started-2 and safe_image(p):
             pages.append(p)
     seen=set()
@@ -72,13 +83,13 @@ def reopen(home,uid):
     return None
 
 
-def collect_generated(out,sid,started,root=None):
+def collect_generated(out,sid,started,root=None,*,exclude=frozenset()):
     """Accept only originals from this generation session, never a rendered substitute."""
     import tempfile
     valid={}
     with tempfile.TemporaryDirectory() as tmp:
         scratch=Path(tmp).resolve()
-        recover(scratch,sid,started,root)
+        recover(scratch,sid,started,root,exclude=exclude)
         generated={digest(p):p for p in sorted(scratch.glob("page-*.png"))}
         for p in sorted(out.glob("page-*.png")):
             if re.fullmatch(r"page-\d{2,4}\.png",p.name) and safe_image(p):

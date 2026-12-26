@@ -43,6 +43,9 @@ function mountFiles(){
  instant.parentElement.remove();if(bridge)$('allowPics').parentElement.style.setProperty('display','none','important');
  const named=Object.fromEntries(tasks.map(t=>[t[3],t]));
  const designModes=['image','iterate','full','rebuild','tech','refine','restyle','part','contest'];
+ // Keep the exception list in sync with scripts/design_policy.py.
+ const lockedEdit=/(?<![不非])(?:只|仅)(?:需要|要|需|是)?(?:修改|改动|更正|纠正|替换|改|换)(?:一下|这[一张个处]|第\s*\d+\s*页的?)?(?:错别字|错字|文字|字|数字|数据|文案|标题|日期|照片|图片|图中[的]?字)|(?<![不非])(?:只|仅)(?:做)?分层还原|(?<![不非])(?:只|仅)(?:看|要|出|做|生成)(?:一个|一版|一份)草稿|(?<![不非])(?:只|仅)(?:生成|出图|设计|做|允许出图)(?:一|1)(?:次|轮)/;
+ const redesign=(mode,q)=>mode!=='rebuild'&&(!mode||mode==='studio'||designModes.includes(mode))&&!lockedEdit.test(q.replace(/\s+/g,''));
  const label=k=>named[k]?.[0]||'对话';
  const btn=(text,fn)=>{let b=el('button',text);b.type='button';b.onclick=fn;return b};
  const running=new Set();let waiting=false,turns=[],selectedImages=[],latest=null,story=0;
@@ -66,8 +69,8 @@ function mountFiles(){
  if(bridge)window.workbenchUI.gptReady.then(display);
  window.apiChoice.mount(box);
  const message=bridge?'使用本机所选模型。':window.cloud.enabled?'在线任务使用自己的 API 额度。':'在线服务待接入，当前可复制任务到所选客户端。';
- const cost=message+' 发送后才会提交。'+(bridge?'保留的案例图会随材料发给 GPT，可在提交前移除。':'可勾选提供参考图。')+'';$('talkCost').textContent=cost;
- const draftHelp=el('a','首稿标准','link');
+ const cost=message+(bridge?' 发送时会附上保留的案例图。':' 可勾选提供参考图。');$('talkCost').textContent=cost;
+ const draftHelp=el('a','设计标准','link');
  draftHelp.href='#draftGuide';
  draftHelp.addEventListener('click',()=>{$('draftGuide').open=true});
  $('talkCost').before(draftHelp);
@@ -229,7 +232,7 @@ function laneBrief(k,mode){
 }
 
 // Static handoff works offline. Tests keep these blocks in sync with references/principles.md.
-const draftRules="第一稿就按成品标准设计。用户明确要草图时按要求做。先读完整原稿，按实际放映顺序分清目标页、提供证据的页和版式参考页。改稿先看同套里讲得最清楚的同类内页，新稿只参考获准使用的优秀案例。用户指定的原文、母版和保护区保持不变。单页和局部修改只动指定范围，未选稿和退稿不作参考。\n\n整套新制或重设计时，先用正式图文做好封面、典型内页和信息最密的数据页。没有数据页就选最难讲的内容页。用所选图片模型逐页设计完整的 16∶9 高清画面，按相同尺寸与参照页并排看。只要内页还讲不清，就先补证据或换构图，复查后再继续。内部自审无需用户逐页确认，不额外增加页数。\n\n交稿前连看全套，找出最弱的一页。缩小看主体和阅读顺序，放大核对文字、图注、数字和出处。遮住页题只剩套话、换个项目也能照搬、每页反复套用相同方框、投影看不清，都要回到原稿重做。在指定范围内一并修好同类问题，保留已认可的部分。只报告实际做过的检查，无法看图时标明待核。";
+const draftRules="第一稿就按成品标准设计，首轮设计一律作废。新做、换模板和重新设计时，每个需要设计的页面都要做两轮。局部重设计只动指定区域。只改文字、数字、换指定照片或照认可稿分层还原时保留原设计。用户明确只要草稿或限定出图次数时按要求执行。工作台已分轮下发任务时只执行当前轮次。\n\n先通读原稿，按放映顺序区分目标页、证据页和版式参考页。保留用户锁定的原文、母版和保护区。改稿看同套最清楚的同类内页，新稿只看获准的优秀案例。未选稿和退稿不作参考。\n\n第一轮用正式图文和所选图片模型逐页生成完整的 16∶9 高清效果图。整套先做封面、典型内页和信息最密的数据页，没有数据页就选最难讲的内页。和参照页并排看，逐页记下主体、证据位置和投影可读性上的问题。首轮全部作废，只保留审阅意见。试稿不展示、不交付、不入库，不得作为下一轮参考、导出或分层的底稿。\n\n第二轮回到原件，针对发现的问题重新构图，逐页重新出图。例如技术页的测点看不清，就放大实物剖面，把数值和试验条件标在对应部位。只换配色、挪位置或加装饰不算重新设计。交稿前找出最弱的一页，缩小看主次，放大核对文字、图注、数字和出处。未达标继续重做。第二轮未完成就说明进度和缺页，不得拿试稿补位。只报告实际做过的检查，无法看图时标明待核。";
 const pageRules="先定听众要看懂的关系，再定主图、裁切和阅读顺序。现场用可核实的原片，内部变化用剖面，步骤标明动作，对照保持相同尺度。每幅图都要补充具体信息。内容偏空就回查细节和证据，太挤先删重复说明。封面和过渡页可按需要留白。文字放在明暗稳定的区域，图注紧贴对象，线条和重点色指向具体部位或数字。保留实物和装饰的独立边界，避免蒙层压字、重复图标和虚构刻度。\n\n页首用短语点明对象和比较内容，非比较页写对象与任务。标题不用口语判断、整句结论、刻意设问或口号。图名已经点题就不重复。数值、单位、适用条件和发现标在图旁，讲解放入演讲者备注。缺少依据就收窄说法，不能拿示意图充当实拍。用户锁定的文字照录。";
 const layerRules="只按选定稿分层还原，保留原文、位置、裁切、图表造型和强调方式，不重新设计。标题、正文、数字用原生文字，照片、主体、底景、引线和装饰分开。数据图表按原始数值用内嵌 Excel 的原生图表还原，缺底数不猜。禁止铺整页截图再盖字。逐页同尺寸对照原图与渲染稿，核对遮挡、间距、图表、清晰度和特效。在副本里试改文字和数据、换照片、移开主体看有无残影。核对放映和导出效果，未实际验证的项目明确标出。";
 const routes={auto:'自动匹配',imageLibrary:'图片模型 + 案例库',imageOnly:'仅用图片模型'};
@@ -262,13 +265,13 @@ function showRoute(){
  if(['script','papers'].includes(mode))modeName.textContent=(mode==='script'?'讲稿与手卡':'配套材料')+' · Word 和 PDF'+' · Image 逐页出图'+(displayed.length?' · 已匹配 '+displayed.length+' 张参考页':'');
  control.hidden=!!bridge||mode==='quality'||mode==='rebuild';
  draftHelp.hidden=!!mode&&!designModes.includes(mode);
- if(mode==='quality'){$('talkCost').textContent='可连续添加多份 PPTX，每份单独检查并导出副本。'}else if($('talkCost').textContent.includes('每份单独检查'))$('talkCost').textContent=cost;
+ const twoRounds=redesign(mode,ask.value);
+ $('talkCost').textContent=mode==='quality'?'可连续添加多份 PPTX，每份单独检查并导出副本。':cost+(twoRounds?' 首轮试稿作废后重新设计，每页至少出图两次，可能增加费用。':'');
  if(mode==='quality'||(mode==='rebuild')||mode==='chat'){modeName.textContent=mode==='quality'?'检查与压缩原件，保留原稿。':mode==='chat'?'先讨论，不出图。':'确认后按原图重建可编辑图层，并逐页渲染供核对。'}
  if(bridge){
   control.hidden=true;
   if(!['quality','rebuild','chat','papers','script'].includes(mode))modeName.textContent='GPT Image · 逐页设计'+(displayed.length?' · '+displayed.length+' 张参考图':'');
  }
-
 }
 for(const [key,name] of Object.entries(bridge?{}:routes)){
  const b=btn(name,()=>{if(waiting)return;route=key;try{localStorage.setItem('ppt-dawang.route.v1',route)}catch{}showRoute();window.refreshTopics?.();});
@@ -1042,10 +1045,10 @@ async function watchJob(id,row,status,type,run,open=false,owner=space,targets=[]
    if(originals.length>50||originals.reduce((n,f)=>n+f.size,0)>125829120)throw Error('附件超过 50 个或 120 MB，请精简材料后重试。');
    const guide=mode==='chat'?'只在说明.txt 中回答问题，不生成其他文件。':taskGuide(mode,!path.use);
    const context=tasks.filter(t=>request.includes('@'+t[0])&&t[3]!==mode).map(t=>taskGuide(t[3],!path.use)).join('\n');
-   const instruction=docTask?docPrompt(mode,useArt,request):useArt?'实际调用 Image，按要求输出透明素材图到 output/page-01.png 等。':preview?'必须实际调用 Image 逐页生成完整图文设计，含标题、内文与必要的图注。严禁脚本排版、程序绘制、截图、拼图或只出背景后叠字。若用户指定页码或范围，严格按范围处理。整套任务按材料和约定页数逐页设计，分批时清楚说明已出和待补的页码。旧稿保留未指定区域、页序、真实图片与母版，不新编项目。修改时仅重做用户点名的页面。每张含自然中文标题、实际内容和合适图证，核对原文后立即保存到 output/page-页码.png。禁止生成 PPTX、整套拼图和空背景。未获授权不得读取私人案例原图。':approved?'已明确确认选中的效果图。需要编辑旧稿时仅替换对应页，保留其余页和原件。新制仅还原选中的图，除非用户明确要求扩展整套。模糊或缺失的证据回查原件，禁止用生成图替代。':mode==='chat'?guide:named[mode][2]+' 未确认设计稿，不交付新制或改版 PPTX。';
+   const instruction=docTask?docPrompt(mode,useArt,request):useArt?'实际调用 Image，按要求输出透明素材图到 output/page-01.png 等。':preview?'必须实际调用 Image 逐页生成完整图文设计，含标题、内文与必要的图注。严禁脚本排版、程序绘制、截图、拼图或只出背景后叠字。若用户指定页码或范围，严格按范围处理。整套任务按材料和约定页数逐页设计，分批时清楚说明已出和待补的页码。旧稿保留未指定区域、页序、真实图片与母版，不新编项目。修改时仅重做用户点名的页面。每张含自然中文标题、实际内容和合适图证，核对后只交付正式原图，试稿不得写入交付目录。禁止生成 PPTX、整套拼图和空背景。未获授权不得读取私人案例原图。':approved?'已明确确认选中的效果图。需要编辑旧稿时仅替换对应页，保留其余页和原件。新制仅还原选中的图，除非用户明确要求扩展整套。模糊或缺失的证据回查原件，禁止用生成图替代。':mode==='chat'?guide:named[mode][2]+' 未确认设计稿，不交付新制或改版 PPTX。';
    const photoPlan=usePhotos?await gatherPhotos(request+' '+title+' '+src,originals,status,row):'本轮关闭公开照片检索，不联网找照片，不添加外部配图。';
    const designPolicy=preview
-     ? [draftRules,pageRules,'出品前逐页对照同套好页和获准的同类案例实图，核对页型、信息量、构图、图证和可读性。目录和章节过渡页不可作正文样板。拒绝左侧巨型序号、并排相似照片加几句话。设计页对照作品整体、细节与使用条件。出现选错页、重复图、证据单薄、生成图冒充实拍或数字冲突，直接从原稿返工。',
+     ? [redesign(mode,request)?draftRules:'严格遵守本次限定的修改范围和出图次数。保留锁定设计，不额外出试稿。',pageRules,'出品前逐页对照同套好页和获准的同类案例实图，核对页型、信息量、构图、图证和可读性。目录和章节过渡页不可作正文样板。拒绝左侧巨型序号、并排相似照片加几句话。设计页对照作品整体、细节与使用条件。出现选错页、重复图、证据单薄、生成图冒充实拍或数字冲突，直接从原稿返工。',
         '接续旧稿时，先读完整文件索引与页序。区分用户要改的目标页、相邻母版页和只提供证据的支撑页。用户点名的页号或标题优先，同名评分维度、目录或客户案例不能替代目标页。没有独立同名页时说明并按指定主题补页。比照同套至少两张可用的相邻或同类内页，保持标题、导航、字体、色调、图注与页脚，匹配图文密度和投影可读性。原页偏空时主动从原稿补足一组对应的实物或现场图、细节特写、过程图解、前后对比和量化依据，按内容取舍。每幅图支撑一个具体判断，不能只用几句空话、通用图标或一张装饰图。技术攻关逐项讲清困难、方案调整、实测结果。产业价值从企业选择原因切入，逐项解释品质、成本和效率，分清试点实测、产品口径和预期。交付前与同套页面逐页比对，有明显简化、错页、重复配图或证据缺失必须返工。']
      : approved?[layerRules]:[];
    const text=[approved?'':laneBrief(direction,mode),photoPlan,...designPolicy,

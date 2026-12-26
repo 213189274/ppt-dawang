@@ -33,6 +33,7 @@ def supplement(uid,text,inputs):
             ack=q.get(timeout=20)
             if 'error' in ack or ack.get('result',{}).get('turnId')!=job['codexTurn']:raise ValueError('rejected')
         finally:link.receipts.pop(tag,None)
+        if job.get('trialOnly'):job['forwardInputs'].extend(parts)
         local_history.amend(uid,text,meta)
         if stats:job['materialReport']=(job.get('materialReport','')+' '+stats).strip()
         job['status']='GPT 已接收补充，继续处理本轮任务';save()
@@ -96,7 +97,6 @@ def run(folder,prompt,job,resume,save):
     import layers,preview_files
     (folder/'request.txt').write_text(prompt,'utf8')
     out=folder/'output'
-    started=time.time()
     import ppt_media
     import material_reader
     docs=sorted(folder.glob('input-*'))
@@ -184,71 +184,88 @@ def run(folder,prompt,job,resume,save):
         if refs and not job.get('layered'):
             args['input'][0]['text']+=f'\n末尾 {len(refs)} 张为参考页，仅借鉴构图，不能作为原稿素材或项目事实。'
             for pic in refs:args['input'].append(dict(type='localImage',path=str(pic)))
-        turn=c.call('turn/start',args,60)['turn']
-        if docs:
-            job['materialReport']='Codex 已接收本轮 '+str(len(docs))+' 份附件材料 · '+(report or '原图已附')
-        job.update(codexTurn=turn['id'],status='ChatGPT 已接收，正在处理')
-        save()
-        try:c.call('thread/name/set',dict(threadId=sid,name=job['title'][:82]),5) if not isolated and (not resume or job.get('continuedFrom')) else None
-        except Exception:pass
-        with LOCK:ACTIVE[folder.name]=(c,folder,job,save)
-        job['steerable']=True;save()
-        last_seen=set()
-        def pull():
-            if not job.get('capture'):return
-            root=Path.home()/'.codex'/'generated_images'/sid
-            if not re.fullmatch(preview_files.UUID,sid) or not root.is_dir():return
+        def play(turn_args,state,directory,notify):
             try:
-                stage={(f.name,f.stat().st_size) for f in root.glob('exec-*.png') if f.stat().st_mtime>=started-2}
-                if not stage-last_seen:return
-                proof=preview_files.collect_generated(out,sid,started)
-                if proof and proof!=job.get('imageProof'):
-                    last_seen.update(stage)
-                    job.update(imageProof=proof,status=f'已收到 {len(proof)} 张图，可预览或发送修改要求')
-                    save()
-            except OSError:pass
-        answer='';last_progress=0;deadline=time.monotonic()+3600
-        while True:
-            try:ev=c.recv(min(deadline,time.monotonic()+3))
-            except (queue.Empty,ConnectionError) as exc:
-                if isinstance(exc,queue.Empty) and time.monotonic()<deadline:
-                    pull();continue
-                if not job.get('capture'):raise
-                job['imageProof']=preview_files.collect_generated(out,sid,started)
-                if not job['imageProof']:raise
-                job['partialOutput']=True
-                break
-            params=ev.get('params',{})
-            if params.get('threadId')!=sid:continue
-            method=ev.get('method');item=params.get('item',{})
-            if method=='item/completed' and item.get('type')=='imageGeneration':pull()
-            if method=='item/agentMessage/delta':
-                job['partial']=(job.get('partial','')+str(params.get('delta','')))[:100000]
-                if time.monotonic()-last_progress>1.5:
-                    last_progress=time.monotonic();save()
-            if method=='item/completed' and item.get('type')=='commandExecution' and 'runtime provisioning service is unavailable' in str(item.get('aggregatedOutput','')):
-                job['runtimeWarning']='本机命令服务未启动，文件处理可能受限。'+('原稿已由工作台直接提供。' if report else '')
-            if method=='item/started':
-                title={'imageGeneration':'Image 正在绘制','commandExecution':'正在处理本轮文件','fileChange':'正在保存修改'}.get(item.get('type'))
-                if title:job.update(status=title);save()
-            if method=='item/completed' and item.get('type')=='agentMessage':answer=item.get('text','')
-            if method=='turn/completed' and params['turn']['id']==turn['id']:
-                if params['turn']['status']!='completed':raise RuntimeError('Codex turn incomplete')
-                break
-        with LOCK:ACTIVE.pop(folder.name,None)
-        job['steerable']=False
-        with c.edit:pass
-        if answer:
-            job.pop('partial',None)
-            path=out/'说明.txt'
-            if path.resolve().parent==out and not path.is_symlink() and not path.exists():
-                with path.open('x',encoding='utf8') as f:f.write(answer)
-            job['response']=answer[:1000000]
-        if job.get('capture') and not job.get('partialOutput'):
-            job['imageProof']=preview_files.collect_generated(out,sid,started)
-            final=preview_files.final_selection(job['imageProof'],sid,answer)
-            if final:job['finalImages']=final
+                _play(c,folder,turn_args,state,directory,notify,isolated,resume,docs,report)
+            finally:
+                with LOCK:ACTIVE.pop(folder.name,None)
+                state['steerable']=False
+                with c.edit:pass
+        if job.get('twoPass'):
+            import two_pass_design
+            two_pass_design.run(c,opts,folder,job,args,save,play)
+        else:
+            play(args,job,out,save)
 
     if not job.get('capture') and not job.get('testRun') and os.name=='nt' and re.fullmatch(preview_files.UUID,sid):
         try:os.startfile('codex://threads/'+sid)
         except OSError:job['historyWarning']='已保存到项目。若桌面未刷新，点击「在 Codex 中查看本次对话」。'
+
+
+def _play(c,folder,args,job,out,save,isolated,resume,docs,report):
+    import preview_files
+    sid=args['threadId']
+    # Ignore old files from a fast previous turn, even inside the two-second clock tolerance.
+    previous=preview_files.existing_outputs(sid) if job.get('capture') else frozenset()
+    started=time.time()
+    turn=c.call('turn/start',args,60)['turn']
+    if docs:
+        job['materialReport']='Codex 已接收本轮 '+str(len(docs))+' 份附件材料 · '+(report or '原图已附')
+    job.update(codexTurn=turn['id'],status='首轮已弃用，正在重新构图' if job.get('rejectedCount') else 'ChatGPT 已接收，正在处理')
+    save()
+    try:c.call('thread/name/set',dict(threadId=sid,name=job['title'][:82]),5) if not isolated and not job.get('trialOnly') and (not resume or job.get('continuedFrom')) else None
+    except Exception:pass
+    with LOCK:ACTIVE[folder.name]=(c,folder,job,save)
+    job['steerable']=True;save()
+    last_seen=set()
+    def pull():
+        if job.get('twoPass') or not job.get('capture'):return
+        root=Path.home()/'.codex'/'generated_images'/sid
+        if not re.fullmatch(preview_files.UUID,sid) or not root.is_dir():return
+        try:
+            stage={(f.name,f.stat().st_size) for f in root.glob('exec-*.png') if f.name not in previous and f.stat().st_mtime>=started-2}
+            if not stage-last_seen:return
+            proof=preview_files.collect_generated(out,sid,started,exclude=previous)
+            if proof and proof!=job.get('imageProof'):
+                last_seen.update(stage)
+                job.update(imageProof=proof,status=f'已收到 {len(proof)} 张图，可预览或发送修改要求')
+                save()
+        except OSError:pass
+    answer='';last_progress=0;deadline=time.monotonic()+3600
+    while True:
+        try:ev=c.recv(min(deadline,time.monotonic()+3))
+        except (queue.Empty,ConnectionError) as exc:
+            if isinstance(exc,queue.Empty) and time.monotonic()<deadline:
+                pull();continue
+            if job.get('twoPass') or not job.get('capture'):raise
+            job['imageProof']=preview_files.collect_generated(out,sid,started,exclude=previous)
+            if not job['imageProof']:raise
+            job['partialOutput']=True
+            break
+        params=ev.get('params',{})
+        if params.get('threadId')!=sid:continue
+        method=ev.get('method');item=params.get('item',{})
+        if method=='item/completed' and item.get('type')=='imageGeneration':pull()
+        if method=='item/agentMessage/delta':
+            job['partial']=(job.get('partial','')+str(params.get('delta','')))[:100000]
+            if time.monotonic()-last_progress>1.5:
+                last_progress=time.monotonic();save()
+        if method=='item/completed' and item.get('type')=='commandExecution' and 'runtime provisioning service is unavailable' in str(item.get('aggregatedOutput','')):
+            job['runtimeWarning']='本机命令服务未启动，文件处理可能受限。'+('原稿已由工作台直接提供。' if report else '')
+        if method=='item/started':
+            title={'imageGeneration':'Image 正在绘制','commandExecution':'正在处理本轮文件','fileChange':'正在保存修改'}.get(item.get('type'))
+            if title:job.update(status=('重新设计 · ' if job.get('rejectedCount') else '')+title);save()
+        if method=='item/completed' and item.get('type')=='agentMessage':answer=item.get('text','')
+        if method=='turn/completed' and params['turn']['id']==turn['id']:
+            if params['turn']['status']!='completed':raise RuntimeError('Codex turn incomplete')
+            break
+    if answer:
+        job.pop('partial',None)
+        path=out/'说明.txt'
+        if path.resolve().parent==out and not path.is_symlink() and not path.exists():
+            with path.open('x',encoding='utf8') as f:f.write(answer)
+        job['response']=answer[:1000000]
+    if job.get('capture') and not job.get('partialOutput'):
+        job['imageProof']=preview_files.collect_generated(out,sid,started,exclude=previous)
+        final=preview_files.final_selection(job['imageProof'],sid,answer)
+        if final:job['finalImages']=final

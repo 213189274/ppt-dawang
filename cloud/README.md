@@ -10,7 +10,8 @@ GitHub Pages 只发布 docs 中的前端。默认的服务地址为空，网页�
 - DB_PASSWORD 用独立随机十六进制串。VAULT_KEY 为独立 Fernet 主密钥。下面命令分别生成两项，只在服务器终端运行，离线保管主密钥。
 - GitHub 登录可选。在 GitHub OAuth App 中把回调地址设成 SITE_URL，配置 GITHUB_CLIENT_ID 和 GITHUB_CLIENT_SECRET。邮箱注册登录独立使用，未接入邮箱验证、找回密码或账号合并。
 - 默认把文件写入 Docker 的 files 卷。使用私有 S3 存储时配置 S3_BUCKET，可指定 S3_ENDPOINT，凭据用实例角色或 AWS SDK 支持的环境变量。禁止公开桶。
-- 默认每个任务最多生成 12 张图，可通过 PPT_MAX_IMAGES 调整。并行数由 worker 副本数控制。自有兼容接口由部署者用 PPT_DAWANG_CHAT_URL、PPT_DAWANG_RESPONSES_URL 和 PPT_DAWANG_IMAGE_URL 配置完整 HTTPS 地址。仅配置可信服务，服务端拒绝浏览器任意指定转发地址。
+- PPT_MAX_IMAGES 限制单次计划的页数，默认 12 页。新设计一页要调用两次图片模型，12 页会发出 24 次图片请求。对话模型先拟逐页方案，再根据原稿和首轮画面的明暗、细节分布重新安排构图，共两次请求。模型服务按实际调用计费，未交付的试稿也可能收费。
+- 并行数由 worker 副本数控制。自有兼容接口由部署者用 PPT_DAWANG_CHAT_URL、PPT_DAWANG_RESPONSES_URL 和 PPT_DAWANG_IMAGE_URL 配置完整 HTTPS 地址。仅配置可信服务，服务端拒绝浏览器任意指定转发地址。
 
 ```sh
 python -c "import secrets; print(secrets.token_hex(32))"
@@ -26,6 +27,8 @@ curl -f http://127.0.0.1:8080/health
 在 docs/service-config.js 写入服务的 HTTPS 来源并重新发布前端。勿填写任何密钥。访问官网的模型设置，注册测试账号，添加自有密钥，点测试连接。测试可能产生费用。验证文件上传、进度、跨设备登录、删除和账号隔离后再开放。
 
 ## 接口与数据
+
+新做 PPT、换模板和重新设计时，服务先按成品要求逐页生成试稿。首轮图片只在内存中处理，不存入历史或案例库。第二轮沿用原件和选定的参考图，调整主体和证据的位置，重新出图。整批完成后检查图片比例、页序和重复内容，第二轮返回首轮原图或重复页时不交付。画面测量不能核实文字、数据或照片来源，交付后仍需逐页核对。只改字、换指定照片、照认可稿做分层还原或用户明确要求只出一次图时，不另做两轮。
 
 - POST /register、/login、/logout。获取授权地址用 GET /oauth，回调用 POST /oauth 交换一次性授权码。会话令牌有效期 7 天。前端用 sessionStorage，在请求头传 Bearer 令牌。
 - GET 和 POST /keys 管理本账号的多组配置。API 密钥用 Fernet 加密后存储，浏览器只取回配置 ID、别名和模型信息。用户自行承担费用，同一模型可有多把不同密钥。

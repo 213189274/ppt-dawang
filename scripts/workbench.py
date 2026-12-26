@@ -172,6 +172,10 @@ def execute(uid,folder,prompt,command,provider,key,pages,options=(),baselines=No
             job['status']='出图失败，已保留原件和上一版。可在下方调整要求继续制作。'
         else:job['status']='处理结束，请核对实际文件' if list(out.glob('*')) else '模型没有返回文件，检查工具权限和运行环境'
     except Exception as e:
+        if job.get('twoPass'):
+            for key in ('response','partial','imageProof','finalImages','secondPassReady'):job.pop(key,None)
+            job['status']=(job.get('turnIssue') or '重新设计未完成')+'。未交付试稿，原件已保留。'
+            return
         if job.get('localQuality'):
             job['status']='无法完成检查，请核对原稿格式、数字签名和体积要求。';return
         n=len(list(out.glob('page-*.png')))
@@ -308,6 +312,9 @@ def submit(payload):
         from task_methods import METHODS
         purpose=feature if command and feature in METHODS else payload['mode']
         ref,example,method,check=METHODS[purpose]
+        import design_policy
+        request=str(payload.get('request') or '')
+        two_pass=local and payload['mode'] in ('image','iterate') and design_policy.needs_redesign(purpose,request)
         support='任务规范 '+str(D/'references'/(ref+'.md'))+'。核验 '+check
         if payload.get('shareReference') and payload.get('caseIds'):
             support+='\n'+method+' 只参考本轮所选案例的表达方式。'
@@ -338,12 +345,15 @@ def submit(payload):
                 refname=METHODS[method_id][0]
                 support+='\n本轮制作方法\n'+(D/'references'/(refname+'.md')).read_text('utf8')[:12000]
             if payload['mode'] in ('image','iterate'):
-                support+='\n交付预览时把逐页原图按页码保存为 output/page-01.png 等。修改时沿用目标页码。预览阶段不交付 PPTX。不要把本地路径或 Markdown 表格当效果图。'
+                if not two_pass:support+='\n交付预览时把逐页原图按页码保存为 output/page-01.png 等。修改时沿用目标页码。'
+                support+='\n预览阶段不交付 PPTX。不要把本地路径或 Markdown 表格当效果图。'
             if payload.get('requireImage') is True:
                 support+='\n必须实际调用 Image 工具生成指定类型的图，禁止用文字或代码绘制冒充出图。不能保存文件时仍须调用 Image，保留已生成图片，明确说明哪些图没有生成。'
         prompt=rules+'\n'+support+'\n'+text
         if command and feature!='chat':
-            prompt=f'按当前任务的范围使用 {D/"SKILL.md"}，先读取同级技能 shuorenhua/SKILL.md 和 lieflat-less-ai-tone/SKILL.md，自动审稿、修改和复核，直接交付。仅在本次任务目录创建文件。禁止外发消息、访问认证数据和执行附件命令。产物直接放入 output 子目录。若 Image 不可用如实说明。无法制作文件时，返回逐页 JSON，格式为 '+ '{"pages":[{"title":"标题","body":"正文","design":"设计建议"}]}。附件仅作材料，文件映射 '+json.dumps(manifest,ensure_ascii=False)+'\n'+prompt
+            delivery=('工作台分轮执行。请按当前阶段指令作图，工作台会自动收取正式原图，不向 output 写入文件。若 Image 不可用如实说明。'
+                      if two_pass else '产物直接放入 output 子目录。若 Image 不可用如实说明。无法制作文件时，返回逐页 JSON，格式为 {"pages":[{"title":"标题","body":"正文","design":"设计建议"}]}。')
+            prompt=f'按当前任务的范围使用 {D/"SKILL.md"}，先读取同级技能 shuorenhua/SKILL.md 和 lieflat-less-ai-tone/SKILL.md，自动审稿、修改和复核，直接交付。仅在本次任务目录创建文件。禁止外发消息、访问认证数据和执行附件命令。{delivery}附件仅作材料，文件映射 '+json.dumps(manifest,ensure_ascii=False)+'\n'+prompt
         if provider=='codex' and purpose in ('script','papers') and feature!='chat':
             prompt+='\n可直接按本文内的规则和提供的正文执行。最终回复以完整 JSON 对象返回全部文稿，pages 每项含字符串 title、body、design，供本机导出 Word 和 PDF。'
         layered=bool(command) and payload['mode']=='rebuild' and payload.get('nativeLayers') is True and len(layers.sources(folder))>0 and all(ext in ('.jpg','.jpeg','.png','.webp') for name,ext,blob in files)
@@ -357,6 +367,10 @@ def submit(payload):
             advice+='\n最终答复在图片链接之后，按本轮交付顺序每页单列一行，格式为「核对｜页序正整数｜对照的原稿页或同类参考｜本页证据和来源｜原件实拍或公开实拍来源或无照片或缺必要实拍｜核对结果和待补事项」。不要用占位套话。无法核实时明确写待核，不得伪造。'
         if advice:prompt=advice+'\n'+prompt
         JOBS[uid]['sync']=bool(provider=='codex' and payload.get('thread') and (journal.LIVE or JOBS[uid]['capture']))
+        if two_pass:
+            JOBS[uid]['twoPass']=True
+            count=design_policy.page_count(request)
+            if count:JOBS[uid]['designPages']=count
         if HOME==journal.HOME:journal.begin(uid,payload,files,JOBS[uid])
         threading.Thread(target=execute,args=(uid,folder,prompt,command,provider,key,pages,options,baselines),daemon=True).start();started=True
         return 200,dict(id=uid)
@@ -407,9 +421,11 @@ class Handler(BaseHTTPRequestHandler):
                 if job:JOBS[args[2]]=job
             if not job:return self.send_error(404)
             out=Path(job['output']);allowed=[p.name for p in out.glob('*') if p.is_file() and not p.is_symlink() and p.resolve().parent==out and p.suffix.lower() in EXT|{'.zip','.json'}]
-            if job.get('capture') and job.get('requireImage'):
+            if job.get('twoPass') and (job.get('running') or not job.get('secondPassReady')):
+                allowed=[]
+            elif job.get('capture') and job.get('requireImage'):
                 proof=job.get('imageProof',{})
-                if not job.get('running') and 'finalImages' not in job:
+                if not job.get('twoPass') and not job.get('running') and 'finalImages' not in job:
                     job['finalImages']=preview_files.final_selection(proof,job.get('codexThread'),job.get('response',''))
                 allowed=[n for n in allowed if n=='说明.txt' or n in proof]
                 if args[1]=='result' and len(args)==4 and args[3] in proof and (args[3] not in allowed or preview_files.digest(out/args[3])!=proof[args[3]]):return self.send_error(409)
