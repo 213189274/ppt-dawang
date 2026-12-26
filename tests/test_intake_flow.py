@@ -47,8 +47,14 @@ class ReviewStandard(unittest.TestCase):
             for feature in directions.load_matrix():
                 text=directions.spec(key,feature)
                 self.assertIn('禁止用生成照片',text)
-                self.assertIn('职规赛对应岗位要求',text)
-                self.assertIn('测点',text)
+                if feature in directions.SLIDE_TASKS:
+                    self.assertIn('职规赛对应岗位要求',text)
+                    self.assertIn('测点',text)
+                else:
+                    self.assertNotIn(directions.OUTPUT_STANDARD,text)
+                    self.assertNotIn(directions.DRAFT_RULES,text)
+                    if feature=='rebuild':
+                        self.assertIn(directions.LAYER_RULES,text)
 
     def test_missing_and_repeat(self):
         from directions import review_summary
