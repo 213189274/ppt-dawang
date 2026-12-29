@@ -39,7 +39,7 @@ const methods={proof:'引用已有原件，在原件旁标注对应事实。没�
  document.addEventListener('focusin',e=>{if(!header.contains(e.target))setOpen(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&header.classList.contains('navOpen')){setOpen(false);menu.focus()}},true);
  matchMedia('(max-width:1080px)').addEventListener('change',()=>setOpen(false));
- const sections=[...nav.querySelectorAll('a')].map(a=>[a,$(a.hash.slice(1))]);
+ const sections=[...nav.querySelectorAll('a[href^="#"]')].map(a=>[a,$(a.hash.slice(1))]).filter(([,section])=>section);
  let pending=false;
  function locate(){
   pending=false;
